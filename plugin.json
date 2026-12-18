@@ -4,14 +4,14 @@
     "en": "Home"
   },
   "description": {
-    "zh": "在插件主页显示概览数字条与完成热力图，可分别开关",
-    "en": "A home page with the overview strip and a completion heatmap, each switchable"
+    "zh": "在插件主页显示概览、热力图、需要照看、未来 7 天、本周对比，可分别开关",
+    "en": "A home page with the overview strip, heatmap, needs attention, next 7 days and this week, each switchable"
   },
   "author": {
     "name": "Oahgnoh",
     "url": "https://github.com/Oahgnoh"
   },
-  "version": "1.3.0",
+  "version": "1.4.0",
   "api": "1.2",
   "license": "MIT",
   "categories": [

@@ -1,8 +1,10 @@
 // The mock host `nt` injected in front of the built pages for screenshots: the global the app
 // provides — theme variables, `nt.data()`, `nt.storage`, the row/switch/segmented controls — plus
 // a deterministic year of completions (about 220 active days, an 18-day streak ending today, 6
-// done today, 2 overdue, 2 due today) so every shot draws the same numbers.
-// Query: style, heatStyle, ov (0/1), heat (0/1), osimple, dark, glass, lang, w, mode, pal, page.
+// done today, 3 overdue, 1 due today, 1 blocked, 16 due over the next 7 days, 18 done this week
+// against 12 by the same point last week on a Friday) so every shot draws the same numbers.
+// Query: style, heatStyle, ov (0/1), heat (0/1), care/next/week (0/1), osimple, dark, glass,
+// lang, w, mode, pal, page.
 (function () {
   var q = new URLSearchParams(location.search);
   var W = Number(q.get("w")) || 900;
@@ -68,26 +70,40 @@
   var n = 0;
   function id() { n += 1; return "t" + n; }
 
-  // Two overdue, two due today, six finished today.
-  tasks.push({ id: id(), folder_id: "f1", status: "ready", due: { date: ymd(shift(-7)) } });
-  tasks.push({ id: id(), folder_id: "f1", status: "ready", due: { date: ymd(shift(-2)) } });
-  tasks.push({ id: id(), folder_id: "f1", status: "ready", due: { date: today } });
-  tasks.push({ id: id(), folder_id: "f1", status: "ready", due: { date: today } });
+  // Needs attention: three overdue, one due today, one waiting on a prerequisite.
+  tasks.push({ id: id(), folder_id: "f4", title: "提交季度报销单", status: "ready", due: { date: ymd(shift(-12)) } });
+  tasks.push({ id: id(), folder_id: "f1", title: "回复供应商报价邮件", status: "ready", due: { date: ymd(shift(-3)) } });
+  tasks.push({ id: id(), folder_id: "f2", title: "续签房租合同", status: "ready", due: { date: ymd(shift(-1)) } });
+  tasks.push({ id: id(), folder_id: "f2", title: "完成体检预约", status: "ready", due: { date: today } });
+  tasks.push({ id: id(), folder_id: "f3", title: "发布 v1.4 版本说明", status: "waiting" });
+  // Future 7 days (from tomorrow): 3, 1, 5, 0, 2, 4, 1 — 16 in all; the fifth day has none.
+  var FUTURE = [3, 1, 5, 0, 2, 4, 1];
+  for (var d = 1; d <= 7; d++) {
+    for (var k = 0; k < FUTURE[d - 1]; k++) {
+      tasks.push({ id: id(), folder_id: "f1", title: "未来待办 " + d + "-" + (k + 1), status: "ready", due: { date: ymd(shift(d)) } });
+    }
+  }
+  // Six finished today (their done_at is what the overview strip and heatmap count today).
   for (var i = 0; i < 6; i++) {
     var done = shift(0);
     done.setHours(10 + i, 15, 0, 0);
-    tasks.push({ id: id(), folder_id: "f1", status: "done", done_at: done.getTime(), due: { date: today } });
+    tasks.push({ id: id(), folder_id: "f1", title: "今日完成 " + (i + 1), status: "done", done_at: done.getTime(), due: { date: today } });
   }
   // The repeating task the heatmap records belong to; never due, never ready.
   tasks.push({ id: "rep", folder_id: "f1", status: "dropped" });
 
   var rng = mulberry32(20261218);
   var completions = [];
-  // Today: 6.
-  for (var k = 0; k < 6; k++) completions.push({ task_id: "rep", done: today });
+  // Monday = 0 .. Sunday = 6 for today; this week and last week are set exactly below so the
+  // "This week" card shows a steady comparison (on a Friday: 18 this week vs. 12 last week, +50%).
+  var dowMon = (new Date().getDay() + 6) % 7;
+  var thisWeekStart = -dowMon;
+  var lastWeekStart = thisWeekStart - 7;
+  // Today's six completions come from the six tasks finished today, not from extra records.
   // The year before: about 55% of days active, 1–9 per active day; the 17 days before today are
   // always active (an 18-day streak with today).
   for (var off = -364; off <= -1; off++) {
+    if (off >= lastWeekStart) continue;
     var streakDay = off >= -17;
     if (!streakDay && rng() >= 0.56) continue;
     var x = rng();
@@ -95,10 +111,25 @@
     if (streakDay && c < 2) c = 2;
     for (var j = 0; j < c; j++) completions.push({ task_id: "rep", done: ymd(shift(off)) });
   }
+  // This week before today: 4, 2, 5, 1 … (Monday first), so a Friday reads 18 done.
+  var CUR = [4, 2, 5, 1, 3, 2, 1];
+  for (var i = 0; i < dowMon; i++) {
+    for (var k = 0; k < CUR[i]; k++) completions.push({ task_id: "rep", done: ymd(shift(thisWeekStart + i)) });
+  }
+  // All of last week: 3, 2, 1, 4, 2 by Friday (12 by the same point), then 1 and 2 at the weekend.
+  var LAST = [3, 2, 1, 4, 2, 1, 2];
+  for (var i = 0; i < 7; i++) {
+    for (var k = 0; k < LAST[i]; k++) completions.push({ task_id: "rep", done: ymd(shift(lastWeekStart + i)) });
+  }
 
   var data = {
     user: { id: "me" },
-    folders: [{ id: "f1", parent_id: null, owner_id: "me" }],
+    folders: [
+      { id: "f1", parent_id: null, name: "工作", owner_id: "me" },
+      { id: "f2", parent_id: null, name: "生活", owner_id: "me" },
+      { id: "f3", parent_id: null, name: "项目", owner_id: "me" },
+      { id: "f4", parent_id: null, name: "财务", owner_id: "me" },
+    ],
     tasks: tasks,
     completions: completions,
     dependencies: [],
@@ -111,6 +142,9 @@
     "home.style": q.get("style") || "tiles",
     "home.showOverview": q.get("ov") !== "0",
     "home.showHeatmap": q.get("heat") !== "0",
+    "home.showCare": q.get("care") !== "0",
+    "home.showNext7": q.get("next") !== "0",
+    "home.showWeek": q.get("week") !== "0",
     "home.overviewSimple": q.get("osimple") === "1",
     "home.heatStyle": q.get("heatStyle") || "detail",
     "home.heatMode": q.get("mode") || "year",
@@ -149,6 +183,7 @@
       remove: function () { return Promise.resolve(); },
     },
     ui: {
+      open: function () { return Promise.resolve(); },
       choose: function () { return Promise.resolve(undefined); },
       dialog: function () { return Promise.resolve(undefined); },
       notify: function () { return Promise.resolve(); },

@@ -56,7 +56,8 @@
    should follow the same rule so all cards stay the same width. */
 .home .nv,
 .home .hm-host,
-.home .hd-host {
+.home .hd-host,
+.home .ex-host {
   margin-inline: 0;
 }
 

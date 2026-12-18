@@ -1,6 +1,7 @@
-// Settings page: what the plugin's home page shows — the two cards, the overview strip's style and
-// the heatmap's layout, colour and drawing style (standard / simple / detailed) — all kept in
-// nt.storage. Changes take effect on the home page; there is no preview on this page.
+// Settings page: what the plugin's home page shows — the two original cards, the three extra
+// cards, the overview strip's style and the heatmap's layout, colour and drawing style
+// (standard / simple / detailed) — all kept in nt.storage. Changes take effect on the home page;
+// there is no preview on this page.
 import "./settings.css";
 import { h } from "./dom";
 import { applyPalette, MODES, paletteName, PALETTES, type Mode } from "./heat";
@@ -22,6 +23,8 @@ import { settingsText, type SettingsText } from "./settings-text";
 const cardsHeading = document.querySelector<HTMLElement>("#cards-heading")!;
 const cards = document.querySelector<HTMLElement>("#cards")!;
 const cardsHint = document.querySelector<HTMLElement>("#cards-hint")!;
+const extraHeading = document.querySelector<HTMLElement>("#extra-heading")!;
+const extra = document.querySelector<HTMLElement>("#extra")!;
 const overviewHeading = document.querySelector<HTMLElement>("#overview-heading")!;
 const styleRow = document.querySelector<HTMLElement>("#style-row")!;
 const overviewSimpleRow = document.querySelector<HTMLElement>("#overview-simple-row")!;
@@ -42,6 +45,9 @@ let modeSeg: (HTMLElement & { value: string }) | null = null;
 let heatStyleSeg: (HTMLElement & { value: string }) | null = null;
 let overviewSwitch: (HTMLElement & { checked: boolean }) | null = null;
 let heatSwitch: (HTMLElement & { checked: boolean }) | null = null;
+let careSwitch: (HTMLElement & { checked: boolean }) | null = null;
+let next7Switch: (HTMLElement & { checked: boolean }) | null = null;
+let weekSwitch: (HTMLElement & { checked: boolean }) | null = null;
 let overviewSimpleSwitch: (HTMLElement & { checked: boolean }) | null = null;
 let paletteSub: HTMLElement | null = null;
 let swatches: HTMLElement | null = null;
@@ -75,6 +81,9 @@ function syncControls() {
   if (heatStyleSeg && heatStyleSeg.value !== prefs.heatStyle) heatStyleSeg.value = prefs.heatStyle;
   if (overviewSwitch) overviewSwitch.checked = prefs.showOverview;
   if (heatSwitch) heatSwitch.checked = prefs.showHeatmap;
+  if (careSwitch) careSwitch.checked = prefs.showCare;
+  if (next7Switch) next7Switch.checked = prefs.showNext7;
+  if (weekSwitch) weekSwitch.checked = prefs.showWeek;
   if (overviewSimpleSwitch) overviewSimpleSwitch.checked = prefs.overviewSimple;
   syncSwatches();
   drawHints();
@@ -156,6 +165,7 @@ function drawControls() {
 
   cardsHeading.textContent = t.cardsSection;
   cardsHint.textContent = t.cardsHint;
+  extraHeading.textContent = t.extraSection;
   overviewHeading.textContent = t.overviewSection;
   heatHeading.textContent = t.heatSection;
 
@@ -176,6 +186,27 @@ function drawControls() {
   overviewSwitch = overview.toggle;
   heatSwitch = heat.toggle;
   cards.replaceChildren(overview.row, heat.row);
+
+  // The three extra cards, each with its own switch for the plugin home page.
+  const care = switchRow(t.extras.care.name, t.extras.care.sub, prefs.showCare, (on) => {
+    if (on === prefs.showCare) return;
+    prefs = { ...prefs, showCare: on };
+    save("showCare", on);
+  });
+  const next7 = switchRow(t.extras.next7.name, t.extras.next7.sub, prefs.showNext7, (on) => {
+    if (on === prefs.showNext7) return;
+    prefs = { ...prefs, showNext7: on };
+    save("showNext7", on);
+  });
+  const week = switchRow(t.extras.week.name, t.extras.week.sub, prefs.showWeek, (on) => {
+    if (on === prefs.showWeek) return;
+    prefs = { ...prefs, showWeek: on };
+    save("showWeek", on);
+  });
+  careSwitch = care.toggle;
+  next7Switch = next7.toggle;
+  weekSwitch = week.toggle;
+  extra.replaceChildren(care.row, next7.row, week.row);
 
   // Overview style.
   const styleControl = segmented(t.styleRow, STYLES, t.styleNames, prefs.style, (value) => {

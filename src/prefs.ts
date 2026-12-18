@@ -37,6 +37,10 @@ export interface Prefs {
   style: Style;
   showOverview: boolean;
   showHeatmap: boolean;
+  /** The three extra cards: needs attention, the next seven days, and this week. */
+  showCare: boolean;
+  showNext7: boolean;
+  showWeek: boolean;
   /** Overview's compact mode: the four numbers only, no completion-rate chrome. */
   overviewSimple: boolean;
   /** How the heatmap is drawn: standard card, cells only, or the detailed poster. */
@@ -49,6 +53,9 @@ export const DEFAULT_PREFS: Prefs = {
   style: DEFAULT_STYLE,
   showOverview: true,
   showHeatmap: true,
+  showCare: true,
+  showNext7: true,
+  showWeek: true,
   overviewSimple: false,
   heatStyle: DEFAULT_HEAT_STYLE,
   mode: DEFAULT_MODE,
@@ -59,6 +66,9 @@ const KEYS: Record<keyof Prefs, string> = {
   style: "home.style",
   showOverview: "home.showOverview",
   showHeatmap: "home.showHeatmap",
+  showCare: "home.showCare",
+  showNext7: "home.showNext7",
+  showWeek: "home.showWeek",
   overviewSimple: "home.overviewSimple",
   heatStyle: "home.heatStyle",
   mode: "home.heatMode",
@@ -98,10 +108,24 @@ async function read(key: string): Promise<unknown> {
 
 /** Every choice for this user; defaults for those not kept yet or that cannot be read. */
 export async function readPrefs(): Promise<Prefs> {
-  const [style, showOverview, showHeatmap, overviewSimple, heatStyle, mode, palette] = await Promise.all([
+  const [
+    style,
+    showOverview,
+    showHeatmap,
+    showCare,
+    showNext7,
+    showWeek,
+    overviewSimple,
+    heatStyle,
+    mode,
+    palette,
+  ] = await Promise.all([
     read(KEYS.style),
     read(KEYS.showOverview),
     read(KEYS.showHeatmap),
+    read(KEYS.showCare),
+    read(KEYS.showNext7),
+    read(KEYS.showWeek),
     read(KEYS.overviewSimple),
     read(KEYS.heatStyle),
     read(KEYS.mode),
@@ -111,6 +135,9 @@ export async function readPrefs(): Promise<Prefs> {
     style: asStyle(style),
     showOverview: asShown(showOverview, DEFAULT_PREFS.showOverview),
     showHeatmap: asShown(showHeatmap, DEFAULT_PREFS.showHeatmap),
+    showCare: asShown(showCare, DEFAULT_PREFS.showCare),
+    showNext7: asShown(showNext7, DEFAULT_PREFS.showNext7),
+    showWeek: asShown(showWeek, DEFAULT_PREFS.showWeek),
     overviewSimple: asShown(overviewSimple, DEFAULT_PREFS.overviewSimple),
     heatStyle: asHeatStyle(heatStyle),
     mode: asMode(mode),

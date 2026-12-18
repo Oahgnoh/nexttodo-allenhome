@@ -1,5 +1,6 @@
-// Copy of the plugin's settings page: the switches for the two cards shown on the plugin's home
-// page, the overview style, the heatmap's layout, colour and drawing style.
+// Copy of the plugin's settings page: the switches for the cards shown on the plugin's home page
+// (the two original cards and the three extra ones), the overview style, the heatmap's layout,
+// colour and drawing style.
 
 import type { HeatStyle, Mode, PaletteId, Style } from "./prefs";
 import type { Lang } from "./strings";
@@ -11,6 +12,12 @@ export interface SettingsText {
     heat: { name: string; sub: string };
   };
   cardsHint: string;
+  extraSection: string;
+  extras: {
+    care: { name: string; sub: string };
+    next7: { name: string; sub: string };
+    week: { name: string; sub: string };
+  };
   overviewSection: string;
   styleRow: string;
   styleNames: Record<Style, string>;
@@ -38,6 +45,12 @@ export function settingsText(lang: Lang): SettingsText {
         heat: { name: "Completion heatmap", sub: "What you finished, day by day" },
       },
       cardsHint: "Cards switched off do not show on the plugin's home page.",
+      extraSection: "More cards",
+      extras: {
+        care: { name: "Needs attention", sub: "Overdue, due today and blocked by a prerequisite" },
+        next7: { name: "Next 7 days", sub: "How many are due each day from tomorrow" },
+        week: { name: "This week", sub: "Done this week so far vs. the same point last week" },
+      },
       overviewSection: "Overview strip",
       styleRow: "Style",
       styleNames: { tiles: "Blocks", ring: "Quad", masthead: "Columns" },
@@ -81,6 +94,12 @@ export function settingsText(lang: Lang): SettingsText {
       heat: { name: "完成热力图", sub: "每天的完成记录" },
     },
     cardsHint: "关掉的卡片不会显示在插件主页。",
+    extraSection: "更多卡片",
+    extras: {
+      care: { name: "需要照看", sub: "逾期、今日到期和等前置的事项" },
+      next7: { name: "未来 7 天", sub: "从明天起 7 天里每天到期多少" },
+      week: { name: "本周对比", sub: "本周至今完成数与上周同期" },
+    },
     overviewSection: "概览数字条",
     styleRow: "样式",
     styleNames: { tiles: "色块", ring: "四宫格", masthead: "分栏" },

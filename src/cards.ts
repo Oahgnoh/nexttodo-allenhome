@@ -3,6 +3,8 @@
 
 import { renderHeatmap } from "./heatmap";
 import { renderHeatDetail } from "./heatmap-detail";
+import { renderCare, renderNext, renderWeek } from "./insight-cards";
+import type { Insights } from "./insights";
 import type { Prefs } from "./prefs";
 import { copy, type Lang } from "./strings";
 import type { Summary } from "./summary";
@@ -12,6 +14,7 @@ export interface CardInput {
   prefs: Prefs;
   summary: Summary;
   counts: Map<string, number>;
+  insights: Insights;
   today: string;
   year: number;
   years: number[];
@@ -27,6 +30,12 @@ export function renderCards(o: CardInput): HTMLElement[] {
   const cards: HTMLElement[] = [];
   if (o.prefs.showOverview) {
     cards.push(renderStyle(o.prefs.style, o.summary, copy(o.lang), o.wide, o.dark, o.prefs.overviewSimple));
+  }
+  if (o.prefs.showCare) {
+    cards.push(renderCare(o));
+  }
+  if (o.prefs.showNext7) {
+    cards.push(renderNext(o));
   }
   if (o.prefs.showHeatmap) {
     const common = {
@@ -47,12 +56,16 @@ export function renderCards(o: CardInput): HTMLElement[] {
       cards.push(renderHeatmap({ ...common, simple: o.prefs.heatStyle === "simple" }));
     }
   }
+  if (o.prefs.showWeek) {
+    cards.push(renderWeek(o));
+  }
   return cards;
 }
 
 export interface ViewKey {
   prefs: Prefs;
   summary: Summary;
+  insightsKey: string;
   today: string;
   year: number;
   years: number[];
@@ -68,6 +81,9 @@ export function viewKey(v: ViewKey): string {
     v.prefs.style,
     v.prefs.showOverview,
     v.prefs.showHeatmap,
+    v.prefs.showCare,
+    v.prefs.showNext7,
+    v.prefs.showWeek,
     v.prefs.overviewSimple,
     v.prefs.heatStyle,
     v.prefs.mode,
@@ -83,6 +99,7 @@ export function viewKey(v: ViewKey): string {
     v.summary.pct,
     v.today,
     v.countsKey,
+    v.insightsKey,
     v.years.join(","),
   ].join("|");
 }

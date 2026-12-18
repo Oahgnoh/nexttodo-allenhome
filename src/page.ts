@@ -6,12 +6,14 @@ import "./styles/base.css";
 import "./styles/overview.css";
 import "./styles/heatmap.css";
 import "./styles/detail.css";
+import "./styles/insights.css";
 import type { Data } from "@nexttodo/plugin";
 import { renderCards, viewKey } from "./cards";
 import { dayOf } from "./dates";
 import { h } from "./dom";
 import { yearsOf } from "./heat";
 import { bindHeatTooltip, chooseYear } from "./heatmap";
+import type { Insights } from "./insights";
 import { DEFAULT_PREFS, readPrefs, type Prefs } from "./prefs";
 import { analyze, countsSignature, type Summary } from "./summary";
 import { copy } from "./strings";
@@ -27,6 +29,8 @@ const mount = document.querySelector<HTMLElement>("#home")!;
 let summary: Summary | null = null;
 let counts: Map<string, number> = new Map();
 let countsKey = "";
+let insights: Insights | null = null;
+let insightsKey = "";
 let years: number[] = [];
 let prefs: Prefs = DEFAULT_PREFS;
 // Read at once: the first draw then already has the right layout, without waiting for the observer.
@@ -36,12 +40,12 @@ let drawnDay = "";
 let drawnKey = "";
 
 function draw() {
-  if (!summary) return;
+  if (!summary || !insights) return;
   const lang = nt.context.language;
   const dark = nt.context.theme?.dark === true;
   // Data arrives often (every sync, every ticked task) and the choices can change in settings;
   // redraw only when what is shown would change.
-  const key = viewKey({ prefs, summary, today: drawnDay, year, years, countsKey, wide, dark, lang });
+  const key = viewKey({ prefs, summary, insightsKey, today: drawnDay, year, years, countsKey, wide, dark, lang });
   if (key === drawnKey) return;
   drawnKey = key;
 
@@ -49,6 +53,7 @@ function draw() {
     prefs,
     summary,
     counts,
+    insights,
     today: drawnDay,
     year,
     years,
@@ -71,6 +76,8 @@ function apply(data: Data, next: Prefs) {
   summary = result.summary;
   counts = result.counts;
   countsKey = countsSignature(counts);
+  insights = result.insights;
+  insightsKey = result.insightsKey;
   years = yearsOf(counts, drawnDay);
   // The selected year may have lost its last record, or this may be the first load: go back to this year.
   if (!years.includes(year)) year = Number(drawnDay.slice(0, 4));
@@ -108,6 +115,9 @@ function samePrefs(a: Prefs, b: Prefs): boolean {
     a.style === b.style &&
     a.showOverview === b.showOverview &&
     a.showHeatmap === b.showHeatmap &&
+    a.showCare === b.showCare &&
+    a.showNext7 === b.showNext7 &&
+    a.showWeek === b.showWeek &&
     a.overviewSimple === b.overviewSimple &&
     a.heatStyle === b.heatStyle &&
     a.mode === b.mode &&

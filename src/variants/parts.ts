@@ -45,6 +45,9 @@ export interface OverviewColors {
    * (solid — SVG strokes take no gradients). */
   doneFill: string;
   doneStroke: string;
+  /** Bars that look ahead (the next 7 days card): plan violet, the busiest day a step deeper. */
+  bar: string;
+  barPeak: string;
 }
 
 /** The fixed four-colour set of the overview strip, light and dark. Kept in script and written as
@@ -61,6 +64,8 @@ export const OVERVIEW_COLORS: Record<"light" | "dark", OverviewColors> = {
     track: "#eef0f6",
     doneFill: "linear-gradient(90deg, #10b981, #34d399)",
     doneStroke: "#10b981",
+    bar: "#8f78e0",
+    barPeak: "#6d28d9",
   },
   dark: {
     overdue: { deep: "#fda4af", wash: "#451a24" },
@@ -71,6 +76,8 @@ export const OVERVIEW_COLORS: Record<"light" | "dark", OverviewColors> = {
     track: "#2b3040",
     doneFill: "linear-gradient(90deg, #34d399, #6ee7b7)",
     doneStroke: "#34d399",
+    bar: "#a593e8",
+    barPeak: "#c4b5fd",
   },
 };
 
@@ -86,6 +93,8 @@ export function applyOverviewColors(el: HTMLElement, dark: boolean): void {
   set("--ov-track", colors.track);
   set("--ov-done-fill", colors.doneFill);
   set("--ov-done-stroke", colors.doneStroke);
+  set("--ov-bar", colors.bar);
+  set("--ov-bar-peak", colors.barPeak);
 }
 
 /** The root every style shares: a container for `cqw` sizing, marked with the style, the density

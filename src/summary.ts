@@ -1,5 +1,6 @@
 import type { Data } from "@nexttodo/plugin";
 import { dayOf, isDay } from "./dates";
+import { analyzeInsights, insightsSignature, type Insights } from "./insights";
 
 /** The four numbers shown at the top of Next, all about today, and what is worked out from them. */
 export interface Summary {
@@ -137,13 +138,23 @@ export function summarize(
 export interface Analysis {
   summary: Summary;
   counts: Map<string, number>;
+  /** What the three extra home-page cards show. */
+  insights: Insights;
+  insightsKey: string;
 }
 
-/** Both cards' numbers from one walk over the data: the daily counts, then today's four numbers. */
+/** Every card's numbers from one walk over the data: the daily counts, today's four numbers, and
+ * the three extra cards' boards. */
 export function analyze(data: Data, today: string = dayOf(new Date())): Analysis {
   const mine = mineOf(data);
   const counts = completionCounts(data, mine);
-  return { summary: summarize(data, today, counts, mine), counts };
+  const insights = analyzeInsights(data, today, counts, mine);
+  return {
+    summary: summarize(data, today, counts, mine),
+    counts,
+    insights,
+    insightsKey: insightsSignature(insights),
+  };
 }
 
 /** A stable signature of the daily counts, so a data event that changed nothing redraws nothing. */
