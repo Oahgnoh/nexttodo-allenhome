@@ -1,5 +1,5 @@
 // Copy of the plugin's settings page: the switches for the two cards shown on the plugin's home
-// page, the overview style, the heatmap's layout, colour and drawing style, and the live preview.
+// page, the overview style, the heatmap's layout, colour and drawing style.
 
 import type { HeatStyle, Mode, PaletteId, Style } from "./prefs";
 import type { Lang } from "./strings";
@@ -27,8 +27,6 @@ export interface SettingsText {
   heatStyleRow: string;
   heatStyleNames: Record<HeatStyle, string>;
   heatStyleHints: Record<HeatStyle, string>;
-  preview: string;
-  previewEmpty: string;
 }
 
 export function settingsText(lang: Lang): SettingsText {
@@ -74,8 +72,6 @@ export function settingsText(lang: Lang): SettingsText {
         simple: "The grid only — no months, note or legend.",
         detail: "A card too: a reading head (total, days done, best streak) over the grid; on a phone a month calendar with larger squares and no sideways scrolling.",
       },
-      preview: "Preview",
-      previewEmpty: "Both cards are switched off, so the home page is empty.",
     };
   }
   return {
@@ -119,7 +115,5 @@ export function settingsText(lang: Lang): SettingsText {
       simple: "只留格子，去掉月份、说明与色条。",
       detail: "卡片样式：大数字读数头（完成总数、有完成天数、最长连续）加格阵；手机改为月历热力图，格子更大、不用横滑。",
     },
-    preview: "效果预览",
-    previewEmpty: "两张卡片都已关闭，插件主页暂时是空的。",
   };
 }

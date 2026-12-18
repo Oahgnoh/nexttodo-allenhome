@@ -1,7 +1,7 @@
 /* The completion heatmap card. Like the overview strip it is drawn from NextTodo's public theme
    tokens (surface, corner, edge, margin, type), so it lines up with the list under it in every
    theme. Width adaptation is all container queries on .hm-host: the same markup fits a phone
-   panel, a wide panel and the settings preview without measuring anything in script. */
+   panel and a wide panel without measuring anything in script. */
 
 /* ---------- The card ---------- */
 

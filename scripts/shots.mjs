@@ -55,7 +55,7 @@ const SHOTS = [
   { file: "heat-standard.png", q: "w=900&ov=0&heatStyle=standard&mode=rolling", w: 900 },
   { file: "heat-simple.png", q: "w=900&ov=0&heatStyle=simple&mode=rolling", w: 900 },
   { file: "heat-detail-phone.png", q: "w=362&ov=0&heatStyle=detail&mode=rolling", w: 362 },
-  { file: "settings.png", q: "page=settings&w=430&heatStyle=detail", w: 430 },
+  { file: "settings.png", q: "page=settings&w=430", w: 430 },
 ];
 
 const only = process.argv[2];

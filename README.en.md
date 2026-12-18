@@ -17,7 +17,7 @@ A **home page** of its own for NextTodo: one page that lays out the **overview s
   - **Detailed (default)**: a card too — a reading head (how many done, on how many days, the best streak) over the grid, with the year switch on its right. On a computer the cells cap at 12 px and the column lines up with the headline; on a phone it becomes a calendar of months by rows and days by columns, with larger squares and no sideways scrolling. Today wears a hairline ring; hover or tap a square for that day's count.
   - All three share two layouts — **rolling year** (default, the last 12 months) and **calendar year** (Jan 1 to Dec 31, past years switchable) — and six palettes: Pine (default), Amber, Lake, Iris, Rose, Graphite.
 - **Follows the theme**: light and dark adapt by themselves; on the glass theme's light cards the empty squares use a wash of the text colour and stay visible. Chinese and English; layouts for phones and computers.
-- **Settings with live preview**: switch cards on or off and change the style, layout or colour — the preview updates at once.
+- **Settings**: only switches and choices — switch cards on or off and change the style, layout or colour. There is no preview inside settings; open the home page to see the result.
 
 ## Screenshots
 
@@ -73,7 +73,7 @@ It checks for updates by itself after installing; you can also download `plugin.
 
 ## Versions
 
-Currently **v1.2.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) for the full history.
+Currently **v1.3.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) for the full history.
 
 ## Development
 

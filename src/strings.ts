@@ -58,7 +58,7 @@ function enFigure(value: number): Figure {
   return value >= 10000 ? compact(value, 1000, "K") : { text: count(value), compact: false };
 }
 
-/** All copy shown by the page and previews, in the interface's language. */
+/** All copy shown by the page, in the interface's language. */
 export function copy(lang: Lang): Copy {
   if (lang === "en") {
     return {

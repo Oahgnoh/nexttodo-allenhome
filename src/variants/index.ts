@@ -1,4 +1,4 @@
-// The three styles the settings page offers, and the one entry the panel and the preview call.
+// The three styles the settings page offers, and the one entry the home page calls.
 
 import type { Style } from "../prefs";
 import type { Copy } from "../strings";

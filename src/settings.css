@@ -1,6 +1,6 @@
-/* Settings page: switches for the two cards, the overview style, the heatmap's layout and colour,
-   all inside NextTodo's own rows, switches and segmented controls, then a live preview of the
-   cards as they show at the top of Next. Widths and type follow NextTodo's settings. */
+/* Settings page: switches for the two cards, the overview style, the heatmap's layout, colour
+   and drawing style, all inside NextTodo's own rows, switches and segmented controls.
+   Widths and type follow NextTodo's settings. */
 
 main {
   max-width: 760px;
@@ -17,8 +17,7 @@ h2 {
 }
 
 #overview-heading,
-#heat-heading,
-#preview-heading {
+#heat-heading {
   margin-top: calc(var(--nt-space) * 1.5);
 }
 
@@ -27,33 +26,6 @@ h2 {
   font-size: 13px;
   line-height: 1.65;
   color: var(--nt-text-variant);
-}
-
-.preview {
-  margin-top: 2px;
-}
-
-.preview:empty {
-  display: none;
-}
-
-/* The two cards stacked as they are at the top of Next. */
-.preview-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.preview-empty {
-  margin: 0;
-  padding: 24px var(--nt-space);
-  border-radius: var(--nt-radius, 14px);
-  background: var(--nt-group);
-  box-shadow: var(--nt-card-edge, none);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--nt-text-variant);
-  text-align: center;
 }
 
 /* Colour swatches in the heatmap row: the four steps of each palette as one strip. The four
@@ -100,10 +72,4 @@ h2 {
     width: 28px;
     height: 24px;
   }
-}
-
-/* 预览里的三种样式统一铺满预览列：卡片外壳的侧边距只属于“接下来”的列表，不属于插件主页。 */
-.preview-stack .nv,
-.preview-stack .hm-host {
-  margin-inline: 0;
 }

@@ -1,6 +1,6 @@
 // The completion heatmap card: one card, two layouts (rolling year / calendar year) and six
 // palettes. Width adaptation is done in CSS with container queries on .hm-host, so the same markup
-// fits a narrow phone panel, a wide panel and the settings preview.
+// fits a narrow phone panel and a wide panel without measuring anything in script.
 
 import { parseDay } from "./dates";
 import { h } from "./dom";

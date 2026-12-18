@@ -1,5 +1,5 @@
-// The cards the plugin's home page shows, drawn the same way by the page and the settings
-// preview, and the signature that says when what they show has changed.
+// The cards the plugin's home page shows, and the signature that says when what they show has
+// changed.
 
 import { renderHeatmap } from "./heatmap";
 import { renderHeatDetail } from "./heatmap-detail";
