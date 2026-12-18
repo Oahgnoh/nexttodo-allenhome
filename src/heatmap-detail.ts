@@ -1,9 +1,9 @@
-// The detailed heatmap poster: a reading head (big total, a line of stats, the year switch), the
-// full-width grid, and only a one-line foot with the legend. On a wide page the grid is the same
-// 53-week strip as the standard card (cells capped at 12 px); on a phone (container under 480 px)
-// it turns into a month calendar — one row per month, up to 31 day columns — so the whole year
-// fits a narrow screen with larger squares and no sideways scrolling. Same data, same palette and
-// same tooltip language as the standard card.
+// The detailed heatmap card: the standard card shell around a reading head (big total, a line of
+// stats, the year switch), the full-width grid, and only a one-line foot with the legend. On a
+// wide page the grid is the same 53-week strip as the standard card; on a phone (container under
+// 480 px) it turns into a month calendar — one row per month, up to 31 day columns — so the
+// whole year fits a narrow screen with larger squares and no sideways scrolling. Same shell,
+// width, data, palette and tooltip language as the standard card.
 
 import { h } from "./dom";
 import { applyPalette, buildGrid, type DayCell, type Grid, type Mode, type PaletteId } from "./heat";
@@ -136,9 +136,9 @@ export function renderHeatDetail(o: HeatDetailOptions): HTMLElement {
   card.setAttribute("role", "group");
   card.setAttribute("aria-label", t.name);
   if (o.lang === "en") {
-    // "Mon" / "Wed" / "Fri" need a wider weekday gutter than 一 / 三 / 五; the column grows with it.
+    // "Mon" / "Wed" / "Fri" need a wider weekday gutter than 一 / 三 / 五; the card keeps the same
+    // 820 px width as the others and the cells yield that gutter instead.
     card.style.setProperty("--hm-gutter", "30px");
-    card.style.setProperty("--hd-width", "832px");
   }
 
   // Reading head: eyebrow, the big total with its line of stats, and the year switch (calendar

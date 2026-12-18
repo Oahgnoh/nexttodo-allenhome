@@ -9,11 +9,12 @@ A **home page** of its own for NextTodo: one page that lays out the **overview s
 ## What it does
 
 - **A plugin home page**: an entry called “Home” sits before Settings in the sidebar (bottom bar on phones) and opens straight onto this page.
+- **One card shell, one width**: every card on the home page — the overview strip and the Standard / Simple / Detailed heatmap — shares the same card shell and the same column width (820 px on computers, the full content column on phones); new cards follow the same rule.
 - **Overview strip**: overdue, to do today, done today and today's total, with today's completion rate. Three styles: Blocks (default), Quad, Columns; a Simple switch keeps just the four numbers.
 - **Completion heatmap** in three styles:
   - **Standard**: the familiar card — months, weekday gutter, totals and legend all inside it.
   - **Simple**: the grid only, without months, note or legend.
-  - **Detailed (default)**: a full-page poster — a reading head (how many done, on how many days, the best streak) over the grid, with the year switch on its right. On a computer the cells cap at 12 px and the column lines up with the headline; on a phone it becomes a calendar of months by rows and days by columns, with larger squares and no sideways scrolling. Today wears a hairline ring; hover or tap a square for that day's count.
+  - **Detailed (default)**: a card too — a reading head (how many done, on how many days, the best streak) over the grid, with the year switch on its right. On a computer the cells cap at 12 px and the column lines up with the headline; on a phone it becomes a calendar of months by rows and days by columns, with larger squares and no sideways scrolling. Today wears a hairline ring; hover or tap a square for that day's count.
   - All three share two layouts — **rolling year** (default, the last 12 months) and **calendar year** (Jan 1 to Dec 31, past years switchable) — and six palettes: Pine (default), Amber, Lake, Iris, Rose, Graphite.
 - **Follows the theme**: light and dark adapt by themselves; on the glass theme's light cards the empty squares use a wash of the text colour and stay visible. Chinese and English; layouts for phones and computers.
 - **Settings with live preview**: switch cards on or off and change the style, layout or colour — the preview updates at once.
@@ -72,7 +73,7 @@ It checks for updates by itself after installing; you can also download `plugin.
 
 ## Versions
 
-Currently **v1.1.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) for the full history.
+Currently **v1.2.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) for the full history.
 
 ## Development
 

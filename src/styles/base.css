@@ -36,8 +36,9 @@
   gap: 10px;
 }
 
-/* The plugin home page: one reading column on the theme's surface — the overview strip and the
-   detailed heatmap poster stack in the same 820 px column. */
+/* The plugin home page: every card sits in one reading column on the theme's surface — the
+   overview strip and all three heatmap styles use the same card shell and the same 820 px column
+   (the standard card, the cells-only card and the detailed card alike). */
 .home {
   box-sizing: border-box;
   display: flex;
@@ -49,10 +50,10 @@
   padding: 22px 16px 36px;
 }
 
-/* The strip, the standard/simple heatmap and the detailed poster all fill the home page's own
-   column: NextTodo's per-card side margin (`--nt-card-margin`) belongs to the list under "Next",
-   not to the plugin's home page, so none of the three takes it here (the heatmap card used to
-   stay 2× that margin narrower than the strip whenever the host set it). */
+/* The strip, the standard/simple heatmap and the detailed heatmap card all fill the home page's
+   own column: NextTodo's per-card side margin (`--nt-card-margin`) belongs to the list under
+   "Next", not to the plugin's home page, so none of them takes it here. Every card added later
+   should follow the same rule so all cards stay the same width. */
 .home .nv,
 .home .hm-host,
 .home .hd-host {

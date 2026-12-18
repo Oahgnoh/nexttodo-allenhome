@@ -72,7 +72,7 @@ export function settingsText(lang: Lang): SettingsText {
       heatStyleHints: {
         standard: "A card: months, weekday gutter, totals and legend all inside it.",
         simple: "The grid only — no months, note or legend.",
-        detail: "A full-width poster: a big reading head over the grid; on a phone it becomes a month calendar with larger squares and no sideways scrolling.",
+        detail: "A card too: a reading head (total, days done, best streak) over the grid; on a phone a month calendar with larger squares and no sideways scrolling.",
       },
       preview: "Preview",
       previewEmpty: "Both cards are switched off, so the home page is empty.",
@@ -117,7 +117,7 @@ export function settingsText(lang: Lang): SettingsText {
     heatStyleHints: {
       standard: "卡片样式：月份、星期槽、完成统计与图例都在卡片里。",
       simple: "只留格子，去掉月份、说明与色条。",
-      detail: "全幅海报：大数字读数头加格阵；手机改为月历热力图，格子更大、不用横滑。",
+      detail: "卡片样式：大数字读数头（完成总数、有完成天数、最长连续）加格阵；手机改为月历热力图，格子更大、不用横滑。",
     },
     preview: "效果预览",
     previewEmpty: "两张卡片都已关闭，插件主页暂时是空的。",

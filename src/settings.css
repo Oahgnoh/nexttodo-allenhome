@@ -107,13 +107,3 @@ h2 {
 .preview-stack .hm-host {
   margin-inline: 0;
 }
-
-/* 详细版热力图在海报里没有卡片外壳：预览里让它和上面的卡片保持同样的间距与宽度。 */
-.preview-stack .hd-host {
-  margin-top: 6px;
-}
-
-/* 未填数据时的预览；详细版在空数据下自己会说“完成第一项后，这里会亮起来”。 */
-.preview-stack .hd-host .hd {
-  margin-inline: 0;
-}

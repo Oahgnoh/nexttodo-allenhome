@@ -1,8 +1,9 @@
-/* The detailed heatmap poster (home page style). It has no card of its own: it sits straight on
-   the page surface, with a reading head above the grid. On a wide page (container from 480 px) the
-   grid is the 53-week strip, cells capped at 12 px and centred in an 820 px column; on a phone the
-   grid becomes a month calendar (one row per month, up to 31 day columns). All sizes come from the
-   same --hm-* variables the standard card uses, so cells, radii, gaps and the legend match it. */
+/* The detailed heatmap: one card in the same shell as the overview strip and the standard
+   heatmap card — same surface, corner, edge, backdrop and padding — so every card on the home
+   page is the same width (the 820 px reading column). Inside it sits a reading head above the
+   grid. On a wide page (container from 480 px) the grid is the 53-week strip; on a phone the
+   grid becomes a month calendar (one row per month, up to 31 day columns). All sizes come from
+   the same --hm-* variables the standard card uses, so cells, radii, gaps and the legend match it. */
 
 .hd-host {
   container-type: inline-size;
@@ -22,10 +23,16 @@
   --hm-0: color-mix(in srgb, var(--nt-text) 9%, transparent);
   display: block;
   width: 100%;
-  /* 820 px fits 53 cells at 12 px with the Chinese gutter; English weekday names need a wider
-     gutter, and the column grows by the same 12 px so the cells still top out at 12 px. */
-  max-width: var(--hd-width, 820px);
+  /* Every card on the home page shares the same outer width; the padding is the standard card's
+     (--hm-pad steps), so the grid and the cell sizes inside match the standard heatmap too. */
+  max-width: 820px;
   margin-inline: auto;
+  padding: 12px 16px 11px;
+  border-radius: var(--nt-radius, 14px);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge, none);
+  -webkit-backdrop-filter: var(--nt-card-backdrop, none);
+  backdrop-filter: var(--nt-card-backdrop, none);
   color: var(--nt-text);
   font-family: var(--nt-font);
   font-size: var(--nt-font-size, 16px);
@@ -35,6 +42,7 @@
   -webkit-font-smoothing: antialiased;
 }
 
+.hd,
 .hd *,
 .hd *::before,
 .hd *::after {
@@ -226,6 +234,7 @@ button.hd-chip:focus-visible {
     --hm-gutter: 15px;
     --hm-plot-gap: 8px;
     --hm-legend: 8px;
+    padding: 14px 16px 12px;
   }
 
   .hd .hd-chip {
@@ -286,5 +295,6 @@ button.hd-chip:focus-visible {
     --hm-gutter: 18px;
     --hm-plot-gap: 10px;
     --hm-legend: 9px;
+    padding: 15px 20px 13px;
   }
 }
