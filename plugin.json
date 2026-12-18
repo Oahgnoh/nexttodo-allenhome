@@ -4,14 +4,14 @@
     "en": "Home"
   },
   "description": {
-    "zh": "在插件主页显示概览、热力图、需要照看、未来 7 天、本周对比，可分别开关",
-    "en": "A home page with the overview strip, heatmap, needs attention, next 7 days and this week, each switchable"
+    "zh": "插件主页：概览、热力图、需要照看、未来 7 天、本周对比、项目投入、本月小结",
+    "en": "A home page: overview, heatmap, needs attention, next 7 days, this week, project focus and this month, each switchable"
   },
   "author": {
     "name": "Oahgnoh",
     "url": "https://github.com/Oahgnoh"
   },
-  "version": "1.5.0",
+  "version": "1.6.0",
   "api": "1.2",
   "license": "MIT",
   "categories": [

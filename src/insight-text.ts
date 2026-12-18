@@ -1,5 +1,5 @@
-// Copy for the three extra home-page cards — needs attention, the next seven days, and this
-// week — in Chinese and English.
+// Copy for the five extra home-page cards — needs attention, the next seven days, this week,
+// project focus and this month — in Chinese and English.
 
 import type { Lang } from "./strings";
 
@@ -44,9 +44,33 @@ export interface InsightText {
     dayTip: (weekday: string, count: number) => string;
     futureTip: (weekday: string) => string;
   };
+  projects: {
+    name: string;
+    chip: (total: number) => string;
+    item: (count: number) => string;
+    other: string;
+    unfiled: string;
+    empty: string;
+    note: string;
+    period: string;
+  };
+  month: {
+    name: string;
+    unit: string;
+    sub: (month: number, prev: number) => string;
+    delta: (pct: number) => string;
+    active: string;
+    activeUnit: (days: number) => string;
+    busy: string;
+    busyUnit: (count: number) => string;
+    empty: string;
+    note: string;
+    calendar: string;
+  };
 }
 
 const fmt = (n: number): string => n.toLocaleString("en-US");
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function insightText(lang: Lang): InsightText {
   if (lang === "en") {
@@ -93,6 +117,32 @@ export function insightText(lang: Lang): InsightText {
         dayTip: (weekday, count) => `${weekday} · ${fmt(count)} done`,
         futureTip: (weekday) => `${weekday} · still to come`,
       },
+      projects: {
+        name: "Project focus",
+        chip: (total) => `${fmt(total)} done`,
+        item: (n) => `${fmt(n)} ${n === 1 ? "item" : "items"}`,
+        other: "Other",
+        unfiled: "No folder",
+        empty: "No completions in the last 30 days",
+        note: "By top-level folder",
+        period: "Last 30 days · today in",
+      },
+      month: {
+        name: "This month",
+        unit: "done",
+        sub: (month, prev) =>
+          prev > 0
+            ? `Since ${MONTHS_EN[month - 1]} 1, vs ${fmt(prev)} by the same point last month`
+            : `Since ${MONTHS_EN[month - 1]} 1, none by the same point last month`,
+        delta: (pct) => `${pct > 0 ? "+" : ""}${pct}%`,
+        active: "Active days",
+        activeUnit: (days) => (days === 1 ? "day" : "days"),
+        busy: "Busiest day",
+        busyUnit: (n) => `${fmt(n)} done`,
+        empty: "No completions yet this month",
+        note: "Includes today",
+        calendar: "Local calendar",
+      },
     };
   }
   return {
@@ -134,6 +184,30 @@ export function insightText(lang: Lang): InsightText {
       empty: "本周还没有完成记录",
       dayTip: (weekday, count) => `${weekday} · 完成 ${fmt(count)} 项`,
       futureTip: (weekday) => `${weekday} · 还未到来`,
+    },
+    projects: {
+      name: "项目投入",
+      chip: (total) => `${fmt(total)} 项`,
+      item: (n) => `${fmt(n)} 项`,
+      other: "其他",
+      unfiled: "未归入文件夹",
+      empty: "近 30 天还没有完成记录",
+      note: "按顶层文件夹归并",
+      period: "近 30 天 · 含今天",
+    },
+    month: {
+      name: "本月小结",
+      unit: "项完成",
+      sub: (month, prev) =>
+        prev > 0 ? `${month} 月 1 日至今，上月同期 ${fmt(prev)} 项` : `${month} 月 1 日至今，上月同期没有完成`,
+      delta: (pct) => `${pct > 0 ? "+" : ""}${pct}%`,
+      active: "活跃天数",
+      activeUnit: () => "天",
+      busy: "最忙一天",
+      busyUnit: (n) => `${fmt(n)} 项`,
+      empty: "本月还没有完成记录",
+      note: "含今天",
+      calendar: "按本地日历",
     },
   };
 }

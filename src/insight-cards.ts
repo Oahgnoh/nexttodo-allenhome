@@ -1,7 +1,8 @@
-// The three extra cards on the plugin home page: what needs attention now, what falls due over
-// the next seven days, and how this week compares with the same point last week. All three use
-// the same card shell and 820 px column as the overview strip and the heatmap, and the overview
-// strip's four tones so every colour keeps the same meaning.
+// The five extra cards on the plugin home page: what needs attention now, what falls due over
+// the next seven days, how this week compares with the same point last week, where the last 30
+// days of completions went by top-level folder, and how this month is going. All five use the
+// same card shell and 820 px column as the overview strip and the heatmap, the same type and
+// spacing scale, and the overview strip's four tones so every colour keeps the same meaning.
 
 import { parseDay } from "./dates";
 import { count, h } from "./dom";
@@ -63,6 +64,13 @@ function foot(left: string, right: string): HTMLElement {
     h("span", "l", left),
     h("span", "r", right),
   );
+}
+
+/** The change pill shared by the two comparison cards: up in done green, down in overdue red,
+ * level in neutral. */
+function deltaChip(delta: number, text: (pct: number) => string): HTMLElement {
+  const tone = delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-flat";
+  return h("div", `ex-chip ${tone}`, text(delta));
 }
 
 /** Needs attention: the first few open tasks that are overdue, due today, or waiting on a
@@ -174,19 +182,15 @@ export function renderWeek(o: InsightCardOptions): HTMLElement {
   const t = all.week;
   const b = o.insights.week;
   const { host, card } = cardHost(t.name, "ex-week", o.dark);
-  let chip: HTMLElement | null = null;
-  if (b.done > 0 && b.delta !== null) {
-    const tone = b.delta > 0 ? "is-up" : b.delta < 0 ? "is-down" : "is-flat";
-    chip = h("div", `ex-chip ${tone}`, t.delta(b.delta));
-  }
+  const chip = b.done > 0 && b.delta !== null ? deltaChip(b.delta, t.delta) : null;
   card.append(head(t.name, chip));
   if (b.done === 0) {
     card.append(h("p", "ex-empty", t.empty));
     return host;
   }
 
-  const lead = h("div", "week-lead", h("span", "week-big", count(b.done)), h("span", "week-unit", t.unit));
-  const sub = h("div", "week-sub", t.sub(b.prevDone));
+  const lead = h("div", "ex-lead", h("span", "ex-big", count(b.done)), h("span", "ex-unit", t.unit));
+  const sub = h("div", "ex-sub", t.sub(b.prevDone));
   const strip = h("div", "week-strip");
   strip.setAttribute("role", "list");
   for (const day of b.days) {
@@ -207,5 +211,90 @@ export function renderWeek(o: InsightCardOptions): HTMLElement {
     strip.append(col);
   }
   card.append(lead, sub, strip, foot(t.start, t.ring));
+  return host;
+}
+
+/** Project focus: the last 30 days of completions by top-level folder — the three busiest
+ * folders and everything else grouped — as one proportion bar with a ranked list under it. */
+export function renderProjects(o: InsightCardOptions): HTMLElement {
+  const t = insightText(o.lang).projects;
+  const b = o.insights.projects;
+  const { host, card } = cardHost(t.name, "ex-projects", o.dark);
+  card.append(head(t.name, b.total > 0 ? h("div", "ex-chip", t.chip(b.total)) : null));
+  if (b.total === 0) {
+    card.append(h("p", "ex-empty", t.empty));
+    return host;
+  }
+
+  // The bar repeats the list for the eye only; the list below carries the same shares as text.
+  const bar = h("div", "dist-bar");
+  bar.setAttribute("aria-hidden", "true");
+  const list = h("div", "dist-list");
+  for (const item of b.items) {
+    const tone = `dist-s${item.rank}`;
+    const seg = h("span", `dist-seg ${tone}`);
+    seg.style.flexGrow = String(item.count);
+    bar.append(seg);
+    const dot = h("i", `dist-dot ${tone}`);
+    dot.setAttribute("aria-hidden", "true");
+    const name = item.id === "other" ? t.other : item.name || t.unfiled;
+    list.append(
+      h(
+        "div",
+        "dist-row",
+        dot,
+        h("span", "dist-name", name),
+        h(
+          "span",
+          "dist-end",
+          h("span", "dist-count", t.item(item.count)),
+          h("span", "dist-pct", `${Math.round(item.share * 100)}%`),
+        ),
+      ),
+    );
+  }
+  card.append(bar, list, foot(t.note, t.period));
+  return host;
+}
+
+/** This month: the month's completions so far against the same point last month, with active
+ * days and the busiest day as two quiet stat tiles. */
+export function renderMonth(o: InsightCardOptions): HTMLElement {
+  const t = insightText(o.lang).month;
+  const b = o.insights.month;
+  const { host, card } = cardHost(t.name, "ex-month", o.dark);
+  const chip = b.done > 0 && b.delta !== null ? deltaChip(b.delta, t.delta) : null;
+  card.append(head(t.name, chip));
+  if (b.done === 0) {
+    card.append(h("p", "ex-empty", t.empty));
+    return host;
+  }
+
+  const lead = h("div", "ex-lead", h("span", "ex-big", count(b.done)), h("span", "ex-unit", t.unit));
+  const sub = h("div", "ex-sub", t.sub(b.month, b.prevDone));
+  let busy: HTMLElement;
+  if (b.busiest) {
+    const [, month, day] = b.busiest.date.split("-");
+    busy = h(
+      "div",
+      "month-val",
+      h("b", undefined, `${Number(month)}/${Number(day)}`),
+      h("span", undefined, t.busyUnit(b.busiest.count)),
+    );
+  } else {
+    busy = h("div", "month-val", h("b", undefined, "—"));
+  }
+  const stats = h(
+    "div",
+    "month-stats",
+    h(
+      "div",
+      "month-stat",
+      h("div", "month-label", t.active),
+      h("div", "month-val", h("b", undefined, count(b.active)), h("span", undefined, t.activeUnit(b.active))),
+    ),
+    h("div", "month-stat", h("div", "month-label", t.busy), busy),
+  );
+  card.append(lead, sub, stats, foot(t.note, t.calendar));
   return host;
 }

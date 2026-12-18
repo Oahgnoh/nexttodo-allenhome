@@ -1,4 +1,4 @@
-// Settings page: what the plugin's home page shows — the two original cards, the three extra
+// Settings page: what the plugin's home page shows — the two original cards, the five extra
 // cards, the overview strip's style and the heatmap's layout, colour and drawing style
 // (standard / simple / detailed) — all kept in nt.storage. Changes take effect on the home page;
 // there is no preview on this page.
@@ -48,6 +48,8 @@ let heatSwitch: (HTMLElement & { checked: boolean }) | null = null;
 let careSwitch: (HTMLElement & { checked: boolean }) | null = null;
 let next7Switch: (HTMLElement & { checked: boolean }) | null = null;
 let weekSwitch: (HTMLElement & { checked: boolean }) | null = null;
+let projectsSwitch: (HTMLElement & { checked: boolean }) | null = null;
+let monthSwitch: (HTMLElement & { checked: boolean }) | null = null;
 let overviewSimpleSwitch: (HTMLElement & { checked: boolean }) | null = null;
 let paletteSub: HTMLElement | null = null;
 let swatches: HTMLElement | null = null;
@@ -84,6 +86,8 @@ function syncControls() {
   if (careSwitch) careSwitch.checked = prefs.showCare;
   if (next7Switch) next7Switch.checked = prefs.showNext7;
   if (weekSwitch) weekSwitch.checked = prefs.showWeek;
+  if (projectsSwitch) projectsSwitch.checked = prefs.showProjects;
+  if (monthSwitch) monthSwitch.checked = prefs.showMonth;
   if (overviewSimpleSwitch) overviewSimpleSwitch.checked = prefs.overviewSimple;
   syncSwatches();
   drawHints();
@@ -187,7 +191,7 @@ function drawControls() {
   heatSwitch = heat.toggle;
   cards.replaceChildren(overview.row, heat.row);
 
-  // The three extra cards, each with its own switch for the plugin home page.
+  // The five extra cards, each with its own switch for the plugin home page.
   const care = switchRow(t.extras.care.name, t.extras.care.sub, prefs.showCare, (on) => {
     if (on === prefs.showCare) return;
     prefs = { ...prefs, showCare: on };
@@ -203,10 +207,22 @@ function drawControls() {
     prefs = { ...prefs, showWeek: on };
     save("showWeek", on);
   });
+  const projects = switchRow(t.extras.projects.name, t.extras.projects.sub, prefs.showProjects, (on) => {
+    if (on === prefs.showProjects) return;
+    prefs = { ...prefs, showProjects: on };
+    save("showProjects", on);
+  });
+  const month = switchRow(t.extras.month.name, t.extras.month.sub, prefs.showMonth, (on) => {
+    if (on === prefs.showMonth) return;
+    prefs = { ...prefs, showMonth: on };
+    save("showMonth", on);
+  });
   careSwitch = care.toggle;
   next7Switch = next7.toggle;
   weekSwitch = week.toggle;
-  extra.replaceChildren(care.row, next7.row, week.row);
+  projectsSwitch = projects.toggle;
+  monthSwitch = month.toggle;
+  extra.replaceChildren(care.row, next7.row, week.row, projects.row, month.row);
 
   // Overview style.
   const styleControl = segmented(t.styleRow, STYLES, t.styleNames, prefs.style, (value) => {

@@ -3,7 +3,7 @@
 
 import { renderHeatmap } from "./heatmap";
 import { renderHeatDetail } from "./heatmap-detail";
-import { renderCare, renderNext, renderWeek } from "./insight-cards";
+import { renderCare, renderMonth, renderNext, renderProjects, renderWeek } from "./insight-cards";
 import type { Insights } from "./insights";
 import type { Prefs } from "./prefs";
 import { copy, type Lang } from "./strings";
@@ -59,6 +59,12 @@ export function renderCards(o: CardInput): HTMLElement[] {
   if (o.prefs.showWeek) {
     cards.push(renderWeek(o));
   }
+  if (o.prefs.showProjects) {
+    cards.push(renderProjects(o));
+  }
+  if (o.prefs.showMonth) {
+    cards.push(renderMonth(o));
+  }
   return cards;
 }
 
@@ -84,6 +90,8 @@ export function viewKey(v: ViewKey): string {
     v.prefs.showCare,
     v.prefs.showNext7,
     v.prefs.showWeek,
+    v.prefs.showProjects,
+    v.prefs.showMonth,
     v.prefs.overviewSimple,
     v.prefs.heatStyle,
     v.prefs.mode,

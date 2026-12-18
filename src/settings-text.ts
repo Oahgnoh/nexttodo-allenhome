@@ -1,5 +1,5 @@
 // Copy of the plugin's settings page: the switches for the cards shown on the plugin's home page
-// (the two original cards and the three extra ones), the overview style, the heatmap's layout,
+// (the two original cards and the five extra ones), the overview style, the heatmap's layout,
 // colour and drawing style.
 
 import type { HeatStyle, Mode, PaletteId, Style } from "./prefs";
@@ -17,6 +17,8 @@ export interface SettingsText {
     care: { name: string; sub: string };
     next7: { name: string; sub: string };
     week: { name: string; sub: string };
+    projects: { name: string; sub: string };
+    month: { name: string; sub: string };
   };
   overviewSection: string;
   styleRow: string;
@@ -50,6 +52,8 @@ export function settingsText(lang: Lang): SettingsText {
         care: { name: "Needs attention", sub: "Overdue, due today and blocked by a prerequisite" },
         next7: { name: "Next 7 days", sub: "How many are due each day from tomorrow" },
         week: { name: "This week", sub: "Done this week so far vs. the same point last week" },
+        projects: { name: "Project focus", sub: "Last 30 days of completions by top-level folder" },
+        month: { name: "This month", sub: "Done, active days and busiest day vs. the same point last month" },
       },
       overviewSection: "Overview strip",
       styleRow: "Style",
@@ -99,6 +103,8 @@ export function settingsText(lang: Lang): SettingsText {
       care: { name: "需要照看", sub: "逾期、今日到期和等前置的事项" },
       next7: { name: "未来 7 天", sub: "从明天起 7 天里每天到期多少" },
       week: { name: "本周对比", sub: "本周至今完成数与上周同期" },
+      projects: { name: "项目投入", sub: "近 30 天完成按顶层文件夹分布" },
+      month: { name: "本月小结", sub: "本月完成、活跃天数、最忙一天与上月同期" },
     },
     overviewSection: "概览数字条",
     styleRow: "样式",

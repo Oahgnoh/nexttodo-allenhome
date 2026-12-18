@@ -118,6 +118,8 @@ function samePrefs(a: Prefs, b: Prefs): boolean {
     a.showCare === b.showCare &&
     a.showNext7 === b.showNext7 &&
     a.showWeek === b.showWeek &&
+    a.showProjects === b.showProjects &&
+    a.showMonth === b.showMonth &&
     a.overviewSimple === b.overviewSimple &&
     a.heatStyle === b.heatStyle &&
     a.mode === b.mode &&

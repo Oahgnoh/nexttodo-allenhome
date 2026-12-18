@@ -2,9 +2,11 @@
 // provides — theme variables, `nt.data()`, `nt.storage`, the row/switch/segmented controls — plus
 // a deterministic year of completions (about 220 active days, an 18-day streak ending today, 6
 // done today, 3 overdue, 1 due today, 1 blocked, 16 due over the next 7 days, 18 done this week
-// against 12 by the same point last week on a Friday) so every shot draws the same numbers.
-// Query: style, heatStyle, ov (0/1), heat (0/1), care/next/week (0/1), osimple, dark, glass,
-// lang, w, mode, pal, page.
+// against 12 by the same point last week on a Friday; the last 30 days spread over four
+// top-level folders, the busiest being 工作 through its 汇报 subfolder) so every shot draws the
+// same numbers.
+// Query: style, heatStyle, ov (0/1), heat (0/1), care/next/week/projects/month (0/1), osimple,
+// dark, glass, lang, w, mode, pal, page.
 (function () {
   var q = new URLSearchParams(location.search);
   var W = Number(q.get("w")) || 900;
@@ -83,16 +85,29 @@
       tasks.push({ id: id(), folder_id: "f1", title: "未来待办 " + d + "-" + (k + 1), status: "ready", due: { date: ymd(shift(d)) } });
     }
   }
-  // Six finished today (their done_at is what the overview strip and heatmap count today).
+  // Six finished today (their done_at is what the overview strip and heatmap count today),
+  // across the four top-level folders.
+  var TODAY_FOLDERS = ["f1", "f2", "f1a", "f3", "f4", "f2"];
   for (var i = 0; i < 6; i++) {
     var done = shift(0);
     done.setHours(10 + i, 15, 0, 0);
-    tasks.push({ id: id(), folder_id: "f1", title: "今日完成 " + (i + 1), status: "done", done_at: done.getTime(), due: { date: today } });
+    tasks.push({ id: id(), folder_id: TODAY_FOLDERS[i], title: "今日完成 " + (i + 1), status: "done", done_at: done.getTime(), due: { date: today } });
   }
-  // The repeating task the heatmap records belong to; never due, never ready.
-  tasks.push({ id: "rep", folder_id: "f1", status: "dropped" });
+  // The repeating tasks the heatmap records belong to; never due, never ready. `rep` sits in
+  // the 汇报 subfolder so project focus can be seen rolling it up into 工作.
+  tasks.push({ id: "rep", folder_id: "f1a", status: "dropped" });
+  tasks.push({ id: "rep2", folder_id: "f2", status: "dropped" });
+  tasks.push({ id: "rep3", folder_id: "f3", status: "dropped" });
+  tasks.push({ id: "rep4", folder_id: "f4", status: "dropped" });
 
   var rng = mulberry32(20261218);
+  // A second stream picks which folder each recorded completion belongs to — about 48% 工作,
+  // 26% 生活, 16% 项目 and 10% 财务 — so the last 30 days have a clear top three and an "other".
+  var rngFolder = mulberry32(20261219);
+  function pickTask() {
+    var x = rngFolder();
+    return x < 0.48 ? "rep" : x < 0.74 ? "rep2" : x < 0.9 ? "rep3" : "rep4";
+  }
   var completions = [];
   // Monday = 0 .. Sunday = 6 for today; this week and last week are set exactly below so the
   // "This week" card shows a steady comparison (on a Friday: 18 this week vs. 12 last week, +50%).
@@ -109,17 +124,17 @@
     var x = rng();
     var c = x < 0.3 ? 1 : x < 0.56 ? 2 : x < 0.76 ? 3 : x < 0.88 ? 5 : 7 + Math.floor(rng() * 3);
     if (streakDay && c < 2) c = 2;
-    for (var j = 0; j < c; j++) completions.push({ task_id: "rep", done: ymd(shift(off)) });
+    for (var j = 0; j < c; j++) completions.push({ task_id: pickTask(), done: ymd(shift(off)) });
   }
   // This week before today: 4, 2, 5, 1 … (Monday first), so a Friday reads 18 done.
   var CUR = [4, 2, 5, 1, 3, 2, 1];
   for (var i = 0; i < dowMon; i++) {
-    for (var k = 0; k < CUR[i]; k++) completions.push({ task_id: "rep", done: ymd(shift(thisWeekStart + i)) });
+    for (var k = 0; k < CUR[i]; k++) completions.push({ task_id: pickTask(), done: ymd(shift(thisWeekStart + i)) });
   }
   // All of last week: 3, 2, 1, 4, 2 by Friday (12 by the same point), then 1 and 2 at the weekend.
   var LAST = [3, 2, 1, 4, 2, 1, 2];
   for (var i = 0; i < 7; i++) {
-    for (var k = 0; k < LAST[i]; k++) completions.push({ task_id: "rep", done: ymd(shift(lastWeekStart + i)) });
+    for (var k = 0; k < LAST[i]; k++) completions.push({ task_id: pickTask(), done: ymd(shift(lastWeekStart + i)) });
   }
 
   var data = {
@@ -129,6 +144,7 @@
       { id: "f2", parent_id: null, name: "生活", owner_id: "me" },
       { id: "f3", parent_id: null, name: "项目", owner_id: "me" },
       { id: "f4", parent_id: null, name: "财务", owner_id: "me" },
+      { id: "f1a", parent_id: "f1", name: "汇报", owner_id: "me" },
     ],
     tasks: tasks,
     completions: completions,
@@ -145,6 +161,8 @@
     "home.showCare": q.get("care") !== "0",
     "home.showNext7": q.get("next") !== "0",
     "home.showWeek": q.get("week") !== "0",
+    "home.showProjects": q.get("projects") !== "0",
+    "home.showMonth": q.get("month") !== "0",
     "home.overviewSimple": q.get("osimple") === "1",
     "home.heatStyle": q.get("heatStyle") || "detail",
     "home.heatMode": q.get("mode") || "year",

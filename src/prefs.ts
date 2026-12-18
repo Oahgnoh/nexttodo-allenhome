@@ -37,10 +37,13 @@ export interface Prefs {
   style: Style;
   showOverview: boolean;
   showHeatmap: boolean;
-  /** The three extra cards: needs attention, the next seven days, and this week. */
+  /** The five extra cards: needs attention, the next seven days, this week, project focus and
+   * this month. */
   showCare: boolean;
   showNext7: boolean;
   showWeek: boolean;
+  showProjects: boolean;
+  showMonth: boolean;
   /** Overview's compact mode: the four numbers only, no completion-rate chrome. */
   overviewSimple: boolean;
   /** How the heatmap is drawn: standard card, cells only, or the detailed poster. */
@@ -56,6 +59,8 @@ export const DEFAULT_PREFS: Prefs = {
   showCare: true,
   showNext7: true,
   showWeek: true,
+  showProjects: true,
+  showMonth: true,
   overviewSimple: false,
   heatStyle: DEFAULT_HEAT_STYLE,
   mode: DEFAULT_MODE,
@@ -69,6 +74,8 @@ const KEYS: Record<keyof Prefs, string> = {
   showCare: "home.showCare",
   showNext7: "home.showNext7",
   showWeek: "home.showWeek",
+  showProjects: "home.showProjects",
+  showMonth: "home.showMonth",
   overviewSimple: "home.overviewSimple",
   heatStyle: "home.heatStyle",
   mode: "home.heatMode",
@@ -115,6 +122,8 @@ export async function readPrefs(): Promise<Prefs> {
     showCare,
     showNext7,
     showWeek,
+    showProjects,
+    showMonth,
     overviewSimple,
     heatStyle,
     mode,
@@ -126,6 +135,8 @@ export async function readPrefs(): Promise<Prefs> {
     read(KEYS.showCare),
     read(KEYS.showNext7),
     read(KEYS.showWeek),
+    read(KEYS.showProjects),
+    read(KEYS.showMonth),
     read(KEYS.overviewSimple),
     read(KEYS.heatStyle),
     read(KEYS.mode),
@@ -138,6 +149,8 @@ export async function readPrefs(): Promise<Prefs> {
     showCare: asShown(showCare, DEFAULT_PREFS.showCare),
     showNext7: asShown(showNext7, DEFAULT_PREFS.showNext7),
     showWeek: asShown(showWeek, DEFAULT_PREFS.showWeek),
+    showProjects: asShown(showProjects, DEFAULT_PREFS.showProjects),
+    showMonth: asShown(showMonth, DEFAULT_PREFS.showMonth),
     overviewSimple: asShown(overviewSimple, DEFAULT_PREFS.overviewSimple),
     heatStyle: asHeatStyle(heatStyle),
     mode: asMode(mode),
