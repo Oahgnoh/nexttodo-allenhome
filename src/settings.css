@@ -1,0 +1,113 @@
+/* Settings page: switches for the two cards, the overview style, the heatmap's layout and colour,
+   all inside NextTodo's own rows, switches and segmented controls, then a live preview of the
+   cards as they show at the top of Next. Widths and type follow NextTodo's settings. */
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--nt-space);
+}
+
+h2 {
+  margin: 0 0 8px var(--nt-space);
+  font-size: 13px;
+  font-weight: var(--nt-font-weight, 500);
+  line-height: 1.4;
+  color: var(--nt-text-variant);
+}
+
+#overview-heading,
+#heat-heading,
+#preview-heading {
+  margin-top: calc(var(--nt-space) * 1.5);
+}
+
+.hint {
+  margin: 8px var(--nt-space) 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--nt-text-variant);
+}
+
+.preview {
+  margin-top: 2px;
+}
+
+.preview:empty {
+  display: none;
+}
+
+/* The two cards stacked as they are at the top of Next. */
+.preview-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preview-empty {
+  margin: 0;
+  padding: 24px var(--nt-space);
+  border-radius: var(--nt-radius, 14px);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge, none);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--nt-text-variant);
+  text-align: center;
+}
+
+/* Colour swatches in the heatmap row: the four steps of each palette as one strip. The four
+   steps are written onto each swatch as inline `--p1`…`--p4` by the script, light or dark. */
+.swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.swatch {
+  width: 32px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nt-radius-small, 7px);
+  background: linear-gradient(90deg, var(--p1) 0 25%, var(--p2) 25% 50%, var(--p3) 50% 75%, var(--p4) 75% 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nt-text) 12%, transparent);
+  cursor: pointer;
+}
+
+.swatch.is-on {
+  box-shadow:
+    0 0 0 2px var(--nt-group),
+    0 0 0 4px var(--p4),
+    inset 0 0 0 1px color-mix(in srgb, var(--nt-text) 12%, transparent);
+}
+
+.swatch:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 3px;
+}
+
+/* On the narrowest phones (about 320 px) the six 32 px swatches would squeeze the row label into
+   a vertical stack: step down to 28×24 with a tighter gap, still above the 24 px target. */
+@media (max-width: 340px) {
+  .swatches {
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 28px;
+    height: 24px;
+  }
+}
+
+/* 详细版热力图在海报里没有卡片外壳：预览里让它和上面的卡片保持同样的间距与宽度。 */
+.preview-stack .hd-host {
+  margin-top: 6px;
+}
+
+/* 未填数据时的预览；详细版在空数据下自己会说“完成第一项后，这里会亮起来”。 */
+.preview-stack .hd-host .hd {
+  margin-inline: 0;
+}

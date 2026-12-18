@@ -1,0 +1,410 @@
+/* The completion heatmap card. Like the overview strip it is drawn from NextTodo's public theme
+   tokens (surface, corner, edge, margin, type), so it lines up with the list under it in every
+   theme. Width adaptation is all container queries on .hm-host: the same markup fits a phone
+   panel, a wide panel and the settings preview without measuring anything in script. */
+
+/* ---------- The card ---------- */
+
+.hm-host {
+  /* The card measures itself, not the window: the queries below follow the panel's own width. */
+  container-type: inline-size;
+  margin-inline: var(--nt-card-margin, 0px);
+  min-width: 0;
+}
+
+.hm {
+  --hm-gap: 1px;
+  --hm-radius: 1.5px;
+  --hm-gutter: 0px;
+  --hm-plot-gap: 0px;
+  --hm-pad: 12px 16px 11px;
+  --hm-month-size: 11px;
+  --hm-foot-size: 11px;
+  --hm-legend: 7px;
+  /* The empty square's tone is a light wash of the text colour rather than a surface layer: on the
+     glass theme's translucent light cards the surface layers are white-on-white and the empty
+     squares (and the legend's first swatch) disappear; a wash of --nt-text reads in every theme. */
+  --hm-0: color-mix(in srgb, var(--nt-text) 9%, transparent);
+  /* Cells never grow past this, so a wide panel cannot stretch the 7 rows taller. */
+  --hm-cell-max: 12px;
+  display: block;
+  min-width: 0;
+  padding: var(--hm-pad);
+  border-radius: var(--nt-radius, 14px);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge, none);
+  -webkit-backdrop-filter: var(--nt-card-backdrop, none);
+  backdrop-filter: var(--nt-card-backdrop, none);
+  color: var(--nt-text);
+  font-family: var(--nt-font);
+  font-size: var(--nt-font-size, 16px);
+  line-height: var(--nt-line-height, 1.4);
+  text-align: left;
+  cursor: default;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hm *,
+.hm *::before,
+.hm *::after {
+  box-sizing: border-box;
+}
+
+@container (min-width: 480px) {
+  .hm {
+    --hm-gap: 2px;
+    --hm-radius: 2px;
+    --hm-gutter: 15px;
+    --hm-plot-gap: 8px;
+    --hm-pad: 14px 16px 12px;
+    --hm-foot-size: 11.5px;
+    --hm-legend: 8px;
+  }
+}
+
+@container (min-width: 680px) {
+  .hm {
+    --hm-gap: 3px;
+    --hm-radius: 2.5px;
+    --hm-gutter: 18px;
+    --hm-plot-gap: 10px;
+    --hm-pad: 15px 20px 13px;
+    --hm-month-size: 11px;
+    --hm-foot-size: 12px;
+    --hm-legend: 9px;
+  }
+}
+
+.hm-plot {
+  display: grid;
+  grid-template-columns: var(--hm-gutter) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: var(--hm-plot-gap);
+}
+
+/* Simple: the cells alone — one full-width row of weeks, no label gutter above or beside. */
+.hm.is-simple {
+  --hm-pad: 12px 16px;
+}
+
+.hm-plot.is-only-weeks {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+}
+
+.hm-plot.is-only-weeks .hm-weeks {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.hm-plot.is-only-weeks .hm-foot {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.hm-months {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  justify-content: center;
+  gap: var(--hm-gap);
+  height: 14px;
+  margin-bottom: 4px;
+  font-size: var(--hm-month-size);
+  line-height: 14px;
+  color: var(--nt-text-variant);
+}
+
+.hm-mcol {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: var(--hm-cell-max);
+}
+
+.hm-mcol span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-weight: var(--nt-font-weight, 500);
+  letter-spacing: 0.01em;
+}
+
+/* A phone panel is about 361 px wide: every other month label steps aside so the rest keep their
+   distance. From the wider layout on all twelve show. */
+@container (max-width: 420px) {
+  .hm-mcol .is-alt {
+    display: none;
+  }
+}
+
+.hm-days {
+  grid-column: 1;
+  grid-row: 2;
+  display: none;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: var(--hm-gap);
+  font-size: 9.5px;
+  line-height: 1;
+  color: var(--nt-text-variant);
+}
+
+.hm-days span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 3px;
+}
+
+/* From the wider layout on the weekday labels take their gutter; the rule sits after the base
+   `display: none` so it wins at the same specificity. */
+@container (min-width: 480px) {
+  .hm-days {
+    display: grid;
+  }
+}
+
+@container (min-width: 680px) {
+  .hm-days {
+    font-size: 10px;
+  }
+}
+
+.hm-weeks {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--hm-gap);
+}
+
+.hm-week {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: var(--hm-cell-max);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hm-gap);
+}
+
+.hm-cell {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: var(--hm-radius);
+  background: var(--hm-0);
+}
+
+.hm-cell[data-level="1"] { background: var(--p1); }
+.hm-cell[data-level="2"] { background: var(--p2); }
+.hm-cell[data-level="3"] { background: var(--p3); }
+.hm-cell[data-level="4"] { background: var(--p4); }
+
+.hm-cell.is-future {
+  opacity: 0.42;
+}
+
+.hm-cell.is-out {
+  visibility: hidden;
+}
+
+.hm-cell:hover {
+  outline: 1px solid var(--nt-text);
+  outline-offset: 0;
+}
+
+/* Today wears a hairline ring at every width: on a phone it is the only way to tell which square
+   is today (there is no hover on touch). Narrow cards have a 1 px gap, so the ring sits on the
+   edge; from the wider layout on there is room to lift it 1 px clear of the square. */
+.hm-cell.is-today {
+  outline: 1px solid var(--nt-text);
+  outline-offset: 0;
+}
+
+@container (min-width: 680px) {
+  .hm-cell.is-today {
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- Footer: stats + legend ---------- */
+
+.hm-foot {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 10px;
+  margin-top: 8px;
+  font-size: var(--hm-foot-size);
+  line-height: 1.4;
+  color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.hm-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.hm-sep {
+  opacity: 0.55;
+}
+
+.hm-year,
+.hm-year-static {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--nt-text);
+  font-weight: var(--nt-title-weight, 650);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The year is a plain text button in the footer, not NextTodo's filled pill: reset what the frame
+   gives every button, then style it as the footer's own. */
+.hm-year {
+  /* A 24 px touch target without growing the footer: the negative block margins keep the line
+     box at the footer's own height. */
+  min-height: 24px;
+  margin: -5px 0;
+  padding: 0 4px 0 5px;
+  border: 0;
+  border-radius: var(--nt-radius-small, 6px);
+  background: none;
+  color: var(--nt-text);
+  font: inherit;
+  font-weight: var(--nt-title-weight, 650);
+  line-height: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hm-year svg {
+  width: 1.1em;
+  height: 1.1em;
+  opacity: 0.7;
+}
+
+.hm-year:hover {
+  background: var(--nt-surface-high);
+}
+
+.hm-year:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 1px;
+}
+
+.hm-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.92em;
+}
+
+.hm-legend span:first-child {
+  margin-right: 1px;
+}
+
+.hm-legend span:last-child {
+  margin-left: 1px;
+}
+
+.hm-legend i {
+  width: var(--hm-legend);
+  height: var(--hm-legend);
+  border-radius: calc(var(--hm-legend) * 0.24);
+  background: var(--hm-0);
+}
+
+.hm-legend i[data-level="1"] { background: var(--p1); }
+.hm-legend i[data-level="2"] { background: var(--p2); }
+.hm-legend i[data-level="3"] { background: var(--p3); }
+.hm-legend i[data-level="4"] { background: var(--p4); }
+
+/* ---------- Wide cards: capped cells, stats moved up ---------- */
+
+/* Above ~860 px the cells would grow past 12 px, so `--hm-cell-max` caps them and the grid packs
+   against the start of its track (centred while there is no room for anything else). Once the card
+   is wide enough for the grid plus the stats and legend on the same line, the footer moves up
+   beside the month labels — the plot and the footer become one grid — and the card loses the
+   whole footer line. Narrower cards keep the footer under the grid. */
+@container (min-width: 1180px) {
+  .hm:not(.is-simple) {
+    display: grid;
+    grid-template-columns: var(--hm-gutter) minmax(0, 1fr) auto;
+    column-gap: var(--hm-plot-gap);
+    align-items: start;
+  }
+
+  /* The plot's own grid dissolves into the card's: months and weeks sit in column 2, the footer
+     takes the spare column 3 on the month row. */
+  .hm:not(.is-simple) .hm-plot {
+    display: contents;
+  }
+
+  .hm:not(.is-simple) .hm-months {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    justify-content: flex-start;
+  }
+
+  .hm:not(.is-simple) .hm-days {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .hm:not(.is-simple) .hm-weeks {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+
+  .hm:not(.is-simple) .hm-foot {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    flex-wrap: nowrap;
+    margin: -1px 0 0;
+  }
+}
+
+/* ---------- Tooltip ---------- */
+
+/* Fixed inside the panel's frame; the card is at the top of it, so cells near the top open the
+   tooltip below instead (`.is-below`). Colours invert with the theme: dark on light, light on dark. */
+.hm-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99;
+  padding: 5px 9px;
+  border-radius: var(--nt-radius-small, 8px);
+  background: var(--nt-text);
+  color: var(--nt-group);
+  font-family: var(--nt-font);
+  font-size: 11.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 9px));
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--nt-text) 45%, transparent);
+  transition: opacity 0.12s;
+}
+
+.hm-tip.is-below {
+  transform: translate(-50%, 9px);
+}
+
+.hm-tip.is-on {
+  opacity: 1;
+}
