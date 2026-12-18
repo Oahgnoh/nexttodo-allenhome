@@ -1,4 +1,4 @@
-# Home Overview
+# Home
 
 A home page of its own for NextTodo: the **overview strip** and a **completion heatmap** on one page. It takes no room in Next and only reads your tasks.
 

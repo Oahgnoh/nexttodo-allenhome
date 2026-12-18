@@ -1,17 +1,17 @@
 {
   "name": {
-    "zh": "主页概览",
-    "en": "Home Overview"
+    "zh": "主页",
+    "en": "Home"
   },
   "description": {
-    "zh": "插件主页：显示概览数字条与完成热力图，可分别开关",
+    "zh": "在插件主页显示概览数字条与完成热力图，可分别开关",
     "en": "A home page with the overview strip and a completion heatmap, each switchable"
   },
   "author": {
     "name": "Oahgnoh",
     "url": "https://github.com/Oahgnoh"
   },
-  "version": "1.0.1",
+  "version": "1.1.0",
   "api": "1.2",
   "license": "MIT",
   "categories": [
@@ -29,8 +29,8 @@
     {
       "id": "home",
       "title": {
-        "zh": "主页概览",
-        "en": "Home Overview"
+        "zh": "主页",
+        "en": "Home"
       },
       "icon": "icon.svg",
       "file": "page.html"

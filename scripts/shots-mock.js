@@ -119,7 +119,7 @@
 
   window.nt = {
     context: {
-      plugin: "oahgnoh/nexttodo-home-overview",
+      plugin: "oahgnoh/nexttodo-allenhome",
       place: q.get("page") === "settings" ? "settings" : "page",
       id: "home",
       user: "me",

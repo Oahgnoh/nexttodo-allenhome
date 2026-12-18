@@ -1,14 +1,14 @@
-# 主页概览
+# 主页
 
 给 NextTodo 一个有自己位置的**主页**：页面只做一件事，把 **概览数字条** 与 **完成热力图** 摊开给你看。它不在“接下来”里占位，只读事项；所有设置都决定这个主页上显示什么。
 
 [English](README.en.md)
 
-![主页概览](docs/home-wide.png)
+![主页](docs/home-wide.png)
 
 ## 功能一览
 
-- **插件主页**：左侧栏（手机底部栏）“设置”前多一项“主页概览”，点开就是这一页。
+- **插件主页**：左侧栏（手机底部栏）“设置”前多一项“主页”，点开就是这一页。
 - **概览数字条**：已逾期、今日待办、今日完成、今日合计四个数，附今日完成率。三种样式：色块（默认）、四宫格、分栏；可开简洁版，只看四个数字。
 - **完成热力图**：三种样式任选。
   - **标准版**：熟悉的卡片——月份、星期槽、完成统计与图例都在卡片里。
@@ -57,10 +57,10 @@
 在 NextTodo 的 **设置 → 插件 → 添加插件** 里贴入：
 
 ```
-https://github.com/Oahgnoh/nexttodo-home-overview
+https://github.com/Oahgnoh/nexttodo-allenhome
 ```
 
-装好后会自动检查更新；也可以从 [Releases](https://github.com/Oahgnoh/nexttodo-home-overview/releases) 下载 `plugin.zip` 安装。
+装好后会自动检查更新；也可以从 [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) 下载 `plugin.zip` 安装。
 
 ## 说明
 
@@ -72,7 +72,7 @@ https://github.com/Oahgnoh/nexttodo-home-overview
 
 ## 版本
 
-当前 **v1.0.1**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-home-overview/releases)。
+当前 **v1.1.0**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases)。
 
 ## 开发
 

@@ -1,14 +1,14 @@
-# Home Overview
+# Home
 
 A **home page** of its own for NextTodo: one page that lays out the **overview strip** and the **completion heatmap** for you. It takes no room in Next and only reads your tasks; every setting decides what this page shows.
 
 [中文](README.md)
 
-![Home Overview](docs/home-wide.png)
+![Home](docs/home-wide.png)
 
 ## What it does
 
-- **A plugin home page**: an entry called “Home Overview” sits before Settings in the sidebar (bottom bar on phones) and opens straight onto this page.
+- **A plugin home page**: an entry called “Home” sits before Settings in the sidebar (bottom bar on phones) and opens straight onto this page.
 - **Overview strip**: overdue, to do today, done today and today's total, with today's completion rate. Three styles: Blocks (default), Quad, Columns; a Simple switch keeps just the four numbers.
 - **Completion heatmap** in three styles:
   - **Standard**: the familiar card — months, weekday gutter, totals and legend all inside it.
@@ -57,10 +57,10 @@ Glass theme (light):
 In NextTodo: **Settings → Plugins → Add plugin**, paste:
 
 ```
-https://github.com/Oahgnoh/nexttodo-home-overview
+https://github.com/Oahgnoh/nexttodo-allenhome
 ```
 
-It checks for updates by itself after installing; you can also download `plugin.zip` from [Releases](https://github.com/Oahgnoh/nexttodo-home-overview/releases).
+It checks for updates by itself after installing; you can also download `plugin.zip` from [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases).
 
 ## Notes
 
@@ -72,7 +72,7 @@ It checks for updates by itself after installing; you can also download `plugin.
 
 ## Versions
 
-Currently **v1.0.1**; see [Releases](https://github.com/Oahgnoh/nexttodo-home-overview/releases) for the full history.
+Currently **v1.1.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) for the full history.
 
 ## Development
 
