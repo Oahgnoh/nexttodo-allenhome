@@ -10,13 +10,15 @@ export interface InsightText {
   weekdaysNarrow: string[];
   care: {
     name: string;
-    chip: (total: number) => string;
+    unit: (total: number) => string;
+    cap: string;
     overdue: string;
     today: string;
     waiting: string;
-    more: (n: number) => string;
     order: string;
     tap: string;
+    scroll: string;
+    scrollLabel: string;
     empty: string;
     overduePill: (days: number) => string;
     todayPill: string;
@@ -27,7 +29,8 @@ export interface InsightText {
   };
   next: {
     name: string;
-    chip: (total: number) => string;
+    unit: (total: number) => string;
+    cap: string;
     busiest: (weekday: string, count: number) => string;
     afterToday: string;
     empty: string;
@@ -36,7 +39,8 @@ export interface InsightText {
   week: {
     name: string;
     unit: string;
-    sub: (prev: number) => string;
+    cap: string;
+    prev: (prev: number) => string;
     delta: (pct: number) => string;
     start: string;
     ring: string;
@@ -46,21 +50,25 @@ export interface InsightText {
   };
   projects: {
     name: string;
-    chip: (total: number) => string;
+    unit: string;
     item: (count: number) => string;
     other: string;
     unfiled: string;
     empty: string;
+    cap: string;
     note: string;
     period: string;
   };
   month: {
     name: string;
     unit: string;
-    sub: (month: number, prev: number) => string;
+    cap: string;
+    prev: (prev: number) => string;
     delta: (pct: number) => string;
     active: string;
     activeUnit: (days: number) => string;
+    avg: string;
+    avgUnit: string;
     busy: string;
     busyUnit: (count: number) => string;
     empty: string;
@@ -70,7 +78,6 @@ export interface InsightText {
 }
 
 const fmt = (n: number): string => n.toLocaleString("en-US");
-const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function insightText(lang: Lang): InsightText {
   if (lang === "en") {
@@ -80,13 +87,15 @@ export function insightText(lang: Lang): InsightText {
       weekdaysNarrow: weekdays,
       care: {
         name: "Needs attention",
-        chip: (total) => `${fmt(total)} ${total === 1 ? "item" : "items"}`,
+        unit: (total) => (total === 1 ? "item" : "items"),
+        cap: "Need attention",
         overdue: "Overdue",
         today: "Due today",
         waiting: "Blocked",
-        more: (n) => `${fmt(n)} more not shown`,
         order: "Sorted by urgency",
-        tap: "Tap to open task",
+        tap: "Tap to open",
+        scroll: "scroll for all",
+        scrollLabel: "Items needing attention, scrollable",
         empty: "Nothing extra needs attention today",
         overduePill: (days) => `${fmt(days)}d overdue`,
         todayPill: "Due today",
@@ -97,7 +106,8 @@ export function insightText(lang: Lang): InsightText {
       },
       next: {
         name: "Next 7 days",
-        chip: (total) => `${fmt(total)} due`,
+        unit: (total) => (total === 1 ? "item" : "items"),
+        cap: "Due in the next 7 days",
         busiest: (weekday, count) => `Busiest: ${weekday} · ${fmt(count)} due`,
         afterToday: "After today",
         empty: "Nothing due in the next 7 days",
@@ -106,10 +116,8 @@ export function insightText(lang: Lang): InsightText {
       week: {
         name: "This week",
         unit: "done",
-        sub: (prev) =>
-          prev > 0
-            ? `This week so far, vs ${fmt(prev)} by the same point last week`
-            : "This week so far, none by this point last week",
+        cap: "This week so far",
+        prev: (prev) => (prev > 0 ? `Last week by now: ${fmt(prev)} done` : "Nothing done by now last week"),
         delta: (pct) => `${pct > 0 ? "+" : ""}${pct}%`,
         start: "Weeks start on Monday",
         ring: "Ring marks today",
@@ -119,24 +127,28 @@ export function insightText(lang: Lang): InsightText {
       },
       projects: {
         name: "Project focus",
-        chip: (total) => `${fmt(total)} done`,
+        unit: "done",
         item: (n) => `${fmt(n)} ${n === 1 ? "item" : "items"}`,
         other: "Other",
         unfiled: "No folder",
         empty: "No completions in the last 30 days",
+        cap: "Last 30 days · by top-level folder",
         note: "By top-level folder",
         period: "Last 30 days · today in",
       },
       month: {
         name: "This month",
         unit: "done",
-        sub: (month, prev) =>
+        cap: "This month so far",
+        prev: (prev) =>
           prev > 0
-            ? `Since ${MONTHS_EN[month - 1]} 1, vs ${fmt(prev)} by the same point last month`
-            : `Since ${MONTHS_EN[month - 1]} 1, none by the same point last month`,
+            ? `Last month by now: ${fmt(prev)} done`
+            : "Nothing done by now last month",
         delta: (pct) => `${pct > 0 ? "+" : ""}${pct}%`,
         active: "Active days",
         activeUnit: (days) => (days === 1 ? "day" : "days"),
+        avg: "Per active day",
+        avgUnit: "done",
         busy: "Busiest day",
         busyUnit: (n) => `${fmt(n)} done`,
         empty: "No completions yet this month",
@@ -150,13 +162,15 @@ export function insightText(lang: Lang): InsightText {
     weekdaysNarrow: ["一", "二", "三", "四", "五", "六", "日"],
     care: {
       name: "需要照看",
-      chip: (total) => `${fmt(total)} 项`,
+      unit: () => "项",
+      cap: "待照看",
       overdue: "逾期",
       today: "今日到期",
       waiting: "等前置",
-      more: (n) => `另有 ${fmt(n)} 项未列出`,
       order: "按紧急程度排序",
       tap: "点按打开事项",
+      scroll: "可滚动",
+      scrollLabel: "需要照看的事项，可上下滚动",
       empty: "今天没有需要额外照看的事项",
       overduePill: (days) => `逾期 ${fmt(days)} 天`,
       todayPill: "今日到期",
@@ -167,7 +181,8 @@ export function insightText(lang: Lang): InsightText {
     },
     next: {
       name: "未来 7 天",
-      chip: (total) => `共 ${fmt(total)} 项`,
+      unit: () => "项",
+      cap: "未来 7 天到期",
       busiest: (weekday, count) => `最忙是${weekday} · ${fmt(count)} 项到期`,
       afterToday: "不含今天",
       empty: "未来 7 天没有安排",
@@ -175,9 +190,9 @@ export function insightText(lang: Lang): InsightText {
     },
     week: {
       name: "本周对比",
-      unit: "项完成",
-      sub: (prev) =>
-        prev > 0 ? `本周至今，上周同期 ${fmt(prev)} 项` : "本周至今，上周同期没有完成",
+      unit: "项",
+      cap: "本周至今完成",
+      prev: (prev) => (prev > 0 ? `上周同期 ${fmt(prev)} 项` : "上周同期没有完成"),
       delta: (pct) => `${pct > 0 ? "+" : ""}${pct}%`,
       start: "周一为一周开始",
       ring: "细环是今天",
@@ -187,22 +202,25 @@ export function insightText(lang: Lang): InsightText {
     },
     projects: {
       name: "项目投入",
-      chip: (total) => `${fmt(total)} 项`,
+      unit: "项完成",
       item: (n) => `${fmt(n)} 项`,
       other: "其他",
       unfiled: "未归入文件夹",
       empty: "近 30 天还没有完成记录",
+      cap: "近 30 天 · 按顶层文件夹",
       note: "按顶层文件夹归并",
       period: "近 30 天 · 含今天",
     },
     month: {
       name: "本月小结",
-      unit: "项完成",
-      sub: (month, prev) =>
-        prev > 0 ? `${month} 月 1 日至今，上月同期 ${fmt(prev)} 项` : `${month} 月 1 日至今，上月同期没有完成`,
+      unit: "项",
+      cap: "本月至今完成",
+      prev: (prev) => (prev > 0 ? `上月同期 ${fmt(prev)} 项` : "上月同期没有完成"),
       delta: (pct) => `${pct > 0 ? "+" : ""}${pct}%`,
       active: "活跃天数",
       activeUnit: () => "天",
+      avg: "日均完成",
+      avgUnit: "项",
       busy: "最忙一天",
       busyUnit: (n) => `${fmt(n)} 项`,
       empty: "本月还没有完成记录",

@@ -4,9 +4,10 @@
 // done today, 3 overdue, 1 due today, 1 blocked, 16 due over the next 7 days, 18 done this week
 // against 12 by the same point last week on a Friday; the last 30 days spread over four
 // top-level folders, the busiest being 工作 through its 汇报 subfolder) so every shot draws the
-// same numbers.
+// same numbers. Folders carry preset colours (工作 blue, 生活 orange, 项目 purple, 财务 green; set
+// fcol=0 for uncoloured fallbacks), and `empty=1` clears tasks and completions for empty states.
 // Query: style, heatStyle, ov (0/1), heat (0/1), care/next/week/projects/month (0/1), osimple,
-// dark, glass, lang, w, mode, pal, page.
+// dark, glass, lang, w, mode, pal, fcol (0/1), empty (0/1), page.
 (function () {
   var q = new URLSearchParams(location.search);
   var W = Number(q.get("w")) || 900;
@@ -34,10 +35,18 @@
       "--nt-text-variant:" + (dark ? "#bfc9c2" : "#404944") + ";" +
       "--nt-radius:14px;--nt-card-backdrop:none;--nt-card-edge:none;";
 
+  // Folder presets, as the host exposes them: --nt-color-<name>, lighter in dark mode. Approximate
+  // accessible tones for the mock only; the plugin reads the host variables at runtime.
+  var PRESET_LIGHT = { red: "#dc2626", orange: "#ea580c", amber: "#d97706", yellow: "#ca8a04", lime: "#65a30d", green: "#16a34a", teal: "#0d9488", cyan: "#0891b2", blue: "#2563eb", indigo: "#4f46e5", purple: "#9333ea", pink: "#db2777", brown: "#92400e", gray: "#64748b" };
+  var PRESET_DARK = { red: "#f87171", orange: "#fb923c", amber: "#fbbf24", yellow: "#facc15", lime: "#a3e635", green: "#4ade80", teal: "#2dd4bf", cyan: "#22d3ee", blue: "#60a5fa", indigo: "#818cf8", purple: "#c084fc", pink: "#f472b6", brown: "#ca9a7b", gray: "#94a3b8" };
+  var presets = dark ? PRESET_DARK : PRESET_LIGHT;
+  var colorVars = Object.keys(presets).map(function (k) { return "--nt-color-" + k + ":" + presets[k] + ";"; }).join("");
+
   var st = document.createElement("style");
   st.textContent = [
     ":root{",
     vars,
+    colorVars,
     "--nt-space:16px;",
     "--nt-primary:#1f8a5f;",
     '--nt-font:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;',
@@ -137,14 +146,15 @@
     for (var k = 0; k < LAST[i]; k++) completions.push({ task_id: pickTask(), done: ymd(shift(lastWeekStart + i)) });
   }
 
+  var colored = q.get("fcol") !== "0";
   var data = {
     user: { id: "me" },
     folders: [
-      { id: "f1", parent_id: null, name: "工作", owner_id: "me" },
-      { id: "f2", parent_id: null, name: "生活", owner_id: "me" },
-      { id: "f3", parent_id: null, name: "项目", owner_id: "me" },
-      { id: "f4", parent_id: null, name: "财务", owner_id: "me" },
-      { id: "f1a", parent_id: "f1", name: "汇报", owner_id: "me" },
+      { id: "f1", parent_id: null, name: "工作", owner_id: "me", color: colored ? "blue" : null },
+      { id: "f2", parent_id: null, name: "生活", owner_id: "me", color: colored ? "orange" : null },
+      { id: "f3", parent_id: null, name: "项目", owner_id: "me", color: colored ? "purple" : null },
+      { id: "f4", parent_id: null, name: "财务", owner_id: "me", color: colored ? "green" : null },
+      { id: "f1a", parent_id: "f1", name: "汇报", owner_id: "me", color: null },
     ],
     tasks: tasks,
     completions: completions,
@@ -153,6 +163,10 @@
     people: [],
     attachments: [],
   };
+  if (q.get("empty") === "1") {
+    data.tasks = [];
+    data.completions = [];
+  }
 
   var store = {
     "home.style": q.get("style") || "tiles",

@@ -14,6 +14,8 @@ export interface CareItem {
   id: string;
   title: string;
   folder: string;
+  /** The folder's own colour (a preset name or `#rrggbb`) when it has one. */
+  color: string | null;
   tone: CareTone;
   /** Whole days past due (0 for today's and blocked tasks). */
   days: number;
@@ -60,6 +62,8 @@ export interface ProjectSlice {
   /** Root folder id, "" for completions with no (or a missing) folder, "other" for the tail. */
   id: string;
   name: string;
+  /** The top-level folder's own colour (a preset name or `#rrggbb`) when it has one. */
+  color: string | null;
   count: number;
   /** Count as a fraction of the 30-day total. */
   share: number;
@@ -82,6 +86,8 @@ export interface MonthBoard {
   done: number;
   /** Days so far this month with at least one completion. */
   active: number;
+  /** Completions per active day; null when nothing is done. */
+  average: number | null;
   /** The day with the most completions (the earliest when tied); null when nothing is done. */
   busiest: Busiest | null;
   /** Completions from the 1st of last month through the same day of the month. */
@@ -114,7 +120,7 @@ export function analyzeInsights(
   mine: Mine,
 ): Insights {
   const folders = data.folders ?? [];
-  const folderNames = new Map(folders.map((f) => [f.id, f.name] as const));
+  const folderById = new Map(folders.map((f) => [f.id, f] as const));
   const tasks = data.tasks ?? [];
 
   // ---------- Needs attention ----------
@@ -127,16 +133,17 @@ export function analyzeInsights(
     if (!mine(task)) continue;
     const due = typeof task.due?.date === "string" ? task.due.date : null;
     const folder =
-      task.folder_id !== null && task.folder_id !== undefined
-        ? (folderNames.get(task.folder_id) ?? "")
-        : "";
+      task.folder_id !== null && task.folder_id !== undefined ? folderById.get(task.folder_id) : undefined;
+    const folderName = folder?.name ?? "";
+    const folderColor = typeof folder?.color === "string" ? folder.color : null;
     const title = task.title ?? "";
     if (due !== null && due < today) {
       overdue += 1;
       items.push({
         id: task.id,
         title,
-        folder,
+        folder: folderName,
+        color: folderColor,
         tone: "overdue",
         days: Math.max(1, daysBetween(due, today)),
         time: "",
@@ -146,14 +153,15 @@ export function analyzeInsights(
       items.push({
         id: task.id,
         title,
-        folder,
+        folder: folderName,
+        color: folderColor,
         tone: "today",
         days: 0,
         time: task.due?.time ?? "",
       });
     } else if (task.status === "waiting") {
       waiting += 1;
-      items.push({ id: task.id, title, folder, tone: "plan", days: 0, time: "" });
+      items.push({ id: task.id, title, folder: folderName, color: folderColor, tone: "plan", days: 0, time: "" });
     }
   }
   const rank: Record<CareTone, number> = { overdue: 0, today: 1, plan: 2 };
@@ -212,12 +220,11 @@ export function analyzeInsights(
   // Same completion rules as `completionCounts`: a done task's `done_at` plus every recorded
   // completion of a repeating task; a task's completions sit under the top-level folder it is
   // in now. Completions with no folder (or a folder no longer present) form one unfiled group.
-  const folderById = new Map(folders.map((f) => [f.id, f] as const));
   const taskById = new Map(tasks.map((t) => [t.id, t] as const));
-  const topOf = (folderId: string | null | undefined): { key: string; name: string } => {
-    if (folderId === null || folderId === undefined) return { key: "", name: "" };
+  const topOf = (folderId: string | null | undefined): { key: string; name: string; color: string | null } => {
+    if (folderId === null || folderId === undefined) return { key: "", name: "", color: null };
     let folder = folderById.get(folderId);
-    if (!folder) return { key: "", name: "" };
+    if (!folder) return { key: "", name: "", color: null };
     // Walk up to the root; a cycle (bad data) stops where it repeats.
     const seen = new Set<string>();
     while (folder.parent_id !== null && folder.parent_id !== undefined && !seen.has(folder.id)) {
@@ -226,15 +233,19 @@ export function analyzeInsights(
       if (!parent) break;
       folder = parent;
     }
-    return { key: folder.id, name: folder.name ?? "" };
+    return {
+      key: folder.id,
+      name: folder.name ?? "",
+      color: typeof folder.color === "string" ? folder.color : null,
+    };
   };
   const windowStart = dayOf(addDays(base, -29));
-  const buckets = new Map<string, { name: string; count: number }>();
+  const buckets = new Map<string, { name: string; color: string | null; count: number }>();
   const addBucket = (task: Data["tasks"][number]): void => {
     const top = topOf(task.folder_id);
     const current = buckets.get(top.key);
     if (current) current.count += 1;
-    else buckets.set(top.key, { name: top.name, count: 1 });
+    else buckets.set(top.key, { name: top.name, color: top.color, count: 1 });
   };
   for (const task of tasks) {
     if (task.status !== "done" || typeof task.done_at !== "number" || !Number.isFinite(task.done_at)) continue;
@@ -262,12 +273,19 @@ export function analyzeInsights(
   const slices: ProjectSlice[] = [];
   if (projectTotal > 0) {
     ranked.slice(0, 3).forEach(([id, bucket], rank) => {
-      slices.push({ id, name: bucket.name, count: bucket.count, share: bucket.count / projectTotal, rank });
+      slices.push({
+        id,
+        name: bucket.name,
+        color: bucket.color,
+        count: bucket.count,
+        share: bucket.count / projectTotal,
+        rank,
+      });
     });
     const rest = ranked.slice(3);
     const restCount = rest.reduce((sum, [, bucket]) => sum + bucket.count, 0);
     if (restCount > 0) {
-      slices.push({ id: "other", name: "", count: restCount, share: restCount / projectTotal, rank: 3 });
+      slices.push({ id: "other", name: "", color: null, count: restCount, share: restCount / projectTotal, rank: 3 });
     }
   }
   const projects: ProjectBoard = { items: slices, total: projectTotal };
@@ -301,6 +319,7 @@ export function analyzeInsights(
   const month: MonthBoard = {
     done: monthDone,
     active,
+    average: active > 0 ? monthDone / active : null,
     busiest: bestDate !== null && best > 0 ? { date: bestDate, count: best } : null,
     prevDone: prevMonthDone,
     delta: monthDelta,
@@ -313,11 +332,11 @@ export function analyzeInsights(
 /** A stable signature of everything the cards draw, so an unchanged data event redraws nothing. */
 export function insightsSignature(i: Insights): string {
   const care = i.care.items
-    .map((x) => [x.id, x.tone, x.days, x.time, x.title, x.folder].join("~"))
+    .map((x) => [x.id, x.tone, x.days, x.time, x.title, x.folder, x.color ?? ""].join("~"))
     .join("^");
   const next = i.next.days.map((d) => d.count).join(",");
   const week = i.week.days.map((d) => (d.count === null ? "x" : String(d.count))).join(",");
-  const projects = i.projects.items.map((p) => [p.id, p.name, p.count].join("~")).join("^");
+  const projects = i.projects.items.map((p) => [p.id, p.name, p.color ?? "", p.count].join("~")).join("^");
   const month = [
     i.month.done,
     i.month.active,
