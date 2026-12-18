@@ -12,6 +12,9 @@ import { deflateSync, inflateSync } from "node:zlib";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const work = join(root, "dist", "shots");
+// A throwaway profile inside dist/: a running Edge keeps the default one locked and headless
+// exits with status 21 before drawing anything.
+const profile = join(work, "edge-profile");
 const page = join(root, "dist", "plugin", "page.html");
 if (!existsSync(page)) {
   console.error("dist/plugin/page.html is missing — run `npm run build` first.");
@@ -64,7 +67,11 @@ const only = process.argv[2];
 const shots = only ? SHOTS.filter((s) => s.file.includes(only)) : SHOTS;
 
 function run(args) {
-  return execFileSync(edge, args, { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"], timeout: 60000 });
+  return execFileSync(edge, ["--user-data-dir=" + profile, ...args], {
+    encoding: "utf-8",
+    stdio: ["ignore", "pipe", "ignore"],
+    timeout: 60000,
+  });
 }
 
 /** Crops an 8-bit RGB PNG (what Edge writes) to `keep` device rows, in place. */

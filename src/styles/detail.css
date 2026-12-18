@@ -92,8 +92,9 @@
 }
 
 .hd-num {
+  font-family: var(--nt-title-font, var(--nt-font));
   font-size: 48px;
-  font-weight: 750;
+  font-weight: var(--nt-title-weight, 750);
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--nt-text);

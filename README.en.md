@@ -9,7 +9,7 @@ A **home page** of its own for NextTodo: one page that lays out the **overview s
 ## What it does
 
 - **A plugin home page**: an entry called “Home” sits before Settings in the sidebar (bottom bar on phones) and opens straight onto this page.
-- **One card shell, one width**: every card on the home page — the overview strip, Needs attention, Next 7 days, the Standard / Simple / Detailed heatmap and This week — shares the same card shell and the same column width (820 px on computers, the full content column on phones); new cards follow the same rule.
+- **One card shell, one width**: every card on the home page — the overview strip, Needs attention, Next 7 days, the Standard / Simple / Detailed heatmap and This week — shares the same card shell, the same column width (820 px on computers, the full content column on phones) and the same type and spacing scale (eyebrow with the 7 px primary mark, 28 → 32 px data chip, 48 → 58 px hero figure and unit, 12 → 13 px sub line, 11 → 12 px bare footer); new cards follow the same rule.
 - **Overview strip**: overdue, to do today, done today and today's total, with today's completion rate. Three styles: Blocks (default), Quad, Columns; a Simple switch keeps just the four numbers.
 - **Completion heatmap** in three styles:
   - **Standard**: the familiar card — months, weekday gutter, totals and legend all inside it.
@@ -18,8 +18,8 @@ A **home page** of its own for NextTodo: one page that lays out the **overview s
   - All three share two layouts — **rolling year** (default, the last 12 months) and **calendar year** (Jan 1 to Dec 31, past years switchable) — and six palettes: Pine (default), Amber, Lake, Iris, Rose, Graphite.
 - **More cards** (on by default, each switchable):
   - **Needs attention**: what is most overdue, due today or blocked by a prerequisite — up to five items (three on a phone, with a note of how many are left out). Berry red for overdue, tangerine for due today, violet for blocked; tap a row to open the task, nothing is ticked off here.
-  - **Next 7 days**: how many are due each day from tomorrow, with violet bars scaled to the busiest day and that day named in the footer; a day with nothing due keeps just a baseline, no bar.
-  - **This week**: done so far this week, the change against the same point last week (up in emerald, down in berry red), and seven day tiles from Monday to Sunday — only days gone by are filled, today wears a primary hairline ring, and future days stay blank. Early in the week it compares with the same point last week only, so a short week is not made to look like a drop.
+  - **Next 7 days**: how many are due each day from tomorrow, in seven columns that line up with This week's day tiles. Each day holds a quiet track; the violet bar fills up from its base and scales to the busiest day, whose track and bar take an extra emphasis; a day with nothing due keeps its empty track, no bar. The busiest day is named in the footer.
+  - **This week**: done so far this week (the hero figure shares the detailed heatmap's scale), the change against the same point last week (up in emerald, down in berry red), and seven day tiles from Monday to Sunday — only days gone by are filled, today is ringed inside its tile in the primary colour without changing the tile's size, and future days stay blank. Early in the week it compares with the same point last week only, so a short week is not made to look like a drop.
 - **Follows the theme**: light and dark adapt by themselves; on the glass theme's light cards the empty squares use a wash of the text colour and stay visible. Chinese and English; layouts for phones and computers.
 - **Settings**: only switches and choices — the Cards and More cards sections switch the five cards on or off (overview strip, completion heatmap, Needs attention, Next 7 days, This week), and the choices below change the overview style or the heatmap's style, layout or colour. There is no preview inside settings; open the home page to see the result.
 
@@ -84,7 +84,7 @@ It checks for updates by itself after installing; you can also download `plugin.
 
 ## Versions
 
-Currently **v1.4.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) for the full history.
+Currently **v1.5.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) for the full history.
 
 ## Development
 

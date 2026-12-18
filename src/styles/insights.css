@@ -1,7 +1,13 @@
 /* The three extra home-page cards — Needs attention, Next 7 days, This week. They share the card
-   shell of the overview strip and the heatmap cards (same surface, corner, edge, backdrop and
-   padding steps) and the same 820 px reading column. Colours come from the overview tones written
-   onto each card as `--ov-*` variables, so every theme, light/dark and glass, follows the app. */
+   shell of the overview strip and the heatmap cards (same surface, corner, edge, backdrop, the
+   12/16/11 → 14/16/12 → 15/20/13 padding steps and the same 820 px reading column) and their
+   type scale: eyebrow 12 px / 650 / .16 em with the 7 px primary mark, chip 28 → 32 px,
+   sub line 12 → 13 px, caption 11 → 12 px, and the hero numeral 48 → 58 px with its 16 → 19 px
+   unit, exactly like the detailed heatmap's reading head. Colours come from the overview tones
+   written onto each card as `--ov-*` variables, so every theme, light/dark and glass, follows
+   the app. Three local roles sit on top of those: `--ex-quiet` is the one neutral wash (stat
+   chip, empty track, zero/future day tile — the counterpart of the heatmap's empty cell),
+   `--ex-rule` the one hairline, and `--t-*`/`--wash` the tone pairing. */
 
 .ex-host {
   container-type: inline-size;
@@ -9,6 +15,10 @@
 }
 
 .ex {
+  /* The quiet layer and the hairline, both a wash of the text colour so they read on the glass
+     theme's light cards too (surface layers are white-on-white there). */
+  --ex-quiet: color-mix(in srgb, var(--nt-text) 6%, transparent);
+  --ex-rule: color-mix(in srgb, var(--nt-text) 9%, transparent);
   display: block;
   width: 100%;
   max-width: 820px;
@@ -59,17 +69,21 @@
 
 /* ---------- Shared header, chip, footer, empty line ---------- */
 
+/* The header holds the chip's height even when a card has no chip (an empty card, or a week
+   with nothing to compare against) so every card's first line sits on the same baseline. */
 .ex-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 28px;
 }
 
 .ex-eyebrow {
   display: flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.16em;
@@ -86,18 +100,27 @@
   flex: none;
 }
 
+.ex-eyebrow span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A read-only figure pill: the same quiet wash as an empty tile or track, or its tone's wash
+   when it carries a verdict (up / down). Not outlined — outlines belong to the interactive
+   year chip in the heatmap's head, and the two should not be mistaken for each other. */
 .ex-chip {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 3px;
   height: 28px;
-  padding: 0 9px;
-  border: 1px solid color-mix(in srgb, var(--nt-text) 14%, transparent);
+  padding: 0 10px;
+  border: 0;
   border-radius: var(--nt-radius-small, 8px);
-  background: transparent;
+  background: var(--ex-quiet);
   color: var(--nt-text);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 650;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -105,43 +128,41 @@
 }
 
 .ex-chip.is-up {
-  border-color: transparent;
   background: var(--ov-done-wash);
   color: var(--ov-done);
   font-weight: 700;
 }
 
 .ex-chip.is-down {
-  border-color: transparent;
   background: var(--ov-overdue-wash);
   color: var(--ov-overdue);
   font-weight: 700;
 }
 
 .ex-chip.is-flat {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--nt-text) 7%, transparent);
+  background: var(--ex-quiet);
   color: var(--nt-text-variant);
 }
 
 .ex-empty {
-  margin: 12px 0 0;
+  margin: 14px 0 0;
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--nt-text-variant);
 }
 
+/* A bare caption row under the content, like the detailed heatmap's foot: same size, the same
+   12 → 14 px rise and no rule above it. */
 .ex-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 11px;
-  padding-top: 9px;
-  border-top: 1px solid color-mix(in srgb, var(--nt-text) 9%, transparent);
-  font-size: 11.5px;
+  margin-top: 12px;
+  font-size: 11px;
   line-height: 1.4;
   color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -153,7 +174,6 @@
 
 .ex-foot .r {
   flex: none;
-  opacity: 0.92;
 }
 
 /* ---------- Needs attention ---------- */
@@ -162,7 +182,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 3px 14px;
-  margin-top: 10px;
+  margin-top: 14px;
   font-size: 12px;
   line-height: 1.45;
   color: var(--nt-text-variant);
@@ -176,9 +196,10 @@
   white-space: nowrap;
 }
 
+/* The count takes its tone, as the overview strip's four numerals do. */
 .care-sum b {
   font-weight: 650;
-  color: var(--nt-text);
+  color: var(--tone, var(--nt-text));
 }
 
 .care-dot {
@@ -191,39 +212,61 @@
 
 .care-list {
   margin-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--nt-text) 9%, transparent);
+  border-top: 1px solid var(--ex-rule);
 }
 
+/* Rows keep their hairlines on the content edge, while their hover fill (the app's own
+   `--nt-surface-high`, as on the heatmap's year button) reaches 8 px into the card's padding:
+   the row reads as one pressable pill without leaving the column. */
 .care-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
   min-height: 50px;
-  padding: 9px 0;
+  padding: 9px 8px;
   border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--nt-text) 9%, transparent);
-  border-radius: 0;
+  border-radius: var(--nt-radius-small, 8px);
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.12s ease;
 }
 
-.care-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 11px;
+.care-row::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 1px;
+  background: var(--ex-rule);
+}
+
+.care-row:last-child::after {
+  display: none;
+}
+
+.care-row:hover {
+  background: var(--nt-surface-high);
 }
 
 .care-row:hover .care-title {
   color: var(--nt-primary);
 }
 
+.care-row:hover .care-chev {
+  color: var(--nt-primary);
+  opacity: 0.9;
+}
+
 .care-row:focus-visible {
   outline: 2px solid var(--nt-primary);
   outline-offset: -2px;
-  border-radius: 6px;
 }
 
 .care-main {
@@ -241,6 +284,7 @@
   line-height: 1.35;
   color: var(--nt-text);
   white-space: nowrap;
+  transition: color 0.12s ease;
 }
 
 .care-meta {
@@ -275,9 +319,9 @@
 .care-pill {
   display: inline-flex;
   align-items: center;
-  height: 21px;
-  padding: 0 6px;
-  border-radius: 6px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--nt-radius-small, 8px);
   background: var(--wash);
   color: var(--tone);
   font-size: 11px;
@@ -294,14 +338,19 @@
   color: var(--nt-text-variant);
   opacity: 0.5;
   flex: none;
+  transition: color 0.12s ease, opacity 0.12s ease;
 }
 
 /* ---------- Next 7 days ---------- */
 
+/* Seven equal columns, the same grid as This week's strip: weekday on top, a fixed-height slot
+   below, the number under it. The slot is a quiet track with the due count filled up from the
+   bottom — the column-chart reading of the overview bar's track-and-fill. The busiest day
+   takes the plan wash behind its track and the deeper bar, like a tinted overview tile. */
 .next-week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 5px;
   margin-top: 14px;
 }
 
@@ -321,9 +370,9 @@
 }
 
 .next-date {
-  margin-top: 1px;
+  margin-top: 2px;
   font-size: 10px;
-  line-height: 1.3;
+  line-height: 1;
   color: var(--nt-text-variant);
   opacity: 0.72;
   font-variant-numeric: tabular-nums;
@@ -335,27 +384,34 @@
   justify-content: center;
   width: 100%;
   height: 56px;
-  margin-top: 6px;
+  margin-top: 7px;
+}
+
+.next-track {
+  display: flex;
+  align-items: flex-end;
+  width: 14px;
+  max-width: 70%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ex-quiet);
+  overflow: hidden;
+}
+
+.next-day.is-peak .next-track {
+  background: var(--ov-plan-wash);
 }
 
 .next-bar {
-  width: 14px;
-  max-width: 70%;
+  display: block;
+  width: 100%;
   min-height: 8px;
-  border-radius: 4px;
+  border-radius: 4px 4px 0 0;
   background: var(--ov-bar);
 }
 
 .next-day.is-peak .next-bar {
   background: var(--ov-bar-peak);
-}
-
-.next-zero {
-  width: 6px;
-  height: 3px;
-  margin-bottom: 1px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--nt-text) 20%, transparent);
 }
 
 .next-cnt {
@@ -379,16 +435,19 @@
 
 /* ---------- This week ---------- */
 
+/* The reading head of the detailed heatmap: the hero numeral and its unit at the identical
+   scale (48 → 58 px, 16 → 19 px), sub line and strip below. */
 .week-lead {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-top: 13px;
+  margin-top: 14px;
 }
 
 .week-big {
-  font-size: 40px;
-  font-weight: 750;
+  font-family: var(--nt-title-font, var(--nt-font));
+  font-size: 48px;
+  font-weight: var(--nt-title-weight, 750);
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--nt-text);
@@ -396,14 +455,14 @@
 }
 
 .week-unit {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
   color: var(--nt-text-variant);
   white-space: nowrap;
 }
 
 .week-sub {
-  margin-top: 8px;
+  margin-top: 9px;
   font-size: 12px;
   line-height: 1.4;
   color: var(--nt-text-variant);
@@ -421,25 +480,28 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
 .week-dow {
   font-size: 11px;
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--nt-text-variant);
   white-space: nowrap;
 }
 
+/* A tile in the same quiet layer as the next-days track: done days wear the done wash and
+   deep tone, zero and future days the neutral wash. Today is ringed inside its own box, so
+   the seven tiles keep one height and one baseline. */
 .week-tile {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 40px;
-  border-radius: 8px;
+  border-radius: var(--nt-radius-small, 10px);
   background: var(--ov-done-wash);
   color: var(--ov-done);
   font-size: 13.5px;
@@ -449,7 +511,7 @@
 }
 
 .week-day.is-today .week-tile {
-  box-shadow: 0 0 0 1.5px var(--nt-primary);
+  box-shadow: inset 0 0 0 1.5px var(--nt-primary);
 }
 
 .week-day.is-today .week-dow {
@@ -458,86 +520,147 @@
 }
 
 .week-day.is-zero .week-tile {
-  background: color-mix(in srgb, var(--nt-text) 6%, transparent);
+  background: var(--ex-quiet);
   color: var(--nt-text-variant);
   font-weight: 500;
 }
 
 .week-day.is-future .week-tile {
-  background: color-mix(in srgb, var(--nt-text) 6%, transparent);
+  background: var(--ex-quiet);
   color: var(--nt-text-variant);
   font-weight: 500;
-  opacity: 0.62;
+  opacity: 0.55;
 }
 
 .week-day.is-future .week-dow {
-  opacity: 0.62;
+  opacity: 0.6;
 }
 
-/* ---------- Wider cards: the same steps as the standard heatmap card ---------- */
+/* ---------- Wider cards: the same steps as the detailed heatmap card ---------- */
 
 @container (min-width: 480px) {
   .ex {
     padding: 14px 16px 12px;
   }
 
+  .ex-head {
+    min-height: 32px;
+  }
+
   .ex-chip {
     height: 32px;
-    padding: 0 11px;
-    font-size: 12.5px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  .ex-empty {
+    font-size: 13px;
+  }
+
+  .ex-foot {
+    margin-top: 14px;
+    font-size: 12px;
+  }
+
+  .care-sum {
+    font-size: 13px;
+  }
+
+  .care-list {
+    margin-top: 12px;
   }
 
   .care-row {
     min-height: 54px;
-    padding: 10px 2px;
+    padding: 10px 8px;
     gap: 10px;
   }
 
   .care-title {
-    font-size: 14px;
+    font-size: 14.5px;
+  }
+
+  .care-meta {
+    font-size: 12px;
   }
 
   .care-pill {
-    height: 22px;
+    height: 23px;
     padding: 0 8px;
     font-size: 11.5px;
   }
 
-  .next-area {
-    height: 64px;
-  }
-
-  .next-bar {
-    width: 18px;
-    border-radius: 5px;
+  .next-week {
+    gap: 6px;
   }
 
   .next-dow {
     font-size: 11.5px;
   }
 
+  .next-date {
+    font-size: 10.5px;
+  }
+
+  .next-area {
+    height: 64px;
+  }
+
+  .next-track {
+    width: 18px;
+    border-radius: 5px;
+  }
+
+  .next-bar {
+    border-radius: 5px 5px 0 0;
+  }
+
+  .next-cnt {
+    font-size: 13.5px;
+  }
+
+  .week-lead {
+    gap: 9px;
+  }
+
   .week-big {
-    font-size: 46px;
+    font-size: 58px;
   }
 
   .week-unit {
-    font-size: 15px;
+    font-size: 19px;
+  }
+
+  .week-sub {
+    margin-top: 12px;
+    font-size: 13px;
   }
 
   .week-strip {
     gap: 6px;
-    margin-top: 13px;
+    margin-top: 14px;
+  }
+
+  .week-dow {
+    font-size: 11.5px;
   }
 
   .week-tile {
-    height: 44px;
-    border-radius: 9px;
-    font-size: 14.5px;
+    height: 48px;
+    font-size: 15px;
   }
 }
 
 @container (min-width: 680px) {
   .ex {
     padding: 15px 20px 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .care-row,
+  .care-title,
+  .care-chev {
+    transition: none;
   }
 }

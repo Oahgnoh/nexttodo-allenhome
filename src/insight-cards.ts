@@ -53,7 +53,7 @@ function cardHost(name: string, toneClass: string, dark: boolean): { host: HTMLE
 }
 
 function head(name: string, chip: HTMLElement | null): HTMLElement {
-  return h("header", "ex-head", h("div", "ex-eyebrow", h("i"), name), chip);
+  return h("header", "ex-head", h("div", "ex-eyebrow", h("i"), h("span", undefined, name)), chip);
 }
 
 function foot(left: string, right: string): HTMLElement {
@@ -135,28 +135,32 @@ export function renderNext(o: InsightCardOptions): HTMLElement {
 
   const max = b.peak >= 0 ? b.days[b.peak].count : 1;
   const week = h("div", "next-week");
+  week.setAttribute("role", "list");
   for (let i = 0; i < b.days.length; i++) {
     const day = b.days[i];
     const date = parseDay(day.date);
     const dow = all.weekdays[(date.getDay() + 6) % 7];
     const zero = day.count === 0;
     const peak = i === b.peak;
+    const tip = t.dayTip(dow, day.count);
     const col = h("div", `next-day${peak ? " is-peak" : ""}${zero ? " is-zero" : ""}`);
-    col.title = t.dayTip(dow, day.count);
-    const area = h("div", "next-area");
-    if (zero) {
-      area.append(h("span", "next-zero"));
-    } else {
+    col.title = tip;
+    col.setAttribute("role", "listitem");
+    col.setAttribute("aria-label", tip);
+    // The slot is a quiet track filled up from the bottom by the day's bar; an empty day keeps
+    // its track alone so all seven columns share one outline.
+    const track = h("span", "next-track");
+    if (!zero) {
       const bar = h("span", "next-bar");
       bar.style.height = `${Math.max(10, Math.round((day.count / max) * 100))}%`;
-      area.append(bar);
+      track.append(bar);
     }
-    col.append(
-      h("div", "next-dow", dow),
-      h("div", "next-date", String(date.getDate())),
-      area,
-      h("div", "next-cnt", count(day.count)),
-    );
+    const area = h("div", "next-area", track);
+    const dowEl = h("div", "next-dow", dow);
+    const dateEl = h("div", "next-date", String(date.getDate()));
+    const cntEl = h("div", "next-cnt", count(day.count));
+    for (const part of [dowEl, dateEl, area, cntEl]) part.setAttribute("aria-hidden", "true");
+    col.append(dowEl, dateEl, area, cntEl);
     week.append(col);
   }
   const peakDow = b.peak >= 0 ? all.weekdays[mondayIndex(b.days[b.peak].date)] : "";
@@ -184,19 +188,22 @@ export function renderWeek(o: InsightCardOptions): HTMLElement {
   const lead = h("div", "week-lead", h("span", "week-big", count(b.done)), h("span", "week-unit", t.unit));
   const sub = h("div", "week-sub", t.sub(b.prevDone));
   const strip = h("div", "week-strip");
+  strip.setAttribute("role", "list");
   for (const day of b.days) {
     const date = parseDay(day.date);
     const dow = all.weekdaysNarrow[(date.getDay() + 6) % 7];
     const future = day.count === null;
     const zero = day.count === 0;
+    const tip = future ? t.futureTip(dow) : t.dayTip(dow, day.count ?? 0);
     const cls = `week-day${day.today ? " is-today" : ""}${future ? " is-future" : ""}${zero ? " is-zero" : ""}`;
-    const col = h(
-      "div",
-      cls,
-      h("div", "week-dow", dow),
-      h("div", "week-tile", future ? "·" : count(day.count ?? 0)),
-    );
-    col.title = future ? t.futureTip(dow) : t.dayTip(dow, day.count ?? 0);
+    const dowEl = h("div", "week-dow", dow);
+    const tileEl = h("div", "week-tile", future ? "·" : count(day.count ?? 0));
+    dowEl.setAttribute("aria-hidden", "true");
+    tileEl.setAttribute("aria-hidden", "true");
+    const col = h("div", cls, dowEl, tileEl);
+    col.title = tip;
+    col.setAttribute("role", "listitem");
+    col.setAttribute("aria-label", tip);
     strip.append(col);
   }
   card.append(lead, sub, strip, foot(t.start, t.ring));
