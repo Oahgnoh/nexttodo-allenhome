@@ -102,6 +102,12 @@ h2 {
   }
 }
 
+/* 预览里的三种样式统一铺满预览列：卡片外壳的侧边距只属于“接下来”的列表，不属于插件主页。 */
+.preview-stack .nv,
+.preview-stack .hm-host {
+  margin-inline: 0;
+}
+
 /* 详细版热力图在海报里没有卡片外壳：预览里让它和上面的卡片保持同样的间距与宽度。 */
 .preview-stack .hd-host {
   margin-top: 6px;

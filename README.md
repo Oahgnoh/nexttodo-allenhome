@@ -72,7 +72,7 @@ https://github.com/Oahgnoh/nexttodo-home-overview
 
 ## 版本
 
-当前 **v1.0.0**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-home-overview/releases)。
+当前 **v1.0.1**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-home-overview/releases)。
 
 ## 开发
 

@@ -49,7 +49,12 @@
   padding: 22px 16px 36px;
 }
 
+/* The strip, the standard/simple heatmap and the detailed poster all fill the home page's own
+   column: NextTodo's per-card side margin (`--nt-card-margin`) belongs to the list under "Next",
+   not to the plugin's home page, so none of the three takes it here (the heatmap card used to
+   stay 2× that margin narrower than the strip whenever the host set it). */
 .home .nv,
+.home .hm-host,
 .home .hd-host {
   margin-inline: 0;
 }

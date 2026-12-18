@@ -72,7 +72,7 @@ It checks for updates by itself after installing; you can also download `plugin.
 
 ## Versions
 
-Currently **v1.0.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-home-overview/releases) for the full history.
+Currently **v1.0.1**; see [Releases](https://github.com/Oahgnoh/nexttodo-home-overview/releases) for the full history.
 
 ## Development
 
