@@ -2,8 +2,9 @@
 // canvas (so what the preview shows is exactly what gets saved), following the layout, palette
 // and range currently chosen for the heatmap. Light themes get a warm paper poster with the
 // light colour ramp; dark themes get an ink poster with the bright ramp. The card opens in a
-// dialog with "Save image" (through NextTodo's file saver) and, where the device has a system
-// share sheet, "Share".
+// dialog with "Save image" (through NextTodo's file saver) and, on touch devices with a system
+// share sheet, "Share"; computers keep to Save only, where browser sharing of image files is
+// unreliable.
 
 import { count, h } from "./dom";
 import type { HeatCell, HeatData, HeatMonth, HeatPalette, HeatStyle, Mode } from "./heat";
@@ -488,6 +489,14 @@ function icon(kind: "close" | "save" | "share"): SVGElement {
   return svg;
 }
 
+/** Whether to offer the system share button: a touch device that reports sharing. Computers
+ * sometimes expose navigator.share yet do nothing with (or refuse) image files, so the dialog
+ * there offers Save only. */
+function canShareCard(): boolean {
+  if (!nt.context.can?.share || typeof nt.device?.share !== "function") return false;
+  return typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+}
+
 let opening = false;
 
 /** Opens the share-card dialog for the heatmap as it is currently set. */
@@ -605,20 +614,28 @@ function openCard(o: HeatCardInput): void {
     })();
   });
 
-  if (nt.context.can?.share && typeof nt.device?.share === "function") {
+  if (canShareCard()) {
     const shareBtn = h("button", "hcard-btn");
     shareBtn.type = "button";
     shareBtn.append(icon("share"), document.createTextNode(t.cardShare));
+    let sharing = false;
     shareBtn.addEventListener("click", () => {
+      if (sharing) return;
+      sharing = true;
       try {
         const file = new File([blob], filename, { type: "image/png" });
+        // Only the image goes to the share sheet: some platforms refuse text and files together.
         void nt.device
-          .share({ title: t.cardTitle, text: t.shareText(o.data.total, o.data.activeDays), files: [file] })
+          .share({ title: t.cardTitle, files: [file] })
           .catch((error: unknown) => {
             console.error(error);
             toast(t.cardShareFailed);
+          })
+          .finally(() => {
+            sharing = false;
           });
       } catch (error) {
+        sharing = false;
         console.error(error);
         toast(t.cardShareFailed);
       }

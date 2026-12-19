@@ -11,10 +11,18 @@ export interface HeatText {
   monthWithYear: (year: number, month: number) => string;
   /** Monday first, full enough for a tooltip date. */
   weekdays: string[];
-  /** The three stat tiles: total done, active days and the share of elapsed days that were active. */
+  /** The four stat tiles: total done, active days, the share of elapsed days that were active and
+   * the longest run of active days, each with a hover definition. */
   statTotal: string;
   statActive: string;
   statRate: string;
+  statStreak: string;
+  statTotalHint: string;
+  statActiveHint: string;
+  statRateHint: string;
+  statStreakHint: string;
+  /** A month block's total, beside its name on the month-calendar board. */
+  monthTotal: (n: number) => string;
   rangeRolling: string;
   yearName: (year: number) => string;
   yearPick: string;
@@ -23,8 +31,6 @@ export interface HeatText {
   empty: string;
   /** What one square stands for, at the left of the footer. */
   note: string;
-  /** The best streak, shown instead of the note once it is worth naming. */
-  streak: (days: number) => string;
   less: string;
   more: string;
   today: string;
@@ -54,7 +60,6 @@ export interface HeatText {
   posterStreak: string;
   posterDay: string;
   posterAsOf: (today: string) => string;
-  shareText: (total: number, activeDays: number) => string;
 }
 
 const fmt = (n: number): string => n.toLocaleString("en-US");
@@ -77,6 +82,12 @@ export function heatText(lang: Lang): HeatText {
       statTotal: "done",
       statActive: "active days",
       statRate: "completion",
+      statStreak: "best streak",
+      statTotalHint: "All completions in this range",
+      statActiveHint: "Days with at least one completion",
+      statRateHint: "Active days ÷ days elapsed so far",
+      statStreakHint: "Longest run of consecutive active days",
+      monthTotal: (n) => `${fmt(n)} done`,
       rangeRolling: "Last 12 months",
       yearName: (year) => String(year),
       yearPick: "Choose a year",
@@ -84,7 +95,6 @@ export function heatText(lang: Lang): HeatText {
         `Yearly heatmap, ${range}: ${fmt(total)} done on ${fmt(activeDays)} ${dayWord(activeDays)}, ${rate}% completion${streak >= 2 ? `, best streak ${fmt(streak)} ${dayWord(streak)}` : ""}`,
       empty: "Finish your first task and this fills in",
       note: "One square, one day",
-      streak: (days) => `Best streak ${fmt(days)} ${dayWord(days)}`,
       less: "Less",
       more: "More",
       today: "Today",
@@ -113,8 +123,6 @@ export function heatText(lang: Lang): HeatText {
         const [y, m, d] = ymd(today);
         return `As of ${MONTHS_EN[m]} ${d}, ${y}`;
       },
-      shareText: (total, activeDays) =>
-        `My yearly heatmap: ${fmt(total)} done on ${fmt(activeDays)} active ${activeDays === 1 ? "day" : "days"}.`,
     };
   }
   return {
@@ -126,6 +134,12 @@ export function heatText(lang: Lang): HeatText {
     statTotal: "项完成",
     statActive: "天活跃",
     statRate: "完成率",
+    statStreak: "最长连续",
+    statTotalHint: "区间内完成的事项总数",
+    statActiveHint: "至少完成 1 项的天数",
+    statRateHint: "活跃天数 ÷ 已过天数",
+    statStreakHint: "连续有完成的最长天数",
+    monthTotal: (n) => `${fmt(n)} 项`,
     rangeRolling: "近 12 个月",
     yearName: (year) => `${year} 年`,
     yearPick: "选择年份",
@@ -133,7 +147,6 @@ export function heatText(lang: Lang): HeatText {
       `年度热力图，${range}：共完成 ${fmt(total)} 项，${fmt(activeDays)} 天有完成，完成率 ${rate}%${streak >= 2 ? `，最长连续 ${fmt(streak)} 天` : ""}`,
     empty: "完成第一项后，这里会亮起来",
     note: "一个方格是一天",
-    streak: (days) => `最长连续 ${fmt(days)} 天`,
     less: "少",
     more: "多",
     today: "今天",
@@ -162,6 +175,5 @@ export function heatText(lang: Lang): HeatText {
       const [y, m, d] = ymd(today);
       return `截至 ${y}年${m + 1}月${d}日`;
     },
-    shareText: (total, activeDays) => `我的年度热力：完成 ${fmt(total)} 项，${fmt(activeDays)} 天有完成。`,
   };
 }

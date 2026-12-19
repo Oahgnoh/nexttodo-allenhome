@@ -16,12 +16,12 @@ Each card can be switched off, and the default order is This month → Needs att
 
 ## Yearly heatmap
 
-- Three stat tiles at the top: total done, active days and completion.
-- Two **layouts**: the **year calendar** (one board for the whole year, upright on phones and across on computers) and **month calendars** (twelve small month calendars); squares always stay square.
-- Squares show colour only, never numbers: four steps for 1 / 2–3 / 4–5 / 6+ done; today wears a ring, future days stay faint.
+- Four stat tiles at the top: total done, active days, completion and best streak, each with a hover definition.
+- Two **layouts**: the **year calendar** (one board for the whole year, upright on phones and across on computers) and **month calendars** (twelve small month calendars, each with its month's total in the head); squares always stay square.
+- Squares show colour only, never numbers: four steps for 1 / 2–3 / 4–5 / 6+ done, spaced wide in lightness so each step reads clearly; today wears a ring, future days stay faint.
 - Six hand-tuned palettes — Amber, Gold, Ocean, Mint, Violet and Rose — following light, dark and glass themes.
 - Two **ranges**: **Rolling** (the last twelve whole months) and **Calendar year** (past years with completions can be picked).
-- **Share card**: exports a yearly heat poster as PNG in the current layout, palette and range; preview it in a dialog, save the image, or share it on devices that support sharing.
+- **Share card**: the button at the right of the head exports a yearly heat poster as PNG in the current layout, palette and range; preview it in a dialog and save the image, or share it on touch devices that support system sharing.
 
 ## Settings and support
 

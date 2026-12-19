@@ -84,9 +84,10 @@ export function tipFor(cell: HeatCell, t: HeatText, lang: Lang): string {
     lang === "zh"
       ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${wd}`
       : `${wd}, ${t.months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  const done = cell.count > 0 ? t.completed(cell.count) : t.nothing;
   if (cell.future) return `${date} · ${t.upcoming}`;
-  if (cell.today) return `${t.today} · ${cell.count > 0 ? t.completed(cell.count) : t.nothing}`;
-  return `${date} · ${cell.count > 0 ? t.completed(cell.count) : t.nothing}`;
+  if (cell.today) return `${date} · ${t.today} · ${done}`;
+  return `${date} · ${done}`;
 }
 
 /** The name of a month block, with its year at the start of a rolling range and at each new year. */
@@ -172,7 +173,13 @@ function monthsBoard(data: HeatData, t: HeatText, lang: Lang, summary: string): 
   grid.setAttribute("aria-label", summary);
   data.months.forEach((m, i) => {
     const block = h("div", "h-month");
-    const title = h("div", "h-mtitle", monthTitle(m, i, data.mode, t));
+    const total = m.days.reduce((sum, cell) => sum + cell.count, 0);
+    const title = h(
+      "div",
+      "h-mtitle",
+      h("span", "h-mname", monthTitle(m, i, data.mode, t)),
+      h("span", "h-mcount", t.monthTotal(total)),
+    );
     title.setAttribute("aria-hidden", "true");
     const days = h("div", "h-mdays");
     for (const week of m.weeks) {
@@ -196,8 +203,8 @@ export function renderHeat(o: HeatOptions): HTMLElement {
   card.dataset.palette = o.palette;
   applyPalette(card, o.palette, o.dark);
 
-  // Head: the card's name, and the range — a menu button in calendar-year mode when past years
-  // have completions to switch to.
+  // Head: the card's name, the range — a menu button in calendar-year mode when past years have
+  // completions to switch to — and, once there is a year to show, the quiet make-a-card control.
   let rangeEl: HTMLElement;
   if (o.mode === "year" && o.years.length > 1 && o.onPickYear) {
     const btn = h("button", "b-range");
@@ -219,20 +226,48 @@ export function renderHeat(o: HeatOptions): HTMLElement {
   } else {
     rangeEl = h("span", "b-range is-static", range);
   }
-  card.append(h("div", "b-head", h("span", "b-title", t.name), rangeEl));
-  const sub = h("div", "h-sub");
-  sub.append(h("p", "h-tag", t.tagline));
-  card.append(sub);
 
-  const stat = (value: string, label: string): HTMLElement =>
-    h("div", "h-stat", h("b", undefined, value), h("span", undefined, label));
+  // Make a share card of this year, as the current layout, palette and range show it. The quiet
+  // control sits beside the range in the head, in the same ghost style, rather than as a pill of
+  // its own under the title.
+  let makeBtn: HTMLButtonElement | null = null;
+  if (!empty) {
+    makeBtn = h("button", "h-make");
+    makeBtn.type = "button";
+    makeBtn.title = t.makeCard;
+    makeBtn.setAttribute("aria-label", t.makeCardAria);
+    makeBtn.append(pictureIcon(), h("span", "h-make-t", t.makeCard));
+    makeBtn.addEventListener("click", () => {
+      showHeatCard({
+        data,
+        mode: o.mode,
+        style: o.style,
+        palette: o.palette,
+        today: o.today,
+        range,
+        lang: o.lang,
+        dark: o.dark,
+      });
+    });
+  }
+  const tools = h("div", "h-tools", rangeEl);
+  if (makeBtn) tools.append(makeBtn);
+  card.append(h("div", "b-head", h("span", "b-title", t.name), tools));
+  card.append(h("p", "h-tag", t.tagline));
+
+  const stat = (value: string, label: string, hint: string): HTMLElement => {
+    const tile = h("div", "h-stat", h("b", undefined, value), h("span", undefined, label));
+    tile.title = hint;
+    return tile;
+  };
   card.append(
     h(
       "div",
       "h-stats",
-      stat(count(data.total), t.statTotal),
-      stat(count(data.activeDays), t.statActive),
-      stat(`${rate}%`, t.statRate),
+      stat(count(data.total), t.statTotal, t.statTotalHint),
+      stat(count(data.activeDays), t.statActive, t.statActiveHint),
+      stat(`${rate}%`, t.statRate, t.statRateHint),
+      stat(count(data.bestStreak), t.statStreak, t.statStreakHint),
     ),
   );
 
@@ -240,25 +275,6 @@ export function renderHeat(o: HeatOptions): HTMLElement {
     card.append(h("p", "ex-empty", t.empty));
     return host;
   }
-
-  // Make a share card of this year, as the current layout, palette and range show it.
-  const makeBtn = h("button", "h-make");
-  makeBtn.type = "button";
-  makeBtn.setAttribute("aria-label", t.makeCardAria);
-  makeBtn.append(pictureIcon(), document.createTextNode(t.makeCard));
-  makeBtn.addEventListener("click", () => {
-    showHeatCard({
-      data,
-      mode: o.mode,
-      style: o.style,
-      palette: o.palette,
-      today: o.today,
-      range,
-      lang: o.lang,
-      dark: o.dark,
-    });
-  });
-  sub.append(makeBtn);
 
   const summary = t.summary(range, data.total, data.activeDays, rate, data.bestStreak);
   if (o.style === "months") {
@@ -277,8 +293,7 @@ export function renderHeat(o: HeatOptions): HTMLElement {
   }
   legend.append(h("span", undefined, t.more));
 
-  const footNote = data.bestStreak >= 2 ? t.streak(data.bestStreak) : t.note;
-  card.append(h("div", "b-foot", h("span", "l", footNote), legend));
+  card.append(h("div", "b-foot", h("span", "l", t.note), legend));
   return host;
 }
 

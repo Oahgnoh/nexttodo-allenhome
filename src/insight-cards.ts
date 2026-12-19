@@ -122,17 +122,20 @@ function foot(left: string, right: string): HTMLElement {
  * scrolling). The scroller must already sit inside `wrap` with the `is-scrollable` layout room. */
 function wireRail(wrap: HTMLElement, scroller: HTMLElement): void {
   wrap.classList.add("is-scrollable");
-  const fade = h("div", "b-fade");
+  const fadeTop = h("div", "b-fade is-top");
+  fadeTop.setAttribute("aria-hidden", "true");
+  const fade = h("div", "b-fade is-bot");
   fade.setAttribute("aria-hidden", "true");
   const rail = h("div", "b-sbar");
   rail.setAttribute("aria-hidden", "true");
   const thumb = h("span", "b-sbar-thumb");
   rail.append(thumb);
-  wrap.append(fade, rail);
+  wrap.append(fadeTop, fade, rail);
   const sync = (): void => {
     const max = scroller.scrollHeight - scroller.clientHeight;
     const end = max <= 0 || scroller.scrollTop >= max - 1;
     wrap.classList.toggle("is-end", end);
+    wrap.classList.toggle("is-scrolled", max > 0 && scroller.scrollTop > 1);
     if (max <= 0) return;
     const track = scroller.clientHeight;
     const height = Math.max(18, Math.round((scroller.clientHeight / scroller.scrollHeight) * track));
@@ -141,6 +144,7 @@ function wireRail(wrap: HTMLElement, scroller: HTMLElement): void {
     thumb.style.transform = `translateY(${top}px)`;
   };
   scroller.addEventListener("scroll", sync, { passive: true });
+  if (typeof ResizeObserver === "function") new ResizeObserver(sync).observe(scroller);
   requestAnimationFrame(sync);
 }
 
