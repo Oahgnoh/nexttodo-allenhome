@@ -50,6 +50,7 @@ const SHOTS = [
   { file: "home-wide.png", q: "w=1000&mode=year", w: 1000 },
   { file: "home-dark.png", q: "w=1000&mode=rolling&dark=1", w: 1000 },
   { file: "home-glass.png", q: "w=1000&glass=1&mode=year", w: 1000 },
+  { file: "home-large.png", q: "w=1280&mode=year", w: 1280 },
   { file: "home-phone.png", q: "w=362&mode=year", w: 362 },
   { file: "home-phone-dark.png", q: "w=362&mode=year&dark=1", w: 362 },
   { file: "cards.png", q: "w=1000&mode=year", w: 1000 },

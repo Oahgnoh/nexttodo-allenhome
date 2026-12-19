@@ -30,6 +30,14 @@ let year = new Date().getFullYear();
 let drawnDay = "";
 let drawnKey = "";
 
+/** NextTodo's own narrow / wide reading of the window, mirrored onto the page so the stylesheet
+ * can follow it (the host emits `context` when it changes). */
+function applyLayout(): void {
+  const root = document.documentElement;
+  const layout = nt.context.layout === "narrow" ? "narrow" : "wide";
+  if (root.dataset.layout !== layout) root.dataset.layout = layout;
+}
+
 function draw() {
   if (!insights) return;
   const lang = nt.context.language;
@@ -144,7 +152,10 @@ nt.on("data", () => {
   // this also re-reads the choices, in case the settings page wrote one.
   void load();
 });
-nt.on("context", refresh);
+nt.on("context", () => {
+  applyLayout();
+  refresh();
+});
 // Timers can be throttled or missed across sleep: catch up as soon as the page is seen or focused again.
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refresh();
@@ -152,4 +163,5 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("focus", refresh);
 
 bindHeatTooltip();
+applyLayout();
 void load();

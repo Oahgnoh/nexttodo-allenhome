@@ -1335,6 +1335,318 @@
   }
 }
 
+/* ---------- Large screens: the wide desktop canvas ---------- */
+
+/* NextTodo's wide layout on a large window lets the home page spread out to about 1120 px of
+   content (see base.css). The cards stop at their 820 px measure and take the extra width:
+   type and hero figures step up, Needs attention turns into a solid alert column beside its
+   list, the seven-day chart and week tiles breathe, project blocks grow taller with larger
+   percentages, and the month's three statistics become a single hairline-divided data strip. */
+
+@media (min-width: 1120px) {
+  html[data-layout="wide"] .home .ex {
+    max-width: none;
+  }
+}
+
+@container (min-width: 1000px) {
+  .ex {
+    padding: 22px 26px 20px;
+  }
+
+  .ex.ex-next {
+    padding: 22px 26px 20px;
+  }
+
+  .b-title {
+    font-size: 16px;
+  }
+
+  .b-side {
+    font-size: 13.5px;
+  }
+
+  .b-side b {
+    font-size: 16px;
+  }
+
+  .b-cap {
+    margin-top: 11px;
+    font-size: 13px;
+  }
+
+  .b-foot {
+    margin-top: 10px;
+    font-size: 12.5px;
+  }
+
+  .ex-empty {
+    font-size: 13.5px;
+  }
+
+  .b-hero {
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .b-hero span {
+    font-size: 20px;
+  }
+
+  /* 1 · Needs attention: the alert band becomes a left column beside the list. */
+  .ex.ex-care {
+    display: grid;
+    grid-template-columns: minmax(300px, 33%) minmax(0, 1fr);
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .ex-care .b-side b {
+    font-size: 17px;
+  }
+
+  .b-care-band {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 20px 24px;
+  }
+
+  .b-care-stats {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0;
+  }
+
+  .b-cstat {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0 0;
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--nt-group) 22%, transparent);
+  }
+
+  .b-cstat:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .b-clab {
+    font-size: 12.5px;
+  }
+
+  .b-cval {
+    gap: 6px;
+  }
+
+  .b-cval b {
+    font-size: 38px;
+  }
+
+  .b-cval i {
+    font-size: 13.5px;
+  }
+
+  .b-care-body {
+    padding: 14px 24px;
+  }
+
+  .b-care-scroll {
+    max-height: 200px;
+  }
+
+  .b-care-row {
+    gap: 12px;
+    height: 50px;
+  }
+
+  .b-row-title {
+    font-size: 15.5px;
+  }
+
+  .b-row-meta {
+    font-size: 12.5px;
+  }
+
+  .b-fdot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .b-due {
+    font-size: 13.5px;
+  }
+
+  .b-chev {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* 2 · Next 7 days: a wider seven-column chart with broader cream bars. */
+  .ex-next .b-side b {
+    font-size: 17px;
+  }
+
+  .b-chart {
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .b-cnt {
+    height: 28px;
+    margin-bottom: 8px;
+    font-size: 21px;
+  }
+
+  .b-day.is-peak .b-cnt {
+    font-size: 27px;
+  }
+
+  .b-bar-area {
+    height: 132px;
+  }
+
+  .b-bar {
+    width: 34px;
+    border-radius: 8px 8px 5px 5px;
+  }
+
+  .b-day.is-zero .b-bar {
+    height: 4px !important;
+  }
+
+  .b-dow {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  .b-date {
+    margin-top: 2px;
+    font-size: 11.5px;
+  }
+
+  .ex-next .b-foot {
+    margin-top: 14px;
+    font-size: 12.5px;
+  }
+
+  /* 3 · This week: a taller hero over taller, wider day tiles. */
+  .ex-week .b-hero b {
+    font-size: 128px;
+  }
+
+  .b-week-hero {
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  .b-delta span {
+    font-size: 13px;
+  }
+
+  .b-delta b {
+    font-size: 40px;
+  }
+
+  .b-days {
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .b-dcell {
+    gap: 3px;
+    height: 86px;
+    border-radius: 12px;
+  }
+
+  .b-dcell .d {
+    font-size: 12.5px;
+  }
+
+  .b-dcell .n {
+    font-size: 32px;
+  }
+
+  .b-dcell.is-off .n {
+    font-size: 24px;
+  }
+
+  /* 4 · Project focus: taller full-width folder blocks with larger print. */
+  .ex-projects .b-hero b {
+    font-size: 100px;
+  }
+
+  .b-pblocks {
+    gap: 6px;
+    height: 118px;
+    margin-top: 18px;
+  }
+
+  .b-pblock {
+    padding: 14px 16px 12px;
+    border-radius: 12px;
+  }
+
+  .b-pblock .pp {
+    font-size: 34px;
+  }
+
+  .b-pblock .pn {
+    font-size: 15px;
+  }
+
+  .b-pblock .pc {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  /* 5 · This month: three statistics side by side in one strip. */
+  .ex-month .b-hero b {
+    font-size: 112px;
+  }
+
+  .b-mdelta {
+    font-size: 13px;
+  }
+
+  .b-mdelta b {
+    font-size: 16.5px;
+  }
+
+  .b-mstats {
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+
+  .b-ms {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-left: 22px;
+  }
+
+  .b-ms-lab {
+    font-size: 12.5px;
+  }
+
+  .b-ms-val {
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  .b-ms-val b {
+    font-size: 32px;
+  }
+
+  .b-ms-val i {
+    font-size: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .b-care-row,
   .b-row-title,

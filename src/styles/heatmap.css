@@ -275,6 +275,55 @@ button.b-range:focus-visible {
   }
 }
 
+/* ---------- Large screens: the wide desktop canvas ---------- */
+
+/* On a large desktop window the card spreads to about 1120 px (insights.css), so the board
+   becomes a wall calendar: larger rounded squares with a wider gap and month gutter. */
+
+@container (min-width: 1000px) {
+  .ex-heat .b-hero b {
+    font-size: 104px;
+  }
+
+  .b-range {
+    font-size: 13px;
+  }
+
+  .h-grid {
+    --h-gap: 6px;
+    --h-lab: 44px;
+    margin-top: 18px;
+  }
+
+  .h-mon {
+    font-size: 13px;
+  }
+
+  .h-cell {
+    border-radius: 7px;
+  }
+
+  .h-cell.is-today {
+    box-shadow:
+      0 0 0 2.5px var(--nt-group),
+      0 0 0 6px var(--nt-text);
+  }
+
+  .h-legend {
+    gap: 5px;
+  }
+
+  .h-legend span {
+    font-size: 12.5px;
+  }
+
+  .h-legend i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3.5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   button.b-range {
     transition: none;
