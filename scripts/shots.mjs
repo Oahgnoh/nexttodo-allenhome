@@ -49,7 +49,7 @@ for (const name of ["page.html", "settings.html"]) {
 const SHOTS = [
   { file: "home-wide.png", q: "w=1000&heatStyle=detail&mode=year", w: 1000 },
   { file: "home-dark.png", q: "w=1000&heatStyle=detail&mode=rolling&dark=1", w: 1000 },
-  { file: "home-glass.png", q: "w=900&glass=1&heatStyle=detail&mode=year", w: 900 },
+  { file: "home-glass.png", q: "w=1000&glass=1&heatStyle=detail&mode=year", w: 1000 },
   { file: "home-phone.png", q: "w=362&heatStyle=detail&mode=year", w: 362 },
   { file: "home-phone-dark.png", q: "w=362&heatStyle=detail&mode=year&dark=1", w: 362 },
   { file: "cards-more.png", q: "w=1000&ov=0&heat=0", w: 1000 },

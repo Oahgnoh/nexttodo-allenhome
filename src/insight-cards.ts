@@ -1,15 +1,16 @@
 // The five extra cards on the plugin home page: what needs attention now, what falls due over
 // the next seven days, how this week compares with the same point last week, where the last 30
 // days of completions went by top-level folder, and how this month is going. All five use the
-// same card shell and 820 px column as the overview strip and the heatmap, the same split
-// layout — a narrow left rail with the hero figure and key notes, the chart or list on the
-// right — and the overview strip's four tones so every colour keeps the same meaning. Colours
-// that belong to a folder come from the folder's own colour (a preset variable from the host, or
-// its `#rrggbb`) wherever the data names a folder.
+// same card shell and 820 px column as the overview strip and the heatmap, but each card takes
+// the shape of its own data — a solid band over a scrollable list, an ink card with cream bars,
+// hero numerals beside the change, a full-width strip of folder-coloured blocks and a solid
+// done-green month — so the column reads as a rhythm of white / colour / ink / colour / green.
+// Colours that belong to a folder come from the folder itself: a preset by its host variable
+// (so it follows the theme and dark mode), or the user's `#rrggbb` as it is.
 
 import { parseDay } from "./dates";
 import { count, h } from "./dom";
-import type { CareTone, Insights, ProjectSlice } from "./insights";
+import type { Insights } from "./insights";
 import { insightText } from "./insight-text";
 import type { Lang } from "./strings";
 import { applyOverviewColors } from "./variants/parts";
@@ -64,15 +65,15 @@ function chevron(): SVGElement {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("class", "b-chev");
-  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("viewBox", "0 0 12 12");
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "1.8");
+  svg.setAttribute("stroke-width", "1.5");
   svg.setAttribute("stroke-linecap", "round");
   svg.setAttribute("stroke-linejoin", "round");
   svg.setAttribute("aria-hidden", "true");
   const p = document.createElementNS(ns, "path");
-  p.setAttribute("d", "M6 3.5 10.5 8 6 12.5");
+  p.setAttribute("d", "M4.6 2.4 8.2 6l-3.6 3.6");
   svg.append(p);
   return svg;
 }
@@ -88,80 +89,91 @@ function cardHost(name: string, toneClass: string, dark: boolean): { host: HTMLE
   return { host, card };
 }
 
-function head(name: string, chip: HTMLElement | null): HTMLElement {
-  return h("header", "ex-head", h("div", "ex-eyebrow", h("i"), h("span", undefined, name)), chip);
+/** The card's first line: its name on the left, a quiet figure or comparison on the right. */
+function head(name: string, side: HTMLElement | null): HTMLElement {
+  return h("div", "b-head", h("span", "b-title", name), side);
 }
 
-function foot(left: string, right: string): HTMLElement {
-  return h("div", "ex-foot", h("span", "l", left), h("span", "r", right));
+/** The right side of a head: the total in words with its number in a heavier weight. */
+function totalSide(before: string, total: number, after: (total: number) => string): HTMLElement {
+  return h("span", "b-side", before, h("b", undefined, count(total)), after(total));
 }
 
-/** The change pill shared by the two comparison cards: up in done green, down in overdue red,
- * level in neutral. */
-function deltaChip(delta: number, text: (pct: number) => string): HTMLElement {
-  const tone = delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-flat";
-  return h("div", `ex-chip ${tone}`, text(delta));
-}
-
-/** The hero figure of a left rail: the large number with its small unit. */
+/** The large figure and its small unit. */
 function hero(value: string, unit: string): HTMLElement {
   return h("div", "b-hero", h("b", undefined, value), h("span", undefined, unit));
 }
 
-/** The five cards' shared split: a narrow rail on the left, content on the right (stacked on
- * narrow containers). */
-function split(rail: HTMLElement, main: HTMLElement): HTMLElement {
-  return h("div", "b-split", rail, main);
+/** The quiet caption line under the figure or the head. */
+function cap(text: string): HTMLElement {
+  return h("div", "b-cap", text);
 }
 
-/** Needs attention: every open task that is overdue, due today, or waiting on a prerequisite, in
- * urgency order in a scrollable list. Each row opens the task in NextTodo; nothing is ticked off
- * here. The rail carries the total and the three-way breakdown. */
+/** A caption row under the content: a note on the left, a short hint on the right. */
+function foot(left: string, right: string): HTMLElement {
+  return h("div", "b-foot", h("span", "l", left), h("span", "r", right));
+}
+
+/** The change beside the week's hero figure: its label above, the percentage in a large green
+ * (or red when down, neutral when level). */
+function deltaBlock(delta: number, label: string, text: (pct: number) => string): HTMLElement {
+  const tone = delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-flat";
+  return h("div", `b-delta ${tone}`, h("span", undefined, label), h("b", undefined, text(delta)));
+}
+
+/** Needs attention: a solid band carrying the total and the three-way count, over a scrollable
+ * list of every item in urgency order. Each row opens the task in NextTodo; nothing is ticked
+ * off here. */
 export function renderCare(o: InsightCardOptions): HTMLElement {
   const t = insightText(o.lang).care;
   const b = o.insights.care;
   const { host, card } = cardHost(t.name, "ex-care", o.dark);
-  card.append(head(t.name, null));
 
-  const rail = h("div", "b-rail", hero(count(b.total), t.unit(b.total)), h("div", "b-cap", t.cap));
-  const sum = h("div", "b-break");
-  const addSum = (tone: CareTone, label: string, n: number): void => {
-    if (n <= 0) return;
-    sum.append(h("div", `b-brow t-${tone}`, h("i", "b-dot"), h("span", undefined, label), h("b", undefined, count(n))));
-  };
-  addSum("overdue", t.overdue, b.overdue);
-  addSum("today", t.today, b.today);
-  addSum("plan", t.waiting, b.waiting);
-  if (sum.childElementCount > 0) rail.append(sum);
+  const band = h("div", "b-care-band", head(t.name, totalSide(t.totalBefore, b.total, t.totalAfter)));
+  if (b.total > 0) {
+    const stat = (label: string, n: number): HTMLElement =>
+      h("div", "b-cstat", h("span", "b-clab", label), h("span", "b-cval", h("b", undefined, count(n)), h("i", undefined, t.unit(n))));
+    band.append(
+      h(
+        "div",
+        "b-care-stats",
+        stat(t.overdue, b.overdue),
+        stat(t.today, b.today),
+        stat(t.waiting, b.waiting),
+      ),
+    );
+  }
+  card.append(band);
 
   if (b.total === 0) {
-    const main = h("div", "b-main", h("p", "ex-empty", t.empty));
-    card.append(split(rail, main));
+    card.append(h("div", "b-care-body", h("p", "ex-empty", t.empty)));
     return host;
   }
 
   const list = h("div", "b-list");
   for (const item of b.items) {
-    const pillText =
-      item.tone === "overdue"
-        ? t.overduePill(item.days)
-        : item.tone === "today"
-          ? t.todayPill
-          : t.waitingPill;
+    const dueText =
+      item.tone === "overdue" ? t.overdueDue(item.days) : item.tone === "today" ? t.todayDue : t.waitingDue;
     const title = item.title || t.untitled;
     const folder = item.folder || t.unfiled;
-    const row = h("button", `b-row t-${item.tone}`);
+    const row = h("button", `b-care-row t-${item.tone}`);
     row.type = "button";
     row.title = t.open(title);
-    row.setAttribute("aria-label", `${t.open(title)} · ${folder} · ${pillText}`);
+    row.setAttribute("aria-label", `${t.open(title)} · ${folder} · ${dueText}`);
+    const tick = h("span", "b-tick");
+    tick.setAttribute("aria-hidden", "true");
     const dot = h("i", "b-fdot");
     dot.setAttribute("aria-hidden", "true");
     setInk(dot, item.color);
     row.append(
-      h("span", "b-row-title", title),
-      h("span", "b-row-meta", dot, h("span", "b-folder", folder)),
-      h("span", "b-row-sp"),
-      h("span", "b-pill", pillText),
+      tick,
+      h(
+        "span",
+        "b-row-main",
+        h("span", "b-row-title", title),
+        h("span", "b-row-meta", dot, h("span", "b-row-folder", folder)),
+      ),
+      h("span", "b-due", dueText),
       chevron(),
     );
     row.addEventListener("click", () => {
@@ -170,10 +182,10 @@ export function renderCare(o: InsightCardOptions): HTMLElement {
     list.append(row);
   }
 
-  // Every item is in the list; the bounded height keeps the card compact and scrolls for the
-  // rest. Four rows fill the window, a fifth peeks under the fade, and the scrollbar stays
-  // visible even where the host hides page scrollbars.
-  const scrollable = b.items.length > 3;
+  // Every item is in the list; the bounded window shows four whole rows and scrolls for the
+  // rest, with a slender custom rail and thumb that stays visible where the host hides native
+  // scrollbars (and overlay ones show only while scrolling).
+  const scrollable = b.items.length > 4;
   const scroller = h("div", "b-care-scroll", list);
   scroller.tabIndex = 0;
   scroller.setAttribute("role", "region");
@@ -182,8 +194,6 @@ export function renderCare(o: InsightCardOptions): HTMLElement {
   if (scrollable) {
     const fade = h("div", "b-fade");
     fade.setAttribute("aria-hidden", "true");
-    // A slender rail with a moving thumb stays visible on its own, because the host hides
-    // native scrollbars and overlay ones do not show until a scroll starts.
     const rail = h("div", "b-sbar");
     rail.setAttribute("aria-hidden", "true");
     const thumb = h("span", "b-sbar-thumb");
@@ -204,31 +214,33 @@ export function renderCare(o: InsightCardOptions): HTMLElement {
     requestAnimationFrame(sync);
   }
 
-  const main = h("div", "b-main", wrap, foot(scrollable ? `${t.order} · ${t.scroll}` : t.order, t.tap));
-  card.append(split(rail, main));
+  const main = h(
+    "div",
+    "b-care-body",
+    wrap,
+    foot(scrollable ? `${t.order} · ${t.scroll}` : t.order, t.tap),
+  );
+  card.append(main);
   return host;
 }
 
-/** Next 7 days: due counts from tomorrow through day seven, bars scaled to the busiest day. The
- * rail carries the total and the busiest day. */
+/** Next 7 days: an ink card, the inverse of the paper ones (in dark mode it turns into a paper
+ * card). Seven columns carry each day's due count above a cream bar scaled to the busiest day;
+ * the peak takes a solid bar and a larger figure, an empty day a short dash, and the footer
+ * names the busiest day. */
 export function renderNext(o: InsightCardOptions): HTMLElement {
   const all = insightText(o.lang);
   const t = all.next;
   const b = o.insights.next;
   const { host, card } = cardHost(t.name, "ex-next", o.dark);
-  card.append(head(t.name, null));
-
-  const rail = h("div", "b-rail", hero(count(b.total), t.unit(b.total)), h("div", "b-cap", t.cap));
-  const peakDow = b.peak >= 0 ? all.weekdays[mondayIndex(b.days[b.peak].date)] : "";
-  const peakNote = b.peak >= 0 ? t.busiest(peakDow, b.days[b.peak].count) : "";
-  if (peakNote) rail.append(h("div", "b-note", peakNote));
+  card.append(head(t.name, totalSide(t.totalBefore, b.total, t.totalAfter)));
 
   if (b.total === 0) {
-    const main = h("div", "b-main", h("p", "ex-empty", t.empty));
-    card.append(split(rail, main));
+    card.append(h("p", "ex-empty", t.empty));
     return host;
   }
 
+  const peakDow = b.peak >= 0 ? all.weekdays[mondayIndex(b.days[b.peak].date)] : "";
   const max = b.peak >= 0 ? b.days[b.peak].count : 1;
   const week = h("div", "b-chart");
   week.setAttribute("role", "list");
@@ -243,204 +255,162 @@ export function renderNext(o: InsightCardOptions): HTMLElement {
     col.title = tip;
     col.setAttribute("role", "listitem");
     col.setAttribute("aria-label", tip);
-    const track = h("span", "b-track");
-    if (!zero) {
-      const bar = h("span", "b-bar");
-      bar.style.height = `${Math.max(10, Math.round((day.count / max) * 100))}%`;
-      track.append(bar);
-    }
-    const area = h("div", "b-area", track);
+    const cntEl = h("div", "b-cnt", count(day.count));
+    const bar = h("span", "b-bar");
+    if (!zero) bar.style.height = `${Math.max(10, Math.round((day.count / max) * 100))}%`;
+    const area = h("div", "b-bar-area", bar);
     const dowEl = h("div", "b-dow", dow);
     const dateEl = h("div", "b-date", String(date.getDate()));
-    const cntEl = h("div", "b-cnt", count(day.count));
-    for (const part of [dowEl, dateEl, area, cntEl]) part.setAttribute("aria-hidden", "true");
-    col.append(dowEl, dateEl, area, cntEl);
+    for (const part of [cntEl, area, dowEl, dateEl]) part.setAttribute("aria-hidden", "true");
+    col.append(cntEl, area, dowEl, dateEl);
     week.append(col);
   }
-  const main = h("div", "b-main", week, foot(t.busiest(peakDow, b.days[b.peak].count), t.afterToday));
-  card.append(split(rail, main));
+  card.append(week, foot(t.afterToday, b.peak >= 0 ? t.busiest(peakDow, b.days[b.peak].count) : ""));
   return host;
 }
 
-/** This week: completions so far against the same point last week, with a seven-day tile strip.
- * The rail carries the hero figure and last week's point of comparison. */
+/** This week: a large hero figure beside the change against the same point last week, over
+ * seven day tiles from Monday to Sunday. Today is the one solid done-green tile; future days
+ * are outlined dashes. */
 export function renderWeek(o: InsightCardOptions): HTMLElement {
   const all = insightText(o.lang);
   const t = all.week;
   const b = o.insights.week;
   const { host, card } = cardHost(t.name, "ex-week", o.dark);
-  const chip = b.done > 0 && b.delta !== null ? deltaChip(b.delta, t.delta) : null;
-  card.append(head(t.name, chip));
+  card.append(head(t.name, null));
 
-  const rail = h("div", "b-rail", hero(count(b.done), t.unit), h("div", "b-cap", t.cap));
-  if (b.done > 0) rail.append(h("div", "b-note", t.prev(b.prevDone)));
+  const capText = b.done > 0 ? `${t.cap} · ${t.prev(b.prevDone)}` : t.cap;
+  const delta = b.done > 0 && b.delta !== null ? deltaBlock(b.delta, t.deltaLabel, t.delta) : null;
+  card.append(
+    h("div", "b-week-hero", h("div", "b-week-main", hero(count(b.done), t.unit), cap(capText)), delta),
+  );
 
   if (b.done === 0) {
-    const main = h("div", "b-main", h("p", "ex-empty", t.empty));
-    card.append(split(rail, main));
+    card.append(h("p", "ex-empty", t.empty));
     return host;
   }
 
-  const strip = h("div", "b-strip");
+  const strip = h("div", "b-days");
   strip.setAttribute("role", "list");
   for (const day of b.days) {
     const date = parseDay(day.date);
     const dow = all.weekdaysNarrow[(date.getDay() + 6) % 7];
     const future = day.count === null;
-    const zero = day.count === 0;
     const tip = future ? t.futureTip(dow) : t.dayTip(dow, day.count ?? 0);
-    const cls = `b-wday${day.today ? " is-today" : ""}${future ? " is-future" : ""}${zero ? " is-zero" : ""}`;
-    const dowEl = h("div", "b-wdow", dow);
-    const tileEl = h("div", "b-tile", future ? "·" : count(day.count ?? 0));
-    dowEl.setAttribute("aria-hidden", "true");
-    tileEl.setAttribute("aria-hidden", "true");
-    const col = h("div", cls, dowEl, tileEl);
+    const cls = `b-dcell${day.today ? " is-today" : ""}${future ? " is-off" : ""}`;
+    const col = h(
+      "div",
+      cls,
+      h("span", "d", dow),
+      h("span", "n", future ? "–" : count(day.count ?? 0)),
+    );
     col.title = tip;
     col.setAttribute("role", "listitem");
     col.setAttribute("aria-label", tip);
     strip.append(col);
   }
-  const main = h("div", "b-main", strip, foot(t.start, t.ring));
-  card.append(split(rail, main));
+  card.append(strip);
   return host;
 }
 
-/** The donut in Project focus's rail: the three leading folders and the grouped tail around one
- * ring, each slice in its folder's own colour or the rank's fallback green step. The centre
- * carries the total; the list beside it carries every figure as text. */
-function donut(items: ProjectSlice[], total: number, unit: string): HTMLElement {
-  const SVG = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(SVG, "svg");
-  svg.setAttribute("viewBox", "0 0 120 120");
-  svg.setAttribute("aria-hidden", "true");
-  const track = document.createElementNS(SVG, "circle");
-  track.setAttribute("class", "b-donut-track");
-  track.setAttribute("cx", "60");
-  track.setAttribute("cy", "60");
-  track.setAttribute("r", "48");
-  svg.append(track);
-  const circumference = 2 * Math.PI * 48;
-  const gap = 2.6;
-  let start = 0;
-  for (const item of total > 0 ? items : []) {
-    const seg = document.createElementNS(SVG, "circle");
-    seg.setAttribute("class", `b-donut-seg dist-s${item.rank}`);
-    seg.setAttribute("cx", "60");
-    seg.setAttribute("cy", "60");
-    seg.setAttribute("r", "48");
-    seg.setAttribute("transform", "rotate(-90 60 60)");
-    const len = Math.min(circumference, Math.max(0.4, item.share * circumference - gap));
-    seg.setAttribute("stroke-dasharray", `${len.toFixed(2)} ${(circumference - len).toFixed(2)}`);
-    seg.setAttribute("stroke-dashoffset", `${(-start * circumference).toFixed(2)}`);
-    setInk(seg, item.color);
-    start += item.share;
-    svg.append(seg);
-  }
-  return h("div", "b-donut", svg, h("div", "b-donut-c", h("b", undefined, count(total)), h("span", undefined, unit)));
-}
-
 /** Project focus: the last 30 days of completions by top-level folder — the three busiest
- * folders and everything else grouped. The rail holds the donut; the right lists each folder
- * with its count, share and a progress bar, in the folder's own colour when it has one. */
+ * folders and everything else grouped. On a wide card, full-height blocks sized by share carry
+ * their percentage, name and count in the folder's own colour (or the done-green step when it
+ * has none; the tail is neutral). On a narrow card the blocks become a slender bar and a 2×2
+ * legend keeps every figure. */
 export function renderProjects(o: InsightCardOptions): HTMLElement {
   const t = insightText(o.lang).projects;
   const b = o.insights.projects;
   const { host, card } = cardHost(t.name, "ex-projects", o.dark);
-  card.append(head(t.name, null));
+  card.append(head(t.name, null), hero(count(b.total), t.unit), cap(t.cap));
 
-  const rail = h("div", "b-rail", donut(b.items, b.total, t.unit), h("div", "b-donut-cap", t.cap));
   if (b.total === 0) {
-    const main = h("div", "b-main", h("p", "ex-empty", t.empty));
-    card.append(split(rail, main));
+    card.append(h("p", "ex-empty", t.empty));
     return host;
   }
 
-  const list = h("div", "b-plist");
+  const blocks = h("div", "b-pblocks");
+  const legend = h("div", "b-plegend");
   for (const item of b.items) {
-    const fallback = `dist-s${item.rank}`;
-    const pitem = h("div", `b-pitem ${fallback}`);
-    setInk(pitem, item.color);
-    const dot = h("i", "b-pdot");
-    dot.setAttribute("aria-hidden", "true");
-    const track = h("div", "b-ptrack");
-    track.setAttribute("aria-hidden", "true");
-    const fill = h("span", "b-pfill");
-    fill.style.width = `${(item.share * 100).toFixed(1)}%`;
-    track.append(fill);
-    const name = item.id === "other" ? t.other : item.name || t.unfiled;
-    pitem.append(
-      h(
-        "div",
-        "b-ptop",
-        dot,
-        h("span", "b-pname", name),
-        h("span", "b-pcount", t.item(item.count)),
-        h("span", "b-ppct", `${Math.round(item.share * 100)}%`),
-      ),
-      track,
+    const isOther = item.id === "other";
+    // Completions with no folder carry no folder colour: they take the neutral block like the
+    // grouped tail rather than a green step.
+    const neutral = isOther || item.id === "";
+    const name = isOther ? t.other : item.name || t.unfiled;
+    const share = `${Math.round(item.share * 100)}%`;
+    const block = h(
+      "div",
+      `b-pblock${neutral ? " is-neutral" : ` dist-s${item.rank}`}`,
+      h("span", "pp", share),
+      h("span", "pn", name),
+      h("span", "pc", t.item(item.count)),
     );
-    list.append(pitem);
+    if (!neutral) setInk(block, item.color);
+    block.style.flex = `${(item.share * 100).toFixed(2)} 1 0`;
+    blocks.append(block);
+
+    const row = h(
+      "div",
+      `b-pl${neutral ? " is-neutral" : ` dist-s${item.rank}`}`,
+      h("i", "b-fdot"),
+      h("span", "b-pl-name", name),
+      h("span", "b-pl-count", t.item(item.count)),
+      h("span", "b-pl-pct", share),
+    );
+    if (!neutral) setInk(row, item.color);
+    row.firstElementChild?.setAttribute("aria-hidden", "true");
+    legend.append(row);
   }
-  const main = h("div", "b-main", list, foot(t.note, t.period));
-  card.append(split(rail, main));
+  card.append(blocks, legend);
   return host;
 }
 
-/** This month: the month's completions so far against the same point last month. The rail
- * carries the hero figure and last month's point of comparison; three quiet stat tiles hold
- * active days, the daily average and the busiest day. */
+/** This month: a solid done-green card with the month's completions in a large hero figure
+ * beside the change against the same point last month, over three divided statistics: active
+ * days, the daily average and the busiest day. */
 export function renderMonth(o: InsightCardOptions): HTMLElement {
   const t = insightText(o.lang).month;
   const b = o.insights.month;
   const { host, card } = cardHost(t.name, "ex-month", o.dark);
-  const chip = b.done > 0 && b.delta !== null ? deltaChip(b.delta, t.delta) : null;
-  card.append(head(t.name, chip));
+  const delta =
+    b.done > 0 && b.delta !== null
+      ? h("span", "b-mdelta", `${t.deltaLabel} `, h("b", undefined, t.delta(b.delta)))
+      : null;
+  card.append(head(t.name, delta));
 
-  const rail = h("div", "b-rail", hero(count(b.done), t.unit), h("div", "b-cap", t.cap));
-  if (b.done > 0) rail.append(h("div", "b-note", t.prev(b.prevDone)));
+  const capText = b.done > 0 ? `${t.cap} · ${t.prev(b.prevDone)}` : t.cap;
+  card.append(hero(count(b.done), t.unit), cap(capText));
 
   if (b.done === 0) {
-    const main = h("div", "b-main", h("p", "ex-empty", t.empty));
-    card.append(split(rail, main));
+    card.append(h("p", "ex-empty", t.empty));
     return host;
   }
 
-  const active = h(
-    "div",
-    "b-stat",
-    h("div", "b-stat-lab", t.active),
-    h("div", "b-stat-val", h("b", undefined, count(b.active)), h("span", undefined, t.activeUnit(b.active))),
-  );
-  const avg = h(
-    "div",
-    "b-stat",
-    h("div", "b-stat-lab", t.avg),
+  const stat = (label: string, value: string, unit: string | null): HTMLElement =>
     h(
       "div",
-      "b-stat-val",
-      h("b", undefined, b.average !== null ? b.average.toFixed(1) : "—"),
-      b.average !== null ? h("span", undefined, t.avgUnit) : null,
-    ),
-  );
-  let busy: HTMLElement;
+      "b-ms",
+      h("div", "b-ms-lab", label),
+      h("div", "b-ms-val", h("b", undefined, value), unit === null ? null : h("i", undefined, unit)),
+    );
+  let busyValue = "—";
+  let busyUnit: string | null = null;
   if (b.busiest) {
     const [, month, day] = b.busiest.date.split("-");
-    busy = h(
-      "div",
-      "b-stat",
-      h("div", "b-stat-lab", t.busy),
-      h(
-        "div",
-        "b-stat-val",
-        h("b", undefined, `${Number(month)}/${Number(day)}`),
-        h("span", undefined, t.busyUnit(b.busiest.count)),
-      ),
-    );
-  } else {
-    busy = h("div", "b-stat", h("div", "b-stat-lab", t.busy), h("div", "b-stat-val", h("b", undefined, "—")));
+    busyValue = `${Number(month)}/${Number(day)}`;
+    busyUnit = t.busyUnit(b.busiest.count);
   }
-  const tiles = h("div", "b-tiles", active, avg, busy);
-  const main = h("div", "b-main", tiles, foot(t.note, t.calendar));
-  card.append(split(rail, main));
+  const stats = h(
+    "div",
+    "b-mstats",
+    stat(t.active, count(b.active), t.activeUnit(b.active)),
+    stat(
+      t.avg,
+      b.average !== null ? b.average.toFixed(1) : "—",
+      b.average !== null ? t.avgUnit : null,
+    ),
+    stat(t.busy, busyValue, busyUnit),
+  );
+  card.append(stats);
   return host;
 }
