@@ -57,16 +57,22 @@ export interface InsightText {
   week: {
     name: string;
     unit: string;
-    cap: string;
-    prev: (prev: number) => string;
     deltaLabel: string;
     delta: (pct: number) => string;
+    /** Line under the head: done so far this week and last week by the same point. */
+    summary: (done: number, prev: number) => string;
+    legendCur: string;
+    legendPrev: string;
+    /** Right of the footer: what each day is compared with. */
+    compare: string;
     empty: string;
-    dayTip: (weekday: string, count: number) => string;
+    dayTip: (weekday: string, cur: number, prev: number) => string;
     futureTip: (weekday: string) => string;
   };
   projects: {
     name: string;
+    totalBefore: string;
+    totalAfter: (total: number) => string;
     unit: string;
     item: (count: number) => string;
     other: string;
@@ -140,16 +146,20 @@ export function insightText(lang: Lang): InsightText {
       week: {
         name: "This week",
         unit: "done",
-        cap: "This week so far",
-        prev: (prev) => (prev > 0 ? `Last week by now: ${fmt(prev)} done` : "Nothing done by now last week"),
         deltaLabel: "vs. last week",
         delta: (pct) => `${pct > 0 ? "+" : ""}${pct}%`,
+        summary: (done, prev) => `${fmt(done)} done this week · ${fmt(prev)} by now last week`,
+        legendCur: "This week",
+        legendPrev: "Last week",
+        compare: "Each day vs. the same weekday last week",
         empty: "No completions yet this week",
-        dayTip: (weekday, count) => `${weekday} · ${fmt(count)} done`,
+        dayTip: (weekday, cur, prev) => `${weekday} · ${fmt(cur)} this week · ${fmt(prev)} last week`,
         futureTip: (weekday) => `${weekday} · still to come`,
       },
       projects: {
         name: "Project focus",
+        totalBefore: "",
+        totalAfter: (total) => (total === 1 ? " item" : " items"),
         unit: "done",
         item: (n) => `${fmt(n)} ${n === 1 ? "item" : "items"}`,
         other: "Other",
@@ -219,16 +229,20 @@ export function insightText(lang: Lang): InsightText {
     week: {
       name: "本周对比",
       unit: "项",
-      cap: "本周至今完成",
-      prev: (prev) => (prev > 0 ? `上周同期 ${fmt(prev)} 项` : "上周同期没有完成"),
       deltaLabel: "较上周同期",
       delta: (pct) => `${pct > 0 ? "+" : ""}${pct}%`,
+      summary: (done, prev) => `本周至今 ${fmt(done)} 项 · 上周同期 ${fmt(prev)} 项`,
+      legendCur: "本周",
+      legendPrev: "上周",
+      compare: "同一星期几对比",
       empty: "本周还没有完成记录",
-      dayTip: (weekday, count) => `${weekday} · 完成 ${fmt(count)} 项`,
+      dayTip: (weekday, cur, prev) => `${weekday} · 本周 ${fmt(cur)} 项 · 上周 ${fmt(prev)} 项`,
       futureTip: (weekday) => `${weekday} · 还未到来`,
     },
     projects: {
       name: "项目投入",
+      totalBefore: "共 ",
+      totalAfter: () => " 项",
       unit: "项",
       item: (n) => `${fmt(n)} 项`,
       other: "其他",

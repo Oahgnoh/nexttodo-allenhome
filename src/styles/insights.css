@@ -1,14 +1,13 @@
-/* The five action, structure and review cards — Needs attention, Next 7 days, This week,
-   Project focus and This month — on the same card shell as the heatmap card (820 px reading
-   column, corner, edge and backdrop). Each takes the shape of its own data and its own tone:
-   a solid berry band over a scrollable list, an ink card with cream bars, a solid tangerine
-   band over seven day tiles, a solid violet band over folder-coloured blocks, and a solid
-   done-green month. Colours come from the semantic tones written onto each card as `--ov-*`,
-   from a folder's own `--nt-color-*` variable (or its `#rrggbb`) where a folder has a colour,
-   and from the host's `--nt-group` as the foreground on solid blocks. Local roles: `--ex-rule`
-   and `--ex-rule-soft` the hairlines, `--ex-tint` the one neutral wash (week day cells),
-   `--ex-block-overdue`, `--ex-block-today`, `--ex-block-plan` and `--ex-block-done` the four
-   solid blocks, `--tone` the urgency colour of a care row. */
+/* The five cards — Needs attention, Next 7 days, This week, Project focus and This month — on
+   the shared card shell (820 px reading column, corner, edge and backdrop). Each takes the shape
+   of its own data: a solid berry band over a scrollable list, an ink card with cream bars, a
+   quiet paper card of paired week bars, a quiet paper card of a folder-colour share bar and its
+   list, and a solid done-green month card. Colours come from the semantic tones written onto
+   each card as `--ov-*`, from a folder's own `--nt-color-*` variable (or its `#rrggbb`) where a
+   folder has a colour, and from the host's `--nt-group` as the foreground on solid blocks.
+   Local roles: `--ex-rule` and `--ex-rule-soft` the hairlines, `--ex-tint` the one neutral wash
+   (week day tiles, stats), `--ex-block-overdue` and `--ex-block-done` the two solid blocks, and
+   `--seg` the folder colour of a share segment or dot. */
 
 .ex-host {
   container-type: inline-size;
@@ -20,8 +19,6 @@
   --ex-rule-soft: color-mix(in srgb, var(--nt-text) 7%, transparent);
   --ex-tint: color-mix(in srgb, var(--nt-text) 5%, transparent);
   --ex-block-overdue: color-mix(in srgb, var(--ov-overdue) 84%, var(--nt-text));
-  --ex-block-today: color-mix(in srgb, var(--ov-today) 84%, var(--nt-text));
-  --ex-block-plan: color-mix(in srgb, var(--ov-plan) 84%, var(--nt-text));
   --ex-block-done: color-mix(in srgb, var(--ov-done) 84%, var(--nt-text));
   display: block;
   width: 100%;
@@ -784,214 +781,239 @@ button.b-day-btn {
 
 /* ---------- 3 · This week ---------- */
 
-/* The solid tangerine band — the tone of today — carries the week's hero figure and its change
-   against the same point last week, the figure on a paper chip (green up, berry down, neutral
-   level); the paper body below holds the seven day tiles. */
-.ex.ex-week {
-  padding: 0;
-  overflow: hidden;
+/* A quiet paper card with no oversized figure: a chip beside the title names the change against
+   last week by the same point, a line gives both totals, and seven paired bars show each day
+   against the same weekday last week — this week in done green, last week in a quiet wash, and
+   today's column on a soft tile. */
+.ex-week .b-head {
+  align-items: center;
 }
 
-.b-week-band {
-  padding: 12px 16px 13px;
-  background: var(--ex-block-today);
-  color: var(--nt-group);
-}
-
-.ex-week .b-week-band .b-title {
-  color: var(--nt-group);
-}
-
-.b-week-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.b-week-main {
-  min-width: 0;
-}
-
-.b-week-hero .b-hero {
-  margin-top: 0;
-}
-
-.ex-week .b-week-band .b-hero b {
-  font-size: 78px;
-  color: var(--nt-group);
-}
-
-.ex-week .b-week-band .b-hero span {
-  color: color-mix(in srgb, var(--nt-group) 78%, transparent);
-}
-
-.ex-week .b-week-band .b-cap {
-  color: color-mix(in srgb, var(--nt-group) 80%, transparent);
-}
-
-.b-delta {
+.b-wchip {
   flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 5px;
-  padding-bottom: 2px;
-}
-
-.b-delta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--ex-tint);
   font-size: 10.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: color-mix(in srgb, var(--nt-group) 80%, transparent);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--nt-text-variant);
   white-space: nowrap;
-}
-
-.b-delta b {
-  padding: 5px 9px 4px;
-  border-radius: var(--nt-radius-small, 8px);
-  background: var(--nt-group);
-  font-family: var(--nt-title-font, var(--nt-font));
-  font-size: 21px;
-  font-weight: var(--nt-title-weight, 760);
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--ov-done);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
-.b-delta.is-down b {
+.b-wchip.is-up {
+  background: color-mix(in srgb, var(--ov-done) 13%, transparent);
+  color: var(--ov-done);
+}
+
+.b-wchip.is-down {
+  background: color-mix(in srgb, var(--ov-overdue) 13%, transparent);
   color: var(--ov-overdue);
 }
 
-.b-delta.is-flat b {
+.b-wchip.is-flat {
   color: var(--nt-text-variant);
 }
 
-.b-week-body {
-  padding: 4px 16px 12px;
+.b-wsub,
+.b-psub {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
 }
 
-.b-week-body .ex-empty {
-  margin-top: 6px;
-}
-
-/* Seven day tiles: done days on the neutral wash, today the solid done-green block, zero and
-   future days quiet — future days outlined with a dash. */
-.b-days {
+.b-wchart {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 3px;
+  align-items: end;
   margin-top: 8px;
 }
 
-.b-dcell {
+.b-wday {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  height: 54px;
-  border-radius: 8px;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 1px 5px;
+  border-radius: 10px;
+}
+
+.b-wday.is-today {
   background: var(--ex-tint);
+}
+
+.b-wnum {
+  height: 13px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 13px;
   color: var(--nt-text);
   font-variant-numeric: tabular-nums;
 }
 
-.b-dcell .d {
-  font-size: 10.5px;
-  font-weight: 600;
+.b-wday.is-off .b-wnum {
+  color: var(--nt-text-variant);
+  opacity: 0.65;
+}
+
+.b-wbars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 46px;
+  margin: 2px 0;
+}
+
+.b-wbar {
+  display: block;
+  width: 6px;
+  max-width: 30%;
+  border-radius: 3px;
+}
+
+.b-wbar.is-cur {
+  background: var(--ov-done);
+}
+
+.b-wbar.is-prev {
+  background: color-mix(in srgb, var(--nt-text) 16%, transparent);
+}
+
+.b-wlab {
+  font-size: 10px;
+  font-weight: 650;
   line-height: 1.2;
   color: var(--nt-text-variant);
   white-space: nowrap;
 }
 
-.b-dcell .n {
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  color: inherit;
+.b-wday.is-today .b-wlab {
+  color: var(--nt-text);
 }
 
-.b-dcell.is-today {
-  background: var(--ex-block-done);
-  color: var(--nt-group);
+.b-wday.is-off .b-wlab {
+  opacity: 0.65;
 }
 
-.b-dcell.is-today .d {
-  color: color-mix(in srgb, var(--nt-group) 76%, transparent);
+.b-wlegend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
-.b-dcell.is-off {
-  background: transparent;
-  border: 1px solid var(--ex-rule);
+.b-wkey {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  line-height: 1.2;
   color: var(--nt-text-variant);
-  opacity: 0.7;
+  white-space: nowrap;
 }
 
-.b-dcell.is-off .d {
-  color: var(--nt-text-variant);
+.b-wkey i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
 }
 
-.b-dcell.is-off .n {
-  font-size: 15px;
-  font-weight: 600;
+.b-wkey.is-cur i {
+  background: var(--ov-done);
+}
+
+.b-wkey.is-prev i {
+  background: color-mix(in srgb, var(--nt-text) 20%, transparent);
 }
 
 /* ---------- 4 · Project focus ---------- */
 
-/* The solid violet band — the tone of plans and structure — carries the total and the 30-day
-   note over the paper body of folder-coloured blocks. */
-.ex.ex-projects {
-  padding: 0;
-  overflow: hidden;
+/* A quiet paper card: the 30-day total sits as a small side figure beside the title, a slender
+   share bar stacks the folders in their own colours (the top three on a done-green step when a
+   folder has none, the grouped tail and unfiled completions in neutral), and a clean list below
+   repeats each share with its colour dot, name, count and percentage. */
+
+.b-pshare {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  margin-top: 12px;
 }
 
-.b-proj-band {
-  padding: 12px 16px 13px;
-  background: var(--ex-block-plan);
-  color: var(--nt-group);
+.b-pseg {
+  display: block;
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--seg);
 }
 
-.ex-projects .b-proj-band .b-title {
-  color: var(--nt-group);
+.b-pseg.is-neutral {
+  --seg: color-mix(in srgb, var(--nt-text) 22%, var(--nt-group));
 }
 
-.b-proj-main {
+.b-plist {
+  margin-top: 8px;
+}
+
+.b-prow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid var(--ex-rule-soft);
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.b-prow.is-neutral {
+  --seg: color-mix(in srgb, var(--nt-text) 32%, var(--nt-group));
+}
+
+.b-pdot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2.5px;
+  background: var(--seg);
+}
+
+.b-pname {
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 650;
+  color: var(--nt-text);
+  white-space: nowrap;
 }
 
-.ex-projects .b-proj-band .b-hero {
-  margin-top: 7px;
+.b-pcount {
+  color: var(--nt-text-variant);
+  font-size: 11.5px;
+  white-space: nowrap;
 }
 
-.ex-projects .b-proj-band .b-hero b {
-  font-size: 68px;
-  color: var(--nt-group);
-}
-
-.ex-projects .b-proj-band .b-hero span {
-  color: color-mix(in srgb, var(--nt-group) 78%, transparent);
-}
-
-.ex-projects .b-proj-band .b-cap {
-  color: color-mix(in srgb, var(--nt-group) 80%, transparent);
-}
-
-.b-proj-body {
-  padding: 12px 16px;
-}
-
-.b-proj-body .ex-empty {
-  margin-top: 0;
+.b-ppct {
+  min-width: 34px;
+  font-weight: 700;
+  color: var(--nt-text);
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* Folder colours: a folder's own colour where it has one, otherwise the three steps of the done
-   tone for the three leading folders. The grouped tail and completions without a folder take
-   the neutral block instead. Every swatch, block and legend dot reads `--seg`. */
+   tone for the three leading folders. */
 .dist-s0 {
   --seg: var(--ov-done);
 }
@@ -1002,84 +1024,6 @@ button.b-day-btn {
 
 .dist-s2 {
   --seg: color-mix(in srgb, var(--ov-done) 46%, var(--ov-done-wash));
-}
-
-/* Narrow cards: a slender stacked bar with a 2×2 legend under it, so colour, name, count and
-   share all stay readable without sideways scrolling. */
-.b-pblocks {
-  display: flex;
-  gap: 2px;
-  height: 14px;
-  margin-top: 0;
-}
-
-.b-pblock {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--seg) 76%, var(--nt-text));
-  color: var(--nt-group);
-  overflow: hidden;
-}
-
-.b-pblock > * {
-  display: none;
-}
-
-.b-pblock.is-neutral {
-  background: color-mix(in srgb, var(--nt-text) 68%, var(--nt-group));
-}
-
-.b-pl.is-neutral {
-  --seg: color-mix(in srgb, var(--nt-text) 68%, var(--nt-group));
-}
-
-.b-plegend {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 16px;
-  margin-top: 2px;
-}
-
-.b-pl {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  padding: 8px 0;
-  border-top: 1px solid var(--ex-rule-soft);
-  font-size: 12px;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-
-.b-pl .b-fdot {
-  align-self: center;
-}
-
-.b-pl-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 600;
-  color: var(--nt-text);
-  white-space: nowrap;
-}
-
-.b-pl-count {
-  flex: none;
-  color: var(--nt-text-variant);
-  white-space: nowrap;
-}
-
-.b-pl-pct {
-  flex: none;
-  margin-left: auto;
-  font-weight: 700;
-  color: var(--nt-text);
-  white-space: nowrap;
 }
 
 /* ---------- 5 · This month ---------- */
@@ -1209,14 +1153,6 @@ button.b-day-btn {
     font-size: 16px;
   }
 
-  .ex-week .b-week-band .b-hero b {
-    font-size: 92px;
-  }
-
-  .ex-projects .b-proj-band .b-hero b {
-    font-size: 80px;
-  }
-
   .ex-month .b-hero b {
     font-size: 84px;
   }
@@ -1325,75 +1261,92 @@ button.b-day-btn {
     max-height: 176px;
   }
 
-  .b-week-band {
-    padding: 13px 18px 14px;
-  }
-
-  .b-week-hero {
-    margin-top: 9px;
-  }
-
-  .b-delta span {
+  .b-wchip {
+    padding: 5px 9px;
     font-size: 11px;
   }
 
-  .b-delta b {
-    padding: 5px 10px 4px;
-    font-size: 24px;
+  .b-wsub,
+  .b-psub {
+    margin-top: 5px;
+    font-size: 12px;
   }
 
-  .b-week-body {
-    padding: 4px 18px 13px;
-  }
-
-  .b-days {
-    gap: 5px;
+  .b-wchart {
+    gap: 4px;
     margin-top: 10px;
   }
 
-  .b-dcell {
-    height: 60px;
-    border-radius: 9px;
+  .b-wday {
+    gap: 3px;
+    padding: 7px 2px 6px;
+    border-radius: 11px;
   }
 
-  .b-dcell .d {
+  .b-wnum {
+    height: 15px;
+    font-size: 11.5px;
+    line-height: 15px;
+  }
+
+  .b-wbars {
+    gap: 4px;
+    height: 54px;
+  }
+
+  .b-wbar {
+    width: 7px;
+  }
+
+  .b-wlab {
+    font-size: 10.5px;
+  }
+
+  .b-wlegend {
+    gap: 12px;
+  }
+
+  .b-wkey {
     font-size: 11px;
   }
 
-  .b-dcell .n {
-    font-size: 21px;
+  .b-wkey i {
+    width: 8px;
+    height: 8px;
   }
 
-  .b-dcell.is-off .n {
-    font-size: 17px;
+  .b-pshare {
+    gap: 4px;
+    height: 13px;
+    margin-top: 13px;
   }
 
-  .b-proj-band {
-    padding: 13px 18px 14px;
+  .b-pseg {
+    border-radius: 4px;
   }
 
-  .b-proj-body {
-    padding: 13px 18px;
+  .b-plist {
+    margin-top: 9px;
   }
 
-  .b-pblocks {
-    gap: 3px;
-    height: 22px;
-    margin-top: 0;
+  .b-prow {
+    gap: 10px;
+    padding: 10px 0;
+    font-size: 13px;
   }
 
-  .b-pblock {
-    border-radius: 5px;
+  .b-pdot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
   }
 
-  .b-plegend {
-    gap: 0 20px;
-    margin-top: 3px;
+  .b-pcount {
+    font-size: 12px;
   }
 
-  .b-pl {
-    padding: 9px 0;
-    font-size: 12.5px;
+  .b-ppct {
+    min-width: 38px;
   }
 
   .b-mdelta {
@@ -1457,22 +1410,6 @@ button.b-day-btn {
 
   .b-hero span {
     font-size: 18px;
-  }
-
-  .ex-week .b-week-band .b-hero b {
-    font-size: 108px;
-  }
-
-  .ex-week .b-week-hero .b-hero {
-    margin-top: 0;
-  }
-
-  .ex-projects .b-proj-band .b-hero {
-    margin-top: 9px;
-  }
-
-  .ex-projects .b-proj-band .b-hero b {
-    font-size: 88px;
   }
 
   .ex-month .b-hero b {
@@ -1592,109 +1529,88 @@ button.b-day-btn {
     max-height: 184px;
   }
 
-  .b-week-band {
-    padding: 14px 20px 15px;
-  }
-
-  .b-week-hero {
-    gap: 16px;
-    margin-top: 9px;
-  }
-
-  .b-delta span {
+  .b-wchip {
+    padding: 5px 10px;
     font-size: 11.5px;
   }
 
-  .b-delta b {
-    padding: 6px 11px 5px;
-    font-size: 27px;
+  .b-wsub,
+  .b-psub {
+    margin-top: 5px;
+    font-size: 12.5px;
   }
 
-  .b-week-body {
-    padding: 5px 20px 14px;
-  }
-
-  .b-days {
-    gap: 7px;
+  .b-wchart {
+    gap: 6px;
     margin-top: 12px;
   }
 
-  .b-dcell {
-    height: 68px;
-    border-radius: 10px;
-  }
-
-  .b-dcell .d {
-    font-size: 11.5px;
-  }
-
-  .b-dcell .n {
-    font-size: 25px;
-  }
-
-  .b-dcell.is-off .n {
-    font-size: 19px;
-  }
-
-  /* Full-height share blocks: the percentage in a large figure, the name and count under it. */
-  .b-proj-band {
-    padding: 14px 20px 15px;
-  }
-
-  .b-proj-body {
-    padding: 14px 20px;
-  }
-
-  .b-pblocks {
+  .b-wday {
     gap: 4px;
-    height: 96px;
-    margin-top: 0;
+    padding: 9px 4px 8px;
+    border-radius: 12px;
   }
 
-  .b-pblock {
-    padding: 10px 11px 9px;
-    border-radius: 9px;
+  .b-wnum {
+    height: 16px;
+    font-size: 12.5px;
+    line-height: 16px;
   }
 
-  .b-pblock > * {
-    display: block;
+  .b-wbars {
+    gap: 4px;
+    height: 68px;
+    margin: 3px 0;
   }
 
-  .b-pblock .pp {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-family: var(--nt-title-font, var(--nt-font));
-    font-size: clamp(12px, calc(var(--share, 0.2) * 245px), 27px);
-    font-weight: var(--nt-title-weight, 760);
-    letter-spacing: -0.03em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  .b-wbar {
+    width: 8px;
   }
 
-  .b-pblock .pn {
-    margin-top: auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.3;
-    white-space: nowrap;
-  }
-
-  .b-pblock .pc {
-    margin-top: 1px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .b-wlab {
     font-size: 11.5px;
-    font-weight: 500;
-    line-height: 1.3;
-    color: color-mix(in srgb, var(--nt-group) 80%, transparent);
-    white-space: nowrap;
   }
 
-  .b-plegend {
-    display: none;
+  .b-wlegend {
+    gap: 13px;
+  }
+
+  .b-wkey {
+    font-size: 11px;
+  }
+
+  .b-pshare {
+    gap: 4px;
+    height: 14px;
+    margin-top: 14px;
+  }
+
+  .b-pseg {
+    border-radius: 5px;
+  }
+
+  .b-plist {
+    margin-top: 10px;
+  }
+
+  .b-prow {
+    gap: 11px;
+    padding: 11px 0;
+    font-size: 13.5px;
+  }
+
+  .b-pdot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .b-pcount {
+    font-size: 12.5px;
+  }
+
+  .b-ppct {
+    min-width: 42px;
   }
 
   .b-mdelta {
@@ -1959,134 +1875,96 @@ button.b-day-btn {
     max-height: 192px;
   }
 
-  /* 3 · This week: the tangerine band becomes a left column beside the seven day tiles. */
-  .ex.ex-week {
-    display: grid;
-    grid-template-columns: minmax(300px, 33%) minmax(0, 1fr);
-    align-items: stretch;
-  }
-
-  .b-week-band {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 18px;
-    padding: 22px 24px;
-  }
-
-  .ex-week .b-week-band .b-hero b {
-    font-size: 128px;
-  }
-
-  .b-week-hero {
-    gap: 16px;
-    margin-top: 0;
-  }
-
-  .ex-week .b-week-band .b-cap {
-    margin-top: 12px;
-    font-size: 13px;
-  }
-
-  .b-delta span {
-    font-size: 13px;
-  }
-
-  .b-delta b {
-    padding: 8px 13px 7px;
-    font-size: 34px;
-  }
-
-  .b-week-body {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 22px 24px;
-  }
-
-  .b-week-body .b-days {
-    gap: 10px;
-    margin-top: 0;
-  }
-
-  .b-week-body .b-dcell {
-    gap: 3px;
-    height: 126px;
-    border-radius: 12px;
-  }
-
-  .b-week-body .ex-empty {
-    margin-top: 0;
-  }
-
-  .b-dcell .d {
+  /* 3 · This week: roomier columns and taller paired bars. */
+  .b-wchip {
+    padding: 6px 11px;
     font-size: 12.5px;
   }
 
-  .b-dcell .n {
-    font-size: 32px;
+  .b-wsub,
+  .b-psub {
+    font-size: 13px;
   }
 
-  .b-dcell.is-off .n {
-    font-size: 24px;
+  .b-wchart {
+    gap: 10px;
+    margin-top: 14px;
   }
 
-  /* 4 · Project focus: the violet band becomes a left column beside the folder blocks. */
-  .ex.ex-projects {
-    display: grid;
-    grid-template-columns: minmax(300px, 33%) minmax(0, 1fr);
-    align-items: stretch;
+  .b-wday {
+    gap: 5px;
+    padding: 11px 6px 10px;
+    border-radius: 14px;
   }
 
-  .b-proj-band {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 22px 24px;
+  .b-wnum {
+    height: 18px;
+    font-size: 14px;
+    line-height: 18px;
   }
 
-  .ex-projects .b-proj-band .b-hero {
-    margin-top: 0;
+  .b-wbars {
+    gap: 6px;
+    height: 88px;
+    margin: 4px 0;
   }
 
-  .ex-projects .b-proj-band .b-hero b {
-    font-size: 100px;
+  .b-wbar {
+    width: 11px;
+    border-radius: 4px;
   }
 
-  .ex-projects .b-proj-band .b-cap {
+  .b-wlab {
+    font-size: 12.5px;
+  }
+
+  .b-wlegend {
+    gap: 14px;
+  }
+
+  .b-wkey {
+    font-size: 12px;
+  }
+
+  .b-wkey i {
+    width: 9px;
+    height: 9px;
+    border-radius: 2.5px;
+  }
+
+  /* 4 · Project focus: a taller share bar and wider rows across the canvas. */
+  .b-pshare {
+    gap: 5px;
+    height: 16px;
+    margin-top: 16px;
+  }
+
+  .b-pseg {
+    border-radius: 6px;
+  }
+
+  .b-plist {
     margin-top: 12px;
   }
 
-  .b-proj-body {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 22px 24px;
+  .b-prow {
+    gap: 14px;
+    padding: 13px 0;
+    font-size: 14.5px;
   }
 
-  .b-pblocks {
-    gap: 6px;
-    height: 132px;
-    margin-top: 0;
+  .b-pdot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
   }
 
-  .b-pblock {
-    padding: 16px 13px 14px;
-    border-radius: 12px;
+  .b-pcount {
+    font-size: 13px;
   }
 
-  .b-pblock .pp {
-    font-size: clamp(12px, calc(var(--share, 0.2) * 235px), 38px);
-  }
-
-  .b-pblock .pn {
-    font-size: 16px;
-  }
-
-  .b-pblock .pc {
-    margin-top: 2px;
-    font-size: 14px;
+  .b-ppct {
+    min-width: 48px;
   }
 
   /* 5 · This month: three statistics side by side in one strip. */

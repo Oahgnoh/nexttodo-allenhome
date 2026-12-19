@@ -144,13 +144,6 @@ function wireRail(wrap: HTMLElement, scroller: HTMLElement): void {
   requestAnimationFrame(sync);
 }
 
-/** The change beside the week's hero figure: its label above, the percentage in a large green
- * (or red when down, neutral when level). */
-function deltaBlock(delta: number, label: string, text: (pct: number) => string): HTMLElement {
-  const tone = delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-flat";
-  return h("div", `b-delta ${tone}`, h("span", undefined, label), h("b", undefined, text(delta)));
-}
-
 /** Needs attention: a solid band carrying the total and the three-way count, over a scrollable
  * list of every item in urgency order. Each row opens the task in NextTodo; nothing is ticked
  * off here. */
@@ -417,112 +410,115 @@ export function renderNext(o: InsightCardOptions): HTMLElement {
   return host;
 }
 
-/** This week: a solid tangerine band — the tone of today — holds the week's hero figure beside
- * the change against the same point last week (a paper chip keeps the figure green, berry or
- * neutral), over a paper body of seven day tiles from Monday to Sunday. Today is the one solid
- * done-green tile; future days are outlined dashes. */
+/** This week: a quiet paper card with no oversized figure — a small chip beside the title names
+ * the change against last week by the same point, a line under it gives both totals, and the
+ * week is drawn as seven paired bars: solid done-green for this week, a quiet wash for the
+ * same weekday last week, with today's column set on a soft tile. */
 export function renderWeek(o: InsightCardOptions): HTMLElement {
   const all = insightText(o.lang);
   const t = all.week;
   const b = o.insights.week;
   const { host, card } = cardHost(t.name, "ex-week", o.dark);
-  const capText = b.done > 0 ? `${t.cap} · ${t.prev(b.prevDone)}` : t.cap;
-  const delta = b.done > 0 && b.delta !== null ? deltaBlock(b.delta, t.deltaLabel, t.delta) : null;
-  card.append(
-    h(
-      "div",
-      "b-week-band",
-      head(t.name, null),
-      h("div", "b-week-hero", h("div", "b-week-main", hero(count(b.done), t.unit), cap(capText)), delta),
-    ),
-  );
+  const delta =
+    b.done > 0 && b.delta !== null
+      ? h(
+          "span",
+          `b-wchip ${b.delta > 0 ? "is-up" : b.delta < 0 ? "is-down" : "is-flat"}`,
+          `${t.deltaLabel} ${t.delta(b.delta)}`,
+        )
+      : null;
+  card.append(head(t.name, delta));
 
-  const body = h("div", "b-week-body");
   if (b.done === 0) {
-    body.append(h("p", "ex-empty", t.empty));
-    card.append(body);
+    card.append(h("p", "ex-empty", t.empty));
     return host;
   }
 
-  const strip = h("div", "b-days");
-  strip.setAttribute("role", "list");
+  card.append(h("p", "b-wsub", t.summary(b.done, b.prevDone)));
+
+  const max = Math.max(1, ...b.days.map((d) => Math.max(d.count ?? 0, d.prev ?? 0)));
+  const chart = h("div", "b-wchart");
+  chart.setAttribute("role", "list");
   for (const day of b.days) {
     const date = parseDay(day.date);
-    const dow = all.weekdaysNarrow[(date.getDay() + 6) % 7];
+    const idx = (date.getDay() + 6) % 7;
+    const dow = all.weekdays[idx];
     const future = day.count === null;
-    const tip = future ? t.futureTip(dow) : t.dayTip(dow, day.count ?? 0);
-    const cls = `b-dcell${day.today ? " is-today" : ""}${future ? " is-off" : ""}`;
-    const col = h(
-      "div",
-      cls,
-      h("span", "d", dow),
-      h("span", "n", future ? "–" : count(day.count ?? 0)),
-    );
-    col.title = tip;
+    const cur = day.count ?? 0;
+    const prev = day.prev ?? 0;
+    const tip = future ? t.futureTip(dow) : t.dayTip(dow, cur, prev);
+    const col = h("div", `b-wday${day.today ? " is-today" : ""}${future ? " is-off" : ""}`);
     col.setAttribute("role", "listitem");
     col.setAttribute("aria-label", tip);
-    strip.append(col);
+    col.title = tip;
+    const num = h("span", "b-wnum", future ? "–" : count(cur));
+    const bars = h("div", "b-wbars");
+    if (!future) {
+      const barCur = h("i", "b-wbar is-cur");
+      if (cur > 0) barCur.style.height = `${Math.round((cur / max) * 100)}%`;
+      const barPrev = h("i", "b-wbar is-prev");
+      if (prev > 0) barPrev.style.height = `${Math.round((prev / max) * 100)}%`;
+      bars.append(barCur, barPrev);
+    }
+    const lab = h("span", "b-wlab", all.weekdaysNarrow[idx]);
+    col.append(num, bars, lab);
+    chart.append(col);
   }
-  body.append(strip);
-  card.append(body);
+
+  const legend = h(
+    "span",
+    "b-wlegend",
+    h("span", "b-wkey is-cur", h("i"), t.legendCur),
+    h("span", "b-wkey is-prev", h("i"), t.legendPrev),
+  );
+  card.append(chart, h("div", "b-foot", legend, h("span", "r", t.compare)));
   return host;
 }
 
-/** Project focus: the last 30 days of completions by top-level folder — the three busiest
- * folders and everything else grouped — set as a solid violet band (the tone of plans and
- * structure) carrying the total over a paper body of folder-coloured blocks sized by share,
- * each printing its percentage, name and count. On a narrow card the blocks become a slender
- * bar and a 2×2 legend keeps every figure. */
+/** Project focus: a quiet paper card — the 30-day total as a small side figure beside the title,
+ * then a slender share bar stacked in folder colours (the top three folders' own colour or a
+ * done-green step, and the grouped tail in neutral) over a clean list of the same shares with
+ * colour dot, name, count and percentage. */
 export function renderProjects(o: InsightCardOptions): HTMLElement {
   const t = insightText(o.lang).projects;
   const b = o.insights.projects;
   const { host, card } = cardHost(t.name, "ex-projects", o.dark);
-  card.append(
-    h("div", "b-proj-band", head(t.name, null), h("div", "b-proj-main", hero(count(b.total), t.unit), cap(t.cap))),
-  );
+  card.append(head(t.name, b.total > 0 ? totalSide(t.totalBefore, b.total, t.totalAfter) : null));
 
-  const body = h("div", "b-proj-body");
   if (b.total === 0) {
-    body.append(h("p", "ex-empty", t.empty));
-    card.append(body);
+    card.append(h("p", "ex-empty", t.empty));
     return host;
   }
 
-  const blocks = h("div", "b-pblocks");
-  const legend = h("div", "b-plegend");
+  card.append(h("p", "b-psub", t.cap));
+
+  const bar = h("div", "b-pshare");
+  bar.setAttribute("aria-hidden", "true");
+  const list = h("div", "b-plist");
+  list.setAttribute("role", "list");
   for (const item of b.items) {
     const isOther = item.id === "other";
-    // Completions with no folder carry no folder colour: they take the neutral block like the
+    // Completions with no folder carry no folder colour: they take the neutral segment like the
     // grouped tail rather than a green step.
     const neutral = isOther || item.id === "";
     const name = isOther ? t.other : item.name || t.unfiled;
-    const share = `${Math.round(item.share * 100)}%`;
-    const block = h(
-      "div",
-      `b-pblock${neutral ? " is-neutral" : ` dist-s${item.rank}`}`,
-      h("span", "pp", share),
-      h("span", "pn", name),
-      h("span", "pc", t.item(item.count)),
-    );
-    if (!neutral) setInk(block, item.color);
-    block.style.flex = `${(item.share * 100).toFixed(2)} 1 0`;
-    block.style.setProperty("--share", item.share.toFixed(4));
-    blocks.append(block);
+    const pct = `${Math.round(item.share * 100)}%`;
 
-    const row = h(
-      "div",
-      `b-pl${neutral ? " is-neutral" : ` dist-s${item.rank}`}`,
-      h("i", "b-fdot"),
-      h("span", "b-pl-name", name),
-      h("span", "b-pl-count", t.item(item.count)),
-      h("span", "b-pl-pct", share),
-    );
+    const seg = h("span", `b-pseg${neutral ? " is-neutral" : ` dist-s${item.rank}`}`);
+    seg.style.flex = `${(item.share * 100).toFixed(2)} 1 0`;
+    if (!neutral) setInk(seg, item.color);
+    bar.append(seg);
+
+    const row = h("div", `b-prow${neutral ? " is-neutral" : ` dist-s${item.rank}`}`);
+    row.setAttribute("role", "listitem");
+    row.title = `${name} · ${t.item(item.count)} · ${pct}`;
+    const dot = h("i", "b-pdot");
+    dot.setAttribute("aria-hidden", "true");
     if (!neutral) setInk(row, item.color);
-    row.firstElementChild?.setAttribute("aria-hidden", "true");
-    legend.append(row);
+    row.append(dot, h("span", "b-pname", name), h("span", "b-pcount", t.item(item.count)), h("span", "b-ppct", pct));
+    list.append(row);
   }
-  body.append(blocks, legend);
-  card.append(body);
+  card.append(bar, list);
   return host;
 }
 

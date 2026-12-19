@@ -1,45 +1,152 @@
-// Settings page: the cards shown on the plugin's home page — each with its switch and a drag
-// handle to order them — and the heatmap's range, all kept in nt.storage. Changes take effect on
-// the home page; there is no preview on this page. NextTodo's own rows, switches and segmented
-// controls carry the settings; only the sort handle and its dragging are ours.
+// Settings page: two sections behind the same switcher as the home page — Cards (each with its
+// switch and a drag handle to order them) and Yearly heatmap (layout, palette and range) — all
+// kept in nt.storage. Changes take effect on the home page; there is no preview on this page.
+// NextTodo's own rows, switches and segmented controls carry the settings; the sort handle and
+// the palette swatches are ours.
 
+import "./styles/palette.css";
 import "./settings.css";
 import { h } from "./dom";
-import { asMode, CARD_IDS, DEFAULT_PREFS, MODES, readPrefs, writePref, type CardId, type Mode, type Prefs } from "./prefs";
+import {
+  asMode,
+  asPalette,
+  asStyle,
+  CARD_IDS,
+  DEFAULT_PREFS,
+  HEAT_PALETTES,
+  HEAT_STYLES,
+  MODES,
+  readPrefs,
+  writePref,
+  type CardId,
+  type HeatPalette,
+  type HeatStyle,
+  type Mode,
+  type Prefs,
+} from "./prefs";
 import { settingsText, type SettingsText } from "./settings-text";
 
 const cardsHeading = document.querySelector<HTMLElement>("#cards-heading")!;
 const cards = document.querySelector<HTMLElement>("#cards")!;
 const cardsHint = document.querySelector<HTMLElement>("#cards-hint")!;
-const heatHeading = document.querySelector<HTMLElement>("#heat-heading")!;
+const styleRow = document.querySelector<HTMLElement>("#style-row")!;
 const modeRow = document.querySelector<HTMLElement>("#mode-row")!;
-const modeHint = document.querySelector<HTMLElement>("#mode-hint")!;
+const palTitle = document.querySelector<HTMLElement>("#pal-title")!;
+const palSub = document.querySelector<HTMLElement>("#pal-sub")!;
+const palGrid = document.querySelector<HTMLElement>("#pal-grid")!;
+const heatHint = document.querySelector<HTMLElement>("#heat-hint")!;
+const tabMount = document.querySelector<HTMLElement>("#settings-tabs-mount")!;
+const panelCards = document.querySelector<HTMLElement>("#panel-cards")!;
+const panelHeat = document.querySelector<HTMLElement>("#panel-heat")!;
 
-const SHOW_KEY: Record<CardId, "showCare" | "showNext7" | "showHeatmap" | "showWeek" | "showProjects" | "showMonth"> = {
+const SHOW_KEY: Record<CardId, "showCare" | "showNext7" | "showWeek" | "showProjects" | "showMonth"> = {
   care: "showCare",
   next7: "showNext7",
-  heat: "showHeatmap",
   week: "showWeek",
   projects: "showProjects",
   month: "showMonth",
 };
 
 let prefs: Prefs = { ...DEFAULT_PREFS, order: [...DEFAULT_PREFS.order] };
+let styleSeg: (HTMLElement & { value: string }) | null = null;
 let modeSeg: (HTMLElement & { value: string }) | null = null;
+let styleSubEl: HTMLElement | null = null;
 let modeSubEl: HTMLElement | null = null;
 let switches: Partial<Record<CardId, HTMLElement & { checked: boolean }>> = {};
+let settingsTab: "cards" | "heat" = "cards";
+
+/** The section switcher, built the way the home page builds its own: the host's segmented
+ * control gets its options before it joins the page. */
+function buildTabs(): HTMLElement & { value: string } {
+  const t = settingsText(nt.context.language);
+  const seg = document.createElement("nt-segmented") as HTMLElement & { value: string };
+  seg.id = "settings-tabs";
+  seg.setAttribute("aria-label", t.tabsLabel);
+  for (const id of ["cards", "heat"] as const) {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = id === "cards" ? t.tabCards : t.tabHeat;
+    seg.append(option);
+  }
+  seg.addEventListener("change", () => {
+    settingsTab = seg.value === "heat" ? "heat" : "cards";
+    drawTabs();
+  });
+  return seg;
+}
+const tabSeg = buildTabs();
+tabMount.append(tabSeg);
+
+function drawTabs(t: SettingsText = settingsText(nt.context.language)): void {
+  tabSeg.setAttribute("aria-label", t.tabsLabel);
+  for (const option of Array.from(tabSeg.querySelectorAll("option"))) {
+    const text = option.value === "heat" ? t.tabHeat : t.tabCards;
+    if (option.textContent !== text) option.textContent = text;
+  }
+  if (tabSeg.value !== settingsTab) tabSeg.value = settingsTab;
+  panelCards.hidden = settingsTab !== "cards";
+  panelHeat.hidden = settingsTab !== "heat";
+}
 
 function drawHints(t: SettingsText = settingsText(nt.context.language)): void {
-  modeHint.textContent = t.modeHints[prefs.mode];
-  if (modeSubEl) modeSubEl.textContent = t.modeSub[prefs.mode];
+  if (styleSubEl) styleSubEl.textContent = t.styleSub[prefs.style];
+  if (modeSubEl) modeSubEl.textContent = t.modeHints[prefs.mode];
+  heatHint.textContent = t.heatHint;
+}
+
+function syncPalette(t: SettingsText = settingsText(nt.context.language)): void {
+  palTitle.textContent = t.palTitle;
+  palSub.textContent = t.palSub;
+  palGrid.setAttribute("aria-label", t.palTitle);
+  let buttons = Array.from(palGrid.querySelectorAll<HTMLButtonElement>(".pal-swatch"));
+  if (buttons.length !== HEAT_PALETTES.length) {
+    buttons = HEAT_PALETTES.map((p) => {
+      const btn = h("button", "pal-swatch");
+      btn.type = "button";
+      btn.dataset.palette = p;
+      btn.setAttribute("role", "radio");
+      const dots = h("span", "pal-dots");
+      dots.setAttribute("aria-hidden", "true");
+      for (let i = 1; i <= 4; i++) {
+        const dot = h("i");
+        dot.dataset.level = String(i);
+        dots.append(dot);
+      }
+      btn.append(dots, h("span", "pal-name", t.paletteNames[p]));
+      btn.addEventListener("click", () => pickPalette(p, false));
+      return btn;
+    });
+    palGrid.replaceChildren(...buttons);
+  }
+  for (const btn of buttons) {
+    const p = btn.dataset.palette as HeatPalette;
+    const on = p === prefs.palette;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-checked", String(on));
+    btn.tabIndex = on ? 0 : -1;
+    const name = btn.querySelector(".pal-name");
+    if (name) name.textContent = t.paletteNames[p];
+  }
+}
+
+function pickPalette(next: HeatPalette, focus: boolean): void {
+  if (building) return;
+  if (next !== prefs.palette) {
+    prefs = { ...prefs, palette: next };
+    save("palette", next);
+  }
+  syncPalette();
+  if (focus) palGrid.querySelector<HTMLButtonElement>(".pal-swatch.is-on")?.focus();
 }
 
 function syncControls(): void {
+  if (styleSeg && styleSeg.value !== prefs.style) styleSeg.value = prefs.style;
   if (modeSeg && modeSeg.value !== prefs.mode) modeSeg.value = prefs.mode;
   for (const id of CARD_IDS) {
     const sw = switches[id];
     if (sw) sw.checked = prefs[SHOW_KEY[id]];
   }
+  syncPalette();
   drawHints();
 }
 
@@ -222,9 +329,9 @@ function drawControls(): void {
   controlsKey = lang;
   const t: SettingsText = settingsText(lang);
 
+  drawTabs(t);
   cardsHeading.textContent = t.cardsSection;
   cardsHint.textContent = t.cardsHint;
-  heatHeading.textContent = t.heatSection;
 
   building = true;
   switches = {};
@@ -250,19 +357,33 @@ function drawControls(): void {
   cards.replaceChildren(...rows);
   building = false;
 
+  // Heatmap layout: auto, year calendar, month calendars or week strip.
+  const styleControl = segmented(t.styleRow, HEAT_STYLES, t.styleNames, prefs.style, (value) => {
+    const next: HeatStyle = asStyle(value);
+    if (next === prefs.style) return;
+    prefs = { ...prefs, style: next };
+    drawHints(t);
+    save("style", next);
+  });
+  styleSeg = styleControl;
+  const styleSub = subSpan(t.styleSub[prefs.style]);
+  styleSubEl = styleSub;
+  styleRow.replaceChildren(document.createTextNode(t.styleRow), styleSub, styleControl);
+
   // Heatmap range: rolling twelve months or a calendar year.
-  const control = segmented(t.modeRow, MODES, t.modeNames, prefs.mode, (value) => {
+  const modeControl = segmented(t.modeRow, MODES, t.modeNames, prefs.mode, (value) => {
     const next: Mode = asMode(value);
     if (next === prefs.mode) return;
     prefs = { ...prefs, mode: next };
     drawHints(t);
     save("mode", next);
   });
-  modeSeg = control;
-  const sub = subSpan(t.modeSub[prefs.mode]);
-  modeSubEl = sub;
-  modeRow.replaceChildren(document.createTextNode(t.modeRow), sub, control);
+  modeSeg = modeControl;
+  const modeSub = subSpan(t.modeHints[prefs.mode]);
+  modeSubEl = modeSub;
+  modeRow.replaceChildren(document.createTextNode(t.modeRow), modeSub, modeControl);
 
+  syncPalette(t);
   drawHints(t);
 }
 
@@ -285,9 +406,20 @@ async function load() {
   syncControls();
 }
 
+palGrid.addEventListener("keydown", (e) => {
+  const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+  if (!keys.includes(e.key)) return;
+  e.preventDefault();
+  const at = HEAT_PALETTES.indexOf(prefs.palette);
+  const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+  const next = HEAT_PALETTES[(at + step + HEAT_PALETTES.length) % HEAT_PALETTES.length];
+  pickPalette(asPalette(next), true);
+});
+
 nt.on("context", () => {
   if (nt.context.language !== controlsKey) drawControls();
 });
 
+drawTabs();
 drawControls();
 void load();

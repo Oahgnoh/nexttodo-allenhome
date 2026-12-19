@@ -1,7 +1,6 @@
-// The cards the plugin's home page shows, stacked in the order kept in the settings page, and
-// the signature that says when what they show has changed.
+// The five cards the plugin's Cards tab shows, stacked in the order kept in the settings page,
+// and the signature that says when what the home page draws has changed.
 
-import { renderHeat } from "./heatmap";
 import { renderCare, renderMonth, renderNext, renderProjects, renderWeek } from "./insight-cards";
 import type { Insights } from "./insights";
 import type { CardId, Prefs } from "./prefs";
@@ -9,15 +8,9 @@ import type { Lang } from "./strings";
 
 export interface CardInput {
   prefs: Prefs;
-  counts: Map<string, number>;
   insights: Insights;
-  today: string;
-  year: number;
-  years: number[];
   dark: boolean;
   lang: Lang;
-  onPickYear: (anchor: HTMLElement) => Promise<number | null>;
-  onYear: (year: number) => void;
 }
 
 /** Whether a card is switched on in the settings page. */
@@ -27,8 +20,6 @@ export function cardOn(prefs: Prefs, id: CardId): boolean {
       return prefs.showCare;
     case "next7":
       return prefs.showNext7;
-    case "heat":
-      return prefs.showHeatmap;
     case "week":
       return prefs.showWeek;
     case "projects":
@@ -49,21 +40,6 @@ export function renderCards(o: CardInput): HTMLElement[] {
         break;
       case "next7":
         cards.push(renderNext(o));
-        break;
-      case "heat":
-        cards.push(
-          renderHeat({
-            mode: o.prefs.mode,
-            year: o.year,
-            counts: o.counts,
-            today: o.today,
-            years: o.years,
-            lang: o.lang,
-            dark: o.dark,
-            onPickYear: o.onPickYear,
-            onYear: o.onYear,
-          }),
-        );
         break;
       case "week":
         cards.push(renderWeek(o));
@@ -90,17 +66,18 @@ export interface ViewKey {
   lang: Lang;
 }
 
-/** Everything the cards draw from; a redraw is skipped while this is unchanged. */
+/** Everything the home page draws from; a redraw is skipped while this is unchanged. */
 export function viewKey(v: ViewKey): string {
   return [
     v.prefs.order.join(","),
     v.prefs.showCare,
     v.prefs.showNext7,
-    v.prefs.showHeatmap,
     v.prefs.showWeek,
     v.prefs.showProjects,
     v.prefs.showMonth,
     v.prefs.mode,
+    v.prefs.style,
+    v.prefs.palette,
     v.year,
     v.lang,
     v.dark,

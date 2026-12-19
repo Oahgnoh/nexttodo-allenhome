@@ -48,16 +48,19 @@ for (const name of ["page.html", "settings.html"]) {
 /** Each shot: the query that sets the mock up, the CSS width of the window, the output file. */
 const SHOTS = [
   { file: "home-wide.png", q: "w=1000&mode=year", w: 1000 },
-  { file: "home-dark.png", q: "w=1000&mode=rolling&dark=1", w: 1000 },
-  { file: "home-glass.png", q: "w=1000&glass=1&mode=year", w: 1000 },
+  { file: "home-dark.png", q: "w=1000&mode=year&dark=1", w: 1000 },
+  { file: "home-glass.png", q: "w=1000&mode=year&glass=1", w: 1000 },
   { file: "home-large.png", q: "w=1280&mode=year", w: 1280 },
   { file: "home-phone.png", q: "w=362&mode=year", w: 362 },
   { file: "home-phone-dark.png", q: "w=362&mode=year&dark=1", w: 362 },
-  { file: "cards.png", q: "w=1000&mode=year", w: 1000 },
-  { file: "cards-phone.png", q: "w=362&mode=year", w: 362 },
-  { file: "heat-wide.png", q: "w=1000&care=0&next=0&week=0&projects=0&month=0&mode=year", w: 1000 },
-  { file: "heat-phone.png", q: "w=362&care=0&next=0&week=0&projects=0&month=0&mode=rolling", w: 362 },
+  { file: "heat-wide.png", q: "w=1000&mode=year&tab=heat", w: 1000 },
+  { file: "heat-phone.png", q: "w=362&mode=rolling&tab=heat", w: 362 },
+  { file: "heat-months.png", q: "w=1000&mode=year&tab=heat&style=months", w: 1000 },
+  { file: "heat-weeks.png", q: "w=1000&mode=year&tab=heat&style=weeks", w: 1000 },
+  { file: "heat-phone-months.png", q: "w=362&mode=rolling&tab=heat&style=months", w: 362 },
+  { file: "heat-ocean.png", q: "w=1000&mode=year&tab=heat&palette=ocean", w: 1000 },
   { file: "settings.png", q: "page=settings&w=430", w: 430 },
+  { file: "settings-heat.png", q: "page=settings&w=430&stab=heat", w: 430 },
 ];
 
 const only = process.argv[2];

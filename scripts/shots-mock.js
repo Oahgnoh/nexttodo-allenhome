@@ -6,8 +6,9 @@
 // top-level folders, the busiest being 工作 through its 汇报 subfolder) so every shot draws the
 // same numbers. Folders carry preset colours (工作 blue, 生活 orange, 项目 purple, 财务 green; set
 // fcol=0 for uncoloured fallbacks), and `empty=1` clears tasks and completions for empty states.
-// Query: heat/care/next/week/projects/month (0/1), dark, glass, lang, w, mode (rolling/year),
-// order (comma-separated card ids), fcol (0/1), empty (0/1), page.
+// Query: care/next/week/projects/month (0/1), dark, glass, lang, w, mode (rolling/year),
+// style (auto/months/weeks), palette (amber/gold/ocean/mint/violet/rose), tab (cards/heat),
+// order (comma-separated card ids), fcol (0/1), empty (0/1), page, stab (heat).
 (function () {
   var q = new URLSearchParams(location.search);
   var W = Number(q.get("w")) || 900;
@@ -42,11 +43,21 @@
   var presets = dark ? PRESET_DARK : PRESET_LIGHT;
   var colorVars = Object.keys(presets).map(function (k) { return "--nt-color-" + k + ":" + presets[k] + ";"; }).join("");
 
+  // Section switcher colours for the mock's own segmented control, matching light, dark and glass.
+  var segVars = glass
+    ? dark
+      ? "--mock-seg-track:rgba(255,255,255,.12);--mock-seg-on:rgba(255,255,255,.24);"
+      : "--mock-seg-track:rgba(0,0,0,.06);--mock-seg-on:rgba(255,255,255,.85);"
+    : dark
+      ? "--mock-seg-track:rgba(255,255,255,.1);--mock-seg-on:#333b37;"
+      : "--mock-seg-track:rgba(23,29,26,.08);--mock-seg-on:#ffffff;";
+
   var st = document.createElement("style");
   st.textContent = [
     ":root{",
     vars,
     colorVars,
+    segVars,
     "--nt-space:16px;",
     "--nt-primary:#1f8a5f;",
     '--nt-font:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;',
@@ -54,7 +65,9 @@
     "html,body{margin:0;padding:0;width:" + W + "px;background:" + pageBg + ";}",
     "main .group{background:var(--nt-group);border-radius:var(--nt-radius,14px);overflow:hidden;}",
     "main .group > nt-row + nt-row{border-top:1px solid rgba(0,0,0,.07);}",
-    "nt-segmented option.is-on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);}",
+    "nt-segmented{color:var(--nt-text);}",
+    "nt-segmented option{color:var(--nt-text-variant);list-style:none;}",
+    "nt-segmented option.is-on{background:var(--mock-seg-on);color:var(--nt-text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14);}",
   ].join("");
   document.head.appendChild(st);
 
@@ -169,14 +182,16 @@
   }
 
   var store = {
-    "home.order": q.get("order") ? q.get("order").split(",") : ["care", "next7", "heat", "week", "projects", "month"],
+    "home.order": q.get("order") ? q.get("order").split(",") : ["care", "next7", "week", "projects", "month"],
     "home.showCare": q.get("care") !== "0",
     "home.showNext7": q.get("next") !== "0",
-    "home.showHeatmap": q.get("heat") !== "0",
     "home.showWeek": q.get("week") !== "0",
     "home.showProjects": q.get("projects") !== "0",
     "home.showMonth": q.get("month") !== "0",
     "home.heatMode": q.get("mode") || "rolling",
+    "home.heatStyle": q.get("style") || "auto",
+    "home.heatPalette": q.get("palette") || "amber",
+    "home.tab": q.get("tab") || "cards",
   };
 
   window.nt = {
@@ -229,6 +244,15 @@
     requestAnimationFrame(function () { requestAnimationFrame(measure); });
     setTimeout(measure, 250);
     setTimeout(measure, 900);
+    // Settings screenshots of the heatmap section: click its tab once it is wired up.
+    if (q.get("page") === "settings" && q.get("stab") === "heat") {
+      setTimeout(function () {
+        var opt = document.querySelector('#settings-tabs option[value="heat"]');
+        if (opt) opt.click();
+        setTimeout(measure, 120);
+      }, 350);
+      setTimeout(measure, 1000);
+    }
   });
 
   // The host controls the settings page builds its rows from (same look as the old harness).
@@ -291,9 +315,9 @@
       connectedCallback() {
         if (this.dataset.ready) return;
         this.dataset.ready = "1";
-        this.style.cssText = "display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:#e7ebe8;font-family:var(--nt-font);font-size:14px;";
+        this.style.cssText = "display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:11px;background:var(--mock-seg-track);font-family:var(--nt-font);font-size:13.5px;";
         for (const o of this.querySelectorAll("option")) {
-          o.style.cssText = "padding:6px 13px;border-radius:7px;cursor:pointer;list-style:none;color:var(--nt-text);line-height:1.3;";
+          o.style.cssText = "padding:6px 13px;border-radius:8px;cursor:pointer;list-style:none;line-height:1.3;";
           o.addEventListener("click", () => {
             this.value = o.value;
             this.dispatchEvent(new Event("change"));

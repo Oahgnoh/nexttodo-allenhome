@@ -5,16 +5,27 @@
   </head>
   <body>
     <main>
-      <h2 id="cards-heading"></h2>
-      <div class="group" id="cards"></div>
-      <p class="hint" id="cards-hint"></p>
+      <div class="settings-tabs" id="settings-tabs-mount"></div>
 
-      <section id="heat-section">
-        <h2 id="heat-heading"></h2>
+      <section class="panel" id="panel-cards">
+        <h2 id="cards-heading"></h2>
+        <div class="group" id="cards"></div>
+        <p class="hint" id="cards-hint"></p>
+      </section>
+
+      <section class="panel" id="panel-heat" hidden>
         <div class="group">
+          <nt-row id="style-row"></nt-row>
           <nt-row id="mode-row"></nt-row>
         </div>
-        <p class="hint" id="mode-hint"></p>
+        <div class="group pal-group">
+          <div class="pal-head">
+            <span class="pal-title" id="pal-title"></span>
+            <span class="pal-sub" id="pal-sub"></span>
+          </div>
+          <div class="pal-grid" id="pal-grid" role="radiogroup"></div>
+        </div>
+        <p class="hint" id="heat-hint"></p>
       </section>
     </main>
     <script type="module" src="./src/settings.ts"></script>

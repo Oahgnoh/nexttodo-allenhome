@@ -61,6 +61,8 @@ export interface WeekDay {
   date: string;
   /** Completed count, or null for a day still to come this week. */
   count: number | null;
+  /** Completions on the same weekday last week, or null for a day still to come. */
+  prev: number | null;
   today: boolean;
 }
 
@@ -232,22 +234,23 @@ export function analyzeInsights(
 
   // ---------- This week ----------
   const monday = mondayOf(base);
+  const prevMonday = addDays(monday, -7);
   const offset = daysBetween(dayOf(monday), today);
   const weekDays: WeekDay[] = [];
   let done = 0;
+  let prevDone = 0;
   for (let i = 0; i < 7; i++) {
     const date = dayOf(addDays(monday, i));
     if (i > offset) {
-      weekDays.push({ date, count: null, today: false });
+      weekDays.push({ date, count: null, prev: null, today: false });
       continue;
     }
     const count = counts.get(date) ?? 0;
+    const prev = counts.get(dayOf(addDays(prevMonday, i))) ?? 0;
     done += count;
-    weekDays.push({ date, count, today: i === offset });
+    prevDone += prev;
+    weekDays.push({ date, count, prev, today: i === offset });
   }
-  const prevMonday = addDays(monday, -7);
-  let prevDone = 0;
-  for (let i = 0; i <= offset; i++) prevDone += counts.get(dayOf(addDays(prevMonday, i))) ?? 0;
   const delta = prevDone > 0 ? Math.round(((done - prevDone) / prevDone) * 100) : null;
   const week: WeekBoard = { days: weekDays, done, prevDone, delta };
 
@@ -377,7 +380,7 @@ export function insightsSignature(i: Insights): string {
           .join(";")}`,
     )
     .join(",");
-  const week = i.week.days.map((d) => (d.count === null ? "x" : String(d.count))).join(",");
+  const week = i.week.days.map((d) => (d.count === null ? "x" : `${d.count}/${d.prev ?? 0}`)).join(",");
   const projects = i.projects.items.map((p) => [p.id, p.name, p.color ?? "", p.count].join("~")).join("^");
   const month = [
     i.month.done,

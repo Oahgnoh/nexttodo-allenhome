@@ -1,6 +1,7 @@
-// The plugin's home page: the cards stacked in one reading column, in the order chosen in the
-// plugin's settings page. Every card is switched on or off there too; the heatmap has its own
-// range setting. It sits on its own page and reads the user's own tasks only.
+// The plugin's home page: two sections behind a switcher at the top — Cards (Needs attention,
+// Next 7 days, This week, Project focus and This month, in the order chosen in settings) and the
+// Yearly heatmap (its own range, layout and palette). It reads the user's own tasks only.
+import "./styles/palette.css";
 import "./styles/base.css";
 import "./styles/insights.css";
 import "./styles/heatmap.css";
@@ -9,15 +10,21 @@ import { renderCards, viewKey } from "./cards";
 import { dayOf } from "./dates";
 import { h } from "./dom";
 import { yearsOf } from "./heat";
-import { bindHeatTooltip, chooseYear } from "./heatmap";
+import { bindHeatTooltip, chooseYear, renderHeat } from "./heatmap";
 import type { Insights } from "./insights";
 import { DEFAULT_PREFS, readPrefs, type Prefs } from "./prefs";
-import { emptyPage } from "./strings";
+import { emptyPage, tabText, type Lang } from "./strings";
 import { analyze, countsSignature } from "./summary";
 import { within } from "./within";
 
 /** How long the host gets to answer `nt.data()` before the page asks again. */
 const ANSWER_MS = 10000;
+
+/** Which section the page opens on: remembered per account, Cards until one is picked. */
+const TAB_KEY = "home.tab";
+type Tab = "cards" | "heat";
+let tab: Tab = "cards";
+let tabRead = false;
 
 const mount = document.querySelector<HTMLElement>("#home")!;
 let counts: Map<string, number> = new Map();
@@ -30,12 +37,61 @@ let year = new Date().getFullYear();
 let drawnDay = "";
 let drawnKey = "";
 
+interface Shell {
+  tabs: HTMLElement & { value: string };
+  cardsPanel: HTMLElement;
+  heatPanel: HTMLElement;
+}
+let shell: Shell | null = null;
+
 /** NextTodo's own narrow / wide reading of the window, mirrored onto the page so the stylesheet
  * can follow it (the host emits `context` when it changes). */
 function applyLayout(): void {
   const root = document.documentElement;
   const layout = nt.context.layout === "narrow" ? "narrow" : "wide";
   if (root.dataset.layout !== layout) root.dataset.layout = layout;
+}
+
+function setTab(next: Tab, persist: boolean): void {
+  tab = next;
+  if (shell) {
+    if (shell.tabs.value !== next) shell.tabs.value = next;
+    shell.cardsPanel.hidden = next !== "cards";
+    shell.heatPanel.hidden = next !== "heat";
+  }
+  if (persist) void nt.storage.set(TAB_KEY, next).catch(console.error);
+}
+
+/** The two-section shell, built once; each draw only replaces the panels' contents. */
+function buildShell(): Shell {
+  const t = tabText(nt.context.language);
+  const tabs = document.createElement("nt-segmented") as HTMLElement & { value: string };
+  tabs.id = "home-tabs";
+  tabs.setAttribute("aria-label", t.label);
+  for (const id of ["cards", "heat"] as const) {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = id === "cards" ? t.cards : t.heat;
+    tabs.append(option);
+  }
+  tabs.addEventListener("change", () => setTab(tabs.value === "heat" ? "heat" : "cards", true));
+  const cardsPanel = h("div", "home-panel");
+  cardsPanel.id = "panel-cards";
+  const heatPanel = h("div", "home-panel");
+  heatPanel.id = "panel-heat";
+  mount.append(h("div", "home-tabs", tabs), cardsPanel, heatPanel);
+  shell = { tabs, cardsPanel, heatPanel };
+  setTab(tab, false);
+  return shell;
+}
+
+function relabelTabs(lang: Lang, s: Shell): void {
+  const t = tabText(lang);
+  s.tabs.setAttribute("aria-label", t.label);
+  for (const option of Array.from(s.tabs.querySelectorAll("option"))) {
+    const text = option.value === "heat" ? t.heat : t.cards;
+    if (option.textContent !== text) option.textContent = text;
+  }
 }
 
 function draw() {
@@ -48,23 +104,31 @@ function draw() {
   if (key === drawnKey) return;
   drawnKey = key;
 
-  const cards = renderCards({
-    prefs,
-    counts,
-    insights,
-    today: drawnDay,
-    year,
-    years,
-    dark,
-    lang,
-    onPickYear: (anchor) => chooseYear(years, year, anchor),
-    onYear: (next) => {
-      year = next;
-      draw();
-    },
-  });
-  // Nothing switched on: one calm line pointing at the settings beside the page title.
-  mount.replaceChildren(...(cards.length > 0 ? cards : [h("p", "home-empty", emptyPage(lang))]));
+  const s = shell ?? buildShell();
+  relabelTabs(lang, s);
+
+  const cards = renderCards({ prefs, insights, dark, lang });
+  // Nothing switched on in the Cards section: one calm line pointing at the settings.
+  s.cardsPanel.replaceChildren(...(cards.length > 0 ? cards : [h("p", "home-empty", emptyPage(lang))]));
+  s.heatPanel.replaceChildren(
+    renderHeat({
+      mode: prefs.mode,
+      style: prefs.style,
+      palette: prefs.palette,
+      year,
+      counts,
+      today: drawnDay,
+      years,
+      lang,
+      dark,
+      onPickYear: (anchor) => chooseYear(years, year, anchor),
+      onYear: (next) => {
+        year = next;
+        draw();
+      },
+    }),
+  );
+  setTab(tab, false);
 }
 
 function apply(data: Data, next: Prefs) {
@@ -81,6 +145,16 @@ function apply(data: Data, next: Prefs) {
   draw();
 }
 
+async function readTab(): Promise<Tab | null> {
+  try {
+    const value = await nt.storage.get(TAB_KEY);
+    return value === "heat" || value === "cards" ? value : null;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
 /** Only the latest request counts: an answer overtaken by a newer one is dropped. */
 let latest = 0;
 /** Which settings read is the latest, so a slower earlier read cannot overwrite a newer one. */
@@ -91,8 +165,16 @@ async function load() {
   const prefsTicket = ++prefsSeq;
   clearTimeout(retry);
   try {
-    const [data, nextPrefs] = await Promise.all([within(nt.data(), ANSWER_MS), readPrefs()]);
+    const [data, nextPrefs, storedTab] = await Promise.all([
+      within(nt.data(), ANSWER_MS),
+      readPrefs(),
+      tabRead ? Promise.resolve(null) : readTab(),
+    ]);
     if (ticket !== latest) return;
+    if (!tabRead) {
+      tabRead = true;
+      if (storedTab) tab = storedTab;
+    }
     apply(data, prefsTicket === prefsSeq ? nextPrefs : prefs);
   } catch (error) {
     if (ticket !== latest) return;
@@ -111,11 +193,12 @@ function samePrefs(a: Prefs, b: Prefs): boolean {
     a.order.join(",") === b.order.join(",") &&
     a.showCare === b.showCare &&
     a.showNext7 === b.showNext7 &&
-    a.showHeatmap === b.showHeatmap &&
     a.showWeek === b.showWeek &&
     a.showProjects === b.showProjects &&
     a.showMonth === b.showMonth &&
-    a.mode === b.mode
+    a.mode === b.mode &&
+    a.style === b.style &&
+    a.palette === b.palette
   );
 }
 

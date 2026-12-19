@@ -1,18 +1,22 @@
-// The completion heatmap card: the same poster shell as the other home-page cards — a big total
-// over the range, a line with active days and best streak — over the standard board: one column
-// per week, Monday to Sunday down each column, months across the top and Monday, Wednesday and
-// Friday down the left, painted in the done tone's ramp. The last twelve months or a calendar
-// year; a past year is picked through NextTodo's own menu.
+// The yearly heatmap: the same card shell as the other home-page cards, with a title and range,
+// a quiet line, three stat tiles (done, active days, completion rate) and one of three boards —
+// the week strip (a column per week, Monday to Sunday down the rows), the year calendar (twelve
+// month columns by day, turned on its side on computers) or twelve small month calendars. The
+// four intensity steps come from the chosen palette; today wears an ink ring, future days a
+// faint outline, and hovering or tapping a square tells its day and count. The last twelve
+// months or a calendar year; a past year is picked through NextTodo's own menu.
 
 import { parseDay } from "./dates";
 import { count, h } from "./dom";
-import { buildHeatGrid, type HeatCell, type Mode } from "./heat";
+import { buildHeat, type HeatCell, type HeatData, type HeatMonth, type HeatPalette, type HeatStyle, type Mode } from "./heat";
 import { heatText, type HeatText } from "./heat-text";
 import { cardHost } from "./insight-cards";
 import type { Lang } from "./strings";
 
 export interface HeatOptions {
   mode: Mode;
+  style: HeatStyle;
+  palette: HeatPalette;
   year: number;
   counts: Map<string, number>;
   today: string;
@@ -54,13 +58,141 @@ export function tipFor(cell: HeatCell, t: HeatText, lang: Lang): string {
   return `${date} · ${cell.count > 0 ? t.completed(cell.count) : t.nothing}`;
 }
 
-/** The heatmap card. */
+/** The name of a month block, with its year at the start of a rolling range and at each new year. */
+function monthTitle(m: HeatMonth, index: number, mode: Mode, t: HeatText): string {
+  if (mode === "rolling" && (index === 0 || m.month === 0)) return t.monthWithYear(m.year, m.month);
+  return t.months[m.month];
+}
+
+/** One day's square: its intensity, today's ring and the tooltip; future squares stay faint. */
+function cellEl(cell: HeatCell, t: HeatText, lang: Lang): HTMLElement {
+  const el = h("i", `h-cell${cell.out ? " is-out" : cell.future ? " is-future" : ""}${cell.today ? " is-today" : ""}`);
+  el.dataset.level = String(cell.out || cell.future ? 0 : cell.level);
+  if (!cell.out) el.dataset.tip = tipFor(cell, t, lang);
+  return el;
+}
+
+function blankCell(): HTMLElement {
+  const el = h("i", "h-cell is-blank");
+  el.setAttribute("aria-hidden", "true");
+  return el;
+}
+
+/** The year calendar standing upright: twelve month columns across the top, days 1–31 down the
+ * left — the board the phone screenshots show. */
+function yearPortrait(data: HeatData, t: HeatText, lang: Lang, summary: string): HTMLElement {
+  const grid = h("div", "h-ycal h-year-p");
+  grid.setAttribute("role", "img");
+  grid.setAttribute("aria-label", summary);
+
+  const head = h("div", "h-yline h-yhead");
+  head.setAttribute("aria-hidden", "true");
+  head.append(h("span", "h-ycorner"));
+  data.months.forEach((m, i) => head.append(h("span", "h-mlab", monthTitle(m, i, data.mode, t))));
+  grid.append(head);
+
+  for (let d = 0; d < 31; d++) {
+    const row = h("div", "h-yline h-yrow");
+    const num = h("span", "h-dnum", String(d + 1));
+    num.setAttribute("aria-hidden", "true");
+    row.append(num);
+    for (const m of data.months) {
+      const cell = m.days[d];
+      row.append(cell ? cellEl(cell, t, lang) : blankCell());
+    }
+    grid.append(row);
+  }
+  return grid;
+}
+
+/** The year calendar on its side for computers: twelve month rows down the left, days 1–31
+ * across the top. */
+function yearLandscape(data: HeatData, t: HeatText, lang: Lang, summary: string): HTMLElement {
+  const grid = h("div", "h-ycal h-year-l");
+  grid.setAttribute("role", "img");
+  grid.setAttribute("aria-label", summary);
+
+  const head = h("div", "h-yline h-ylhead");
+  head.setAttribute("aria-hidden", "true");
+  head.append(h("span", "h-ylcorner"));
+  for (let d = 0; d < 31; d++) head.append(h("span", "h-dnum", String(d + 1)));
+  grid.append(head);
+
+  data.months.forEach((m, i) => {
+    const row = h("div", "h-yline");
+    const label = h("span", "h-mlab h-ymlab", monthTitle(m, i, data.mode, t));
+    label.setAttribute("aria-hidden", "true");
+    row.append(label);
+    for (let d = 0; d < 31; d++) {
+      const cell = m.days[d];
+      row.append(cell ? cellEl(cell, t, lang) : blankCell());
+    }
+    grid.append(row);
+  });
+  return grid;
+}
+
+/** Twelve small month calendars, Monday-first weeks, sized to sit three to six across. */
+function monthsBoard(data: HeatData, t: HeatText, lang: Lang, summary: string): HTMLElement {
+  const grid = h("div", "h-mgrid");
+  grid.setAttribute("role", "img");
+  grid.setAttribute("aria-label", summary);
+  data.months.forEach((m, i) => {
+    const block = h("div", "h-month");
+    const title = h("div", "h-mtitle", monthTitle(m, i, data.mode, t));
+    title.setAttribute("aria-hidden", "true");
+    const days = h("div", "h-mdays");
+    for (const week of m.weeks) {
+      for (const slot of week) days.append(slot ? cellEl(slot, t, lang) : blankCell());
+    }
+    block.append(title, days);
+    grid.append(block);
+  });
+  return grid;
+}
+
+/** The classic strip for computers: one column per week, Monday at the top, months across the
+ * top and Monday, Wednesday and Friday down the left. */
+function stripBoard(data: HeatData, t: HeatText, lang: Lang, summary: string): HTMLElement {
+  const cols = data.weeks.length;
+  const plot = h("div", "h-board h-strip");
+  plot.style.setProperty("--h-cols", String(cols));
+
+  const months = h("div", "h-months");
+  months.setAttribute("aria-hidden", "true");
+  data.labels.forEach((lab, i) => {
+    const label = h("span", `h-mlab${i % 2 === 1 ? " is-alt" : ""}`, t.months[lab.month]);
+    const span = Math.min(4, cols - lab.col);
+    label.style.gridColumn = `${lab.col + 1} / span ${span}`;
+    months.append(label);
+  });
+
+  const days = h("div", "h-days");
+  days.setAttribute("aria-hidden", "true");
+  for (let r = 0; r < 7; r++) days.append(h("span", undefined, r % 2 === 0 && r < 6 ? t.rowLabels[r / 2] : ""));
+
+  const weeks = h("div", "h-weeks");
+  weeks.setAttribute("role", "img");
+  weeks.setAttribute("aria-label", summary);
+  for (const week of data.weeks) {
+    const col = h("div", "h-week");
+    for (const cell of week) col.append(cellEl(cell, t, lang));
+    weeks.append(col);
+  }
+  plot.append(months, days, weeks);
+  return plot;
+}
+
+/** The yearly heatmap card. */
 export function renderHeat(o: HeatOptions): HTMLElement {
   const t = heatText(o.lang);
-  const board = buildHeatGrid(o.mode, o.year, o.counts, o.today);
+  const data = buildHeat(o.mode, o.year, o.counts, o.today);
   const range = o.mode === "rolling" ? t.rangeRolling : t.yearName(o.year);
-  const empty = board.total === 0;
+  const rate = Math.round(data.rate * 100);
+  const empty = data.total === 0;
   const { host, card } = cardHost(t.name, "ex-heat", o.dark);
+  card.dataset.style = o.style;
+  card.dataset.palette = o.palette;
 
   // Head: the card's name, and the range — a menu button in calendar-year mode when past years
   // have completions to switch to.
@@ -86,10 +218,18 @@ export function renderHeat(o: HeatOptions): HTMLElement {
     rangeEl = h("span", "b-range is-static", range);
   }
   card.append(h("div", "b-head", h("span", "b-title", t.name), rangeEl));
+  card.append(h("p", "h-tag", t.tagline));
 
+  const stat = (value: string, label: string): HTMLElement =>
+    h("div", "h-stat", h("b", undefined, value), h("span", undefined, label));
   card.append(
-    h("div", "b-hero", h("b", undefined, count(board.total)), h("span", undefined, t.unit)),
-    h("div", "b-cap", t.cap(board.activeDays, board.bestStreak)),
+    h(
+      "div",
+      "h-stats",
+      stat(count(data.total), t.statTotal),
+      stat(count(data.activeDays), t.statActive),
+      stat(`${rate}%`, t.statRate),
+    ),
   );
 
   if (empty) {
@@ -97,40 +237,14 @@ export function renderHeat(o: HeatOptions): HTMLElement {
     return host;
   }
 
-  // The standard board: months over the week columns, weekday labels down the left, one column
-  // per week with Monday at the top. Narrow cards drop the weekday gutter and every other month
-  // label so the squares keep their size; the labels stay for the eye and the summary for speech.
-  const cols = board.weeks.length;
-  const plot = h("div", "h-board");
-  plot.style.setProperty("--h-cols", String(cols));
-
-  const months = h("div", "h-months");
-  months.setAttribute("aria-hidden", "true");
-  board.labels.forEach((lab, i) => {
-    const label = h("span", `h-mlab${i % 2 === 1 ? " is-alt" : ""}`, t.months[lab.month]);
-    const span = Math.min(4, cols - lab.col);
-    label.style.gridColumn = `${lab.col + 1} / span ${span}`;
-    months.append(label);
-  });
-
-  const days = h("div", "h-days");
-  days.setAttribute("aria-hidden", "true");
-  for (let r = 0; r < 7; r++) days.append(h("span", undefined, r % 2 === 0 && r < 6 ? t.rowLabels[r / 2] : ""));
-
-  const weeks = h("div", "h-weeks");
-  weeks.setAttribute("role", "img");
-  weeks.setAttribute("aria-label", t.summary(range, board.total, board.activeDays, board.bestStreak));
-  for (const week of board.weeks) {
-    const col = h("div", "h-week");
-    for (const cell of week) {
-      const el = h("i", `h-cell${cell.out ? " is-out" : cell.future ? " is-future" : ""}${cell.today ? " is-today" : ""}`);
-      el.dataset.level = String(cell.out || cell.future ? 0 : cell.level);
-      if (!cell.out) el.dataset.tip = tipFor(cell, t, o.lang);
-      col.append(el);
-    }
-    weeks.append(col);
+  const summary = t.summary(range, data.total, data.activeDays, rate, data.bestStreak);
+  if (o.style === "months") {
+    card.append(monthsBoard(data, t, o.lang, summary));
+  } else if (o.style === "weeks") {
+    card.append(stripBoard(data, t, o.lang, summary));
+  } else {
+    card.append(yearPortrait(data, t, o.lang, summary), yearLandscape(data, t, o.lang, summary));
   }
-  plot.append(months, days, weeks);
 
   const legend = h("span", "h-legend");
   legend.setAttribute("aria-hidden", "true");
@@ -142,7 +256,8 @@ export function renderHeat(o: HeatOptions): HTMLElement {
   }
   legend.append(h("span", undefined, t.more));
 
-  card.append(plot, h("div", "b-foot", h("span", "l", t.note), legend));
+  const footNote = data.bestStreak >= 2 ? t.streak(data.bestStreak) : t.note;
+  card.append(h("div", "b-foot", h("span", "l", footNote), legend));
   return host;
 }
 
