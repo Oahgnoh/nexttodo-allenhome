@@ -53,13 +53,14 @@ function applyLayout(): void {
 }
 
 function setTab(next: Tab, persist: boolean): void {
+  const moved = next !== tab;
   tab = next;
   if (shell) {
     if (shell.tabs.value !== next) shell.tabs.value = next;
     shell.cardsPanel.hidden = next !== "cards";
     shell.heatPanel.hidden = next !== "heat";
   }
-  if (persist) void nt.storage.set(TAB_KEY, next).catch(console.error);
+  if (persist && moved) void nt.storage.set(TAB_KEY, next).catch(console.error);
 }
 
 /** The two-section shell, built once; each draw only replaces the panels' contents. */

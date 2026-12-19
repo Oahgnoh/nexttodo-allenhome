@@ -39,6 +39,9 @@ const tabMount = document.querySelector<HTMLElement>("#settings-tabs-mount")!;
 const panelCards = document.querySelector<HTMLElement>("#panel-cards")!;
 const panelHeat = document.querySelector<HTMLElement>("#panel-heat")!;
 
+/** Which section this page opened on last time, kept beside the home page's own tab. */
+const TAB_KEY = "home.settingsTab";
+
 const SHOW_KEY: Record<CardId, "showCare" | "showNext7" | "showWeek" | "showProjects" | "showMonth"> = {
   care: "showCare",
   next7: "showNext7",
@@ -54,6 +57,25 @@ let styleSubEl: HTMLElement | null = null;
 let modeSubEl: HTMLElement | null = null;
 let switches: Partial<Record<CardId, HTMLElement & { checked: boolean }>> = {};
 let settingsTab: "cards" | "heat" = "cards";
+let tabEdited = false;
+let tabSaving: Promise<void> = Promise.resolve();
+
+function readTab(): Promise<"cards" | "heat" | null> {
+  return nt.storage
+    .get(TAB_KEY)
+    .then((value) => (value === "heat" || value === "cards" ? value : null))
+    .catch((error) => {
+      console.error(error);
+      return null;
+    });
+}
+
+function saveTab(): void {
+  const value = settingsTab;
+  tabSaving = tabSaving
+    .then(() => nt.storage.set(TAB_KEY, value))
+    .catch(console.error);
+}
 
 /** The section switcher, built the way the overview page builds its own: the host's segmented
  * control gets its options before it joins the page. */
@@ -69,8 +91,12 @@ function buildTabs(): HTMLElement & { value: string } {
     seg.append(option);
   }
   seg.addEventListener("change", () => {
-    settingsTab = seg.value === "heat" ? "heat" : "cards";
+    const next = seg.value === "heat" ? "heat" : "cards";
+    const moved = next !== settingsTab;
+    settingsTab = next;
+    tabEdited = true;
     drawTabs();
+    if (moved) saveTab();
   });
   return seg;
 }
@@ -139,7 +165,31 @@ function pickPalette(next: HeatPalette, focus: boolean): void {
   if (focus) palGrid.querySelector<HTMLButtonElement>(".pal-swatch.is-on")?.focus();
 }
 
+/** Puts the rows in the kept order after the stored choices arrive; a drag in progress is left
+ * alone until it ends, and a focused handle keeps its focus across the move. */
+function syncOrder(): void {
+  if (cards.classList.contains("is-sorting")) return;
+  const rows = sortRows();
+  const byId = new Map(rows.map((row) => [row.dataset.card as CardId, row]));
+  const next = prefs.order.map((id) => byId.get(id)).filter((row): row is HTMLElement => Boolean(row));
+  for (const row of rows) if (!next.includes(row)) next.push(row);
+  if (next.every((row, index) => cards.children[index] === row)) return;
+  const active =
+    document.activeElement instanceof HTMLElement && cards.contains(document.activeElement)
+      ? document.activeElement
+      : null;
+  const activeRow = active?.closest<HTMLElement>(".sort-row");
+  cards.append(...next);
+  const activeClass = active?.classList[0];
+  if (activeRow?.dataset.card && activeClass) {
+    cards
+      .querySelector<HTMLElement>(`.sort-row[data-card="${activeRow.dataset.card}"] .${activeClass}`)
+      ?.focus({ preventScroll: true });
+  }
+}
+
 function syncControls(): void {
+  syncOrder();
   if (styleSeg && styleSeg.value !== prefs.style) styleSeg.value = prefs.style;
   if (modeSeg && modeSeg.value !== prefs.mode) modeSeg.value = prefs.mode;
   for (const id of CARD_IDS) {
@@ -152,19 +202,12 @@ function syncControls(): void {
 
 /** Keeps the choice; a write that fails (offline, too many writes) leaves the page as it is.
  * Writes go one after another, so a quick second click can't be overtaken by the first write.
- * `edits` and `pending` let a load that started earlier keep the newer local choice. */
+ * A load that started earlier keeps any choice changed since, and takes the rest from storage. */
 let saving: Promise<void> = Promise.resolve();
-let edits = 0;
-let pending = 0;
+const dirty = new Set<keyof Prefs>();
 function save<K extends keyof Prefs>(key: K, value: Prefs[K]): void {
-  edits++;
-  pending++;
-  saving = saving
-    .then(() => writePref(key, value))
-    .catch(console.error)
-    .finally(() => {
-      pending--;
-    });
+  dirty.add(key);
+  saving = saving.then(() => writePref(key, value)).catch(console.error);
 }
 
 function subSpan(text: string): HTMLElement {
@@ -240,20 +283,17 @@ function wireSort(row: HTMLElement, handle: HTMLButtonElement): void {
   let pointer: number | null = null;
   const move = (e: PointerEvent): void => {
     if (pointer !== e.pointerId) return;
-    const rows = sortRows();
-    const index = rows.indexOf(row);
-    const prev = rows[index - 1];
-    const next = rows[index + 1];
-    if (prev) {
-      const box = prev.getBoundingClientRect();
-      if (e.clientY < box.top + box.height / 2) {
-        cards.insertBefore(row, prev);
-        return;
-      }
-    }
-    if (next) {
-      const box = next.getBoundingClientRect();
-      if (e.clientY > box.top + box.height / 2) cards.insertBefore(row, next.nextElementSibling);
+    // The row lands where the pointer is, not just one place per event, so a fast drag or a
+    // skipped pointer event still leaves it under the pointer.
+    const others = sortRows().filter((item) => item !== row);
+    const before = others.find((item) => {
+      const box = item.getBoundingClientRect();
+      return e.clientY < box.top + box.height / 2;
+    });
+    if (before) {
+      if (row.nextElementSibling !== before) cards.insertBefore(row, before);
+    } else if (cards.lastElementChild !== row) {
+      cards.append(row);
     }
   };
   const stop = (e: PointerEvent): void => {
@@ -269,6 +309,8 @@ function wireSort(row: HTMLElement, handle: HTMLButtonElement): void {
   handle.addEventListener("pointerdown", (e) => {
     if (pointer !== null) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
     pointer = e.pointerId;
     row.classList.add("is-dragging");
     cards.classList.add("is-sorting");
@@ -285,6 +327,9 @@ function wireSort(row: HTMLElement, handle: HTMLButtonElement): void {
     else if (e.key === "ArrowDown" && index < rows.length - 1) {
       cards.insertBefore(row, rows[index + 1].nextElementSibling);
     } else return;
+    // Moving a row takes it out of the DOM, so the browser drops focus to the body; put it back
+    // on the handle so the next ↑ ↓ keeps moving the same card.
+    handle.focus({ preventScroll: true });
     commitOrder();
   });
 }
@@ -391,19 +436,21 @@ function drawControls(): void {
 let latest = 0;
 async function load() {
   const ticket = ++latest;
-  const editTicket = edits;
-  const pendingAtStart = pending;
   try {
-    const kept = await readPrefs();
+    const [kept, storedTab] = await Promise.all([readPrefs(), readTab()]);
     if (ticket !== latest) return;
-    // A choice made while this read was under way, or a write still pending when it started, is
-    // newer than what storage gave back: keep the local choice.
-    if (edits === editTicket && pendingAtStart === 0) prefs = kept;
+    // A choice made while this read was under way is newer than what storage gave back: keep
+    // those local choices and take the rest from storage.
+    const merged: Prefs = { ...kept };
+    for (const key of dirty) (merged as unknown as Record<keyof Prefs, unknown>)[key] = prefs[key];
+    prefs = merged;
+    if (!tabEdited && (storedTab === "cards" || storedTab === "heat")) settingsTab = storedTab;
   } catch (error) {
     // Unexpected data or a broken host call must not fail the whole settings page: keep the choices.
     console.error(error);
   }
   syncControls();
+  drawTabs();
 }
 
 palGrid.addEventListener("keydown", (e) => {

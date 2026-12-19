@@ -131,9 +131,10 @@
 
 .b-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 3px 10px;
   margin-top: 7px;
   font-size: 11px;
   line-height: 1.4;
@@ -150,6 +151,7 @@
 
 .b-foot .r {
   flex: none;
+  margin-left: auto;
 }
 
 .ex-empty {
@@ -1988,12 +1990,13 @@ button.b-day-btn {
   .b-ms {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: flex-start;
+    gap: 10px;
     padding-left: 22px;
   }
 
   .b-ms-lab {
+    flex: none;
     font-size: 12.5px;
   }
 

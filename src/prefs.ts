@@ -20,14 +20,18 @@ import {
 export { HEAT_PALETTES, HEAT_STYLES, MODES };
 export type { HeatPalette, HeatStyle, Mode };
 
-/** The cards the Cards tab can stack, in their default order. */
+/** The cards the Cards tab can stack. */
 export type CardId = "care" | "next7" | "week" | "projects" | "month";
 
-export const CARD_IDS: readonly CardId[] = ["care", "next7", "week", "projects", "month"];
+export const CARD_IDS: readonly CardId[] = ["month", "care", "next7", "week", "projects"];
 
-/** Until the user drags a card elsewhere: Needs attention first, then Next 7 days, This week,
- * Project focus and the month review last. */
-export const DEFAULT_ORDER: readonly CardId[] = ["care", "next7", "week", "projects", "month"];
+/** Until the user drags a card elsewhere: the month review on top, then Needs attention, Next 7
+ * days, This week and Project focus. */
+export const DEFAULT_ORDER: readonly CardId[] = ["month", "care", "next7", "week", "projects"];
+
+/** The order every earlier version started with. A stored order that is exactly this is upgraded
+ * to today's default; an order the user customised is kept as it is. */
+const PREVIOUS_DEFAULT_ORDER: readonly CardId[] = ["care", "next7", "week", "projects", "month"];
 
 export interface Prefs {
   /** Every card's place in the Cards tab, top to bottom. */
@@ -86,21 +90,25 @@ export function asPalette(value: unknown): HeatPalette {
 /** A stored order narrowed to known cards, duplicates dropped, any card missing from it added
  * at its default place, so a new card or a damaged value always leaves every card reachable.
  * An order saved by an older version (which also held the heatmap) keeps its card order and
- * simply drops the heatmap, now a tab of its own. */
+ * simply drops the heatmap, now a tab of its own. The untouched old default order moves to the
+ * new default (the month review first); a customised order is left alone. */
 export function asOrder(value: unknown): CardId[] {
-  const seen = new Set<CardId>();
   const order: CardId[] = [];
   if (Array.isArray(value)) {
     for (const item of value) {
       if (typeof item !== "string" || !CARD_IDS.includes(item as CardId)) continue;
       const id = item as CardId;
-      if (seen.has(id)) continue;
-      seen.add(id);
-      order.push(id);
+      if (!order.includes(id)) order.push(id);
     }
   }
-  if (order.length === 0) return [...DEFAULT_ORDER];
-  for (const id of DEFAULT_ORDER) if (!seen.has(id)) order.push(id);
+  for (const id of DEFAULT_ORDER) {
+    if (order.includes(id)) continue;
+    const later = new Set(DEFAULT_ORDER.slice(DEFAULT_ORDER.indexOf(id) + 1));
+    const at = order.findIndex((other) => later.has(other));
+    if (at < 0) order.push(id);
+    else order.splice(at, 0, id);
+  }
+  if (order.join(",") === PREVIOUS_DEFAULT_ORDER.join(",")) return [...DEFAULT_ORDER];
   return order;
 }
 

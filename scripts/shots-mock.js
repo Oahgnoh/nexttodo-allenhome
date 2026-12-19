@@ -182,7 +182,7 @@
   }
 
   var store = {
-    "home.order": q.get("order") ? q.get("order").split(",") : ["care", "next7", "week", "projects", "month"],
+    "home.order": q.get("order") ? q.get("order").split(",") : ["month", "care", "next7", "week", "projects"],
     "home.showCare": q.get("care") !== "0",
     "home.showNext7": q.get("next") !== "0",
     "home.showWeek": q.get("week") !== "0",
@@ -192,6 +192,7 @@
     "home.heatStyle": q.get("style") || "year",
     "home.heatPalette": q.get("palette") || "amber",
     "home.tab": q.get("tab") || "cards",
+    "home.settingsTab": q.get("stab") === "heat" ? "heat" : "cards",
   };
 
   window.nt = {
