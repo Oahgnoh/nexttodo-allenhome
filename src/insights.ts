@@ -1,4 +1,4 @@
-// The five extra cards on the plugin home page, worked out from the same read of the user's
+// The five extra cards on the plugin overview page, worked out from the same read of the user's
 // tasks and completion history: what needs attention now, what falls due over the next seven
 // days, how this week compares with the same point last week, where the last 30 days of
 // completions went by top-level folder, and how this month is going against the same point

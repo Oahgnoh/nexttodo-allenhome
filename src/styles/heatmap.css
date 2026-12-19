@@ -1,11 +1,11 @@
 /* The yearly heatmap card: the shared card shell with a title and range, a quiet line, three
-   stat tiles (done, active days, completion rate) and one of three boards — the week strip
-   (a column per week, Monday to Sunday down the rows), the year calendar (twelve month columns
-   by day, turned on its side on computers) or twelve small month calendars. The four intensity
-   steps come from the chosen palette (see palette.css), built from the host's folder colours:
-   an empty day takes a quiet wash of the text colour, a day with completions steps through
-   soft ×2 and deep ×2, today wears an ink ring that never changes its level, future days stay
-   faint outlines and days outside the range are invisible slots. */
+   stat tiles (done, active days, completion rate) and one of two boards — the year calendar
+   (twelve month columns by day, turned on its side on computers) or twelve small month
+   calendars. Squares are always square: every board sizes its columns evenly and lets the
+   height follow the width. The four intensity steps come from the chosen palette (see
+   palette.css); an empty day takes a quiet wash of the text colour, a day with completions
+   steps through four vivid steps, today wears an ink ring that never changes its level, future
+   days stay faint outlines and days outside the range are invisible slots. */
 
 /* ---------- Head: range / year control, tagline, stats ---------- */
 
@@ -121,22 +121,22 @@ button.b-range:focus-visible {
 
 .h-cell[data-level="1"],
 .h-legend i[data-level="1"] {
-  background: color-mix(in srgb, var(--heat-soft) 28%, var(--nt-group));
+  background: var(--heat-1);
 }
 
 .h-cell[data-level="2"],
 .h-legend i[data-level="2"] {
-  background: color-mix(in srgb, var(--heat-soft) 58%, var(--nt-group));
+  background: var(--heat-2);
 }
 
 .h-cell[data-level="3"],
 .h-legend i[data-level="3"] {
-  background: color-mix(in srgb, var(--heat-deep) 68%, var(--nt-group));
+  background: var(--heat-3);
 }
 
 .h-cell[data-level="4"],
 .h-legend i[data-level="4"] {
-  background: var(--heat-deep);
+  background: var(--heat-4);
 }
 
 /* Days outside the range: keep the slot, draw nothing. Blank month cells: hidden placeholders. */
@@ -174,11 +174,23 @@ button.b-range:focus-visible {
   margin-top: 13px;
 }
 
+.h-ycal .h-cell {
+  width: 100%;
+  height: auto;
+  align-self: center;
+}
+
 .h-year-p {
+  --h-ylab: 17px;
+  --h-ycolgap: 2px;
+  --h-ycell: 20px;
   display: none;
   flex-direction: column;
   gap: var(--h-ygap, 2px);
-  max-width: 380px;
+  width: 100%;
+  /* Twelve square cells across, no wider — so the cells stay square and the board stays slim. */
+  max-width: calc(var(--h-ylab) + 12 * var(--h-ycell) + 11 * var(--h-ycolgap));
+  margin-inline: auto;
 }
 
 .h-yline {
@@ -216,29 +228,29 @@ button.b-range:focus-visible {
   padding-right: 2px;
 }
 
-.h-ycal .h-cell {
-  width: 100%;
-  aspect-ratio: auto;
-}
-
 .h-year-p .h-cell {
-  height: var(--h-yh, 13px);
   border-radius: var(--h-yr, 3px);
 }
 
 /* ---------- Board: the year calendar, on its side (computers) ---------- */
 
 .h-year-l {
+  --h-llab: 30px;
+  --h-lcolgap: 3px;
+  --h-lcell: 22px;
   display: none;
   flex-direction: column;
   gap: var(--h-lgap, 3px);
-  max-width: 880px;
+  width: 100%;
+  /* Thirty-one square cells across, no wider. */
+  max-width: calc(var(--h-llab) + 31 * var(--h-lcell) + 30 * var(--h-lcolgap));
   margin-top: 15px;
+  margin-inline: auto;
 }
 
 .h-year-l .h-yline {
-  grid-template-columns: var(--h-llab, 30px) repeat(31, minmax(0, 1fr));
-  column-gap: var(--h-lcolgap, 3px);
+  grid-template-columns: var(--h-llab) repeat(31, minmax(0, 1fr));
+  column-gap: var(--h-lcolgap);
 }
 
 .h-year-l .h-ylhead {
@@ -261,7 +273,6 @@ button.b-range:focus-visible {
 }
 
 .h-year-l .h-cell {
-  height: var(--h-lh, 17px);
   border-radius: var(--h-lr, 4px);
 }
 
@@ -297,109 +308,23 @@ button.b-range:focus-visible {
 }
 
 .h-mdays .h-cell {
+  width: 100%;
+  height: auto;
   border-radius: var(--h-mr, 2.5px);
-}
-
-/* ---------- Board: the classic week strip ---------- */
-
-.h-board {
-  --h-gap: 1.5px;
-  --h-radius: 1.5px;
-  --h-lab: 0px;
-  --h-colgap: 0px;
-  display: grid;
-  grid-template-columns: var(--h-lab) minmax(0, 1fr);
-  column-gap: var(--h-colgap);
-  row-gap: 4px;
-  margin-top: 14px;
-}
-
-.h-board.h-strip {
-  display: none;
-}
-
-.h-months {
-  grid-column: 2;
-  grid-row: 1;
-  display: grid;
-  grid-template-columns: repeat(var(--h-cols, 53), minmax(0, 1fr));
-  column-gap: var(--h-gap);
-  height: 15px;
-}
-
-.h-months .h-mlab {
-  grid-row: 1;
-  overflow: visible;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 15px;
-  color: var(--nt-text-variant);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-/* On a phone the strip drops the weekday gutter and every other month label, so the squares
-   keep their size; the remainder stay far enough apart to read. */
-@container (max-width: 479.98px) {
-  .h-months .h-mlab.is-alt {
-    display: none;
-  }
-}
-
-.h-days {
-  display: none;
-  grid-column: 1;
-  grid-row: 2;
-  grid-template-rows: repeat(7, minmax(0, 1fr));
-  row-gap: var(--h-gap);
-  font-size: 9.5px;
-  line-height: 1;
-  color: var(--nt-text-variant);
-}
-
-.h-days span {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 3px;
-  white-space: nowrap;
-}
-
-.h-weeks {
-  grid-column: 2;
-  grid-row: 2;
-  display: grid;
-  grid-template-columns: repeat(var(--h-cols, 53), minmax(0, 1fr));
-  column-gap: var(--h-gap);
-}
-
-.h-week {
-  display: flex;
-  flex-direction: column;
-  gap: var(--h-gap);
-  min-width: 0;
-}
-
-.h-strip .h-cell {
-  border-radius: var(--h-radius);
 }
 
 /* ---------- Which board shows for the chosen style ---------- */
 
-.ex-heat[data-style="auto"] .h-year-p {
+.ex-heat[data-style="year"] .h-year-p {
   display: flex;
 }
 
-.ex-heat[data-style="weeks"] .h-board.h-strip {
-  display: grid;
-}
-
 @container (min-width: 680px) {
-  .ex-heat[data-style="auto"] .h-year-p {
+  .ex-heat[data-style="year"] .h-year-p {
     display: none;
   }
 
-  .ex-heat[data-style="auto"] .h-year-l {
+  .ex-heat[data-style="year"] .h-year-l {
     display: flex;
   }
 }
@@ -470,14 +395,25 @@ button.b-range:focus-visible {
   }
 
   .h-year-p {
-    --h-ygap: 2px;
-    --h-ycolgap: 3px;
     --h-ylab: 20px;
-    --h-yh: 14px;
+    --h-ycolgap: 3px;
+    --h-ycell: 21px;
+    --h-ygap: 2px;
     --h-yr: 3.5px;
     --h-ylab-font: 9.5px;
     --h-ylab-line: 13px;
     --h-dnum-font: 9.5px;
+  }
+
+  .h-year-l {
+    --h-lgap: 3px;
+    --h-lcolgap: 3px;
+    --h-llab: 30px;
+    --h-lcell: 22px;
+    --h-lr: 4px;
+    --h-ldnum: 9.5px;
+    --h-llab-font: 10.5px;
+    margin-top: 15px;
   }
 
   .h-mgrid {
@@ -496,30 +432,7 @@ button.b-range:focus-visible {
     --h-mr: 3px;
   }
 
-  .h-board {
-    --h-gap: 2px;
-    --h-radius: 2.5px;
-    --h-lab: 22px;
-    --h-colgap: 6px;
-    row-gap: 5px;
-    margin-top: 15px;
-  }
-
-  .h-months {
-    height: 16px;
-  }
-
-  .h-months .h-mlab {
-    font-size: 10.5px;
-    line-height: 16px;
-  }
-
-  .h-days {
-    display: grid;
-    font-size: 10px;
-  }
-
-  .h-strip .h-cell.is-today {
+  .h-cell.is-today {
     --h-ri: 1px;
     --h-ro: 2.5px;
   }
@@ -560,13 +473,6 @@ button.b-range:focus-visible {
   }
 
   .h-year-l {
-    --h-lgap: 3px;
-    --h-lcolgap: 3px;
-    --h-llab: 30px;
-    --h-lh: 17px;
-    --h-lr: 4px;
-    --h-ldnum: 9.5px;
-    --h-llab-font: 10.5px;
     margin-top: 16px;
   }
 
@@ -586,31 +492,9 @@ button.b-range:focus-visible {
     --h-mr: 3.5px;
   }
 
-  .h-board {
-    --h-gap: 3px;
-    --h-radius: 3.5px;
-    --h-lab: 30px;
-    --h-colgap: 8px;
-    row-gap: 6px;
-    margin-top: 17px;
-  }
-
-  .h-months {
-    height: 17px;
-  }
-
-  .h-months .h-mlab {
-    font-size: 11.5px;
-    line-height: 17px;
-  }
-
-  .h-days {
-    font-size: 10.5px;
-  }
-
-  .h-strip .h-cell.is-today {
+  .h-cell.is-today {
     --h-ri: 1.5px;
-    --h-ro: 3.5px;
+    --h-ro: 3px;
   }
 
   .h-legend {
@@ -666,12 +550,11 @@ button.b-range:focus-visible {
     --h-lgap: 4px;
     --h-lcolgap: 4px;
     --h-llab: 36px;
-    --h-lh: 21px;
+    --h-lcell: 24px;
     --h-lr: 5px;
     --h-ldnum: 10px;
     --h-llab-font: 11.5px;
     margin-top: 18px;
-    max-width: 1100px;
   }
 
   .h-mgrid {
@@ -689,31 +572,9 @@ button.b-range:focus-visible {
     --h-mr: 4px;
   }
 
-  .h-board {
-    --h-gap: 4px;
-    --h-radius: 4.5px;
-    --h-lab: 38px;
-    --h-colgap: 10px;
-    row-gap: 6px;
-    margin-top: 19px;
-  }
-
-  .h-months {
-    height: 18px;
-  }
-
-  .h-months .h-mlab {
-    font-size: 12px;
-    line-height: 18px;
-  }
-
-  .h-days {
-    font-size: 11.5px;
-  }
-
-  .h-strip .h-cell.is-today {
+  .h-cell.is-today {
     --h-ri: 2px;
-    --h-ro: 4px;
+    --h-ro: 3.5px;
   }
 
   .h-legend {

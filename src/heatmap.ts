@@ -1,10 +1,10 @@
 // The yearly heatmap: the same card shell as the other home-page cards, with a title and range,
-// a quiet line, three stat tiles (done, active days, completion rate) and one of three boards —
-// the week strip (a column per week, Monday to Sunday down the rows), the year calendar (twelve
-// month columns by day, turned on its side on computers) or twelve small month calendars. The
-// four intensity steps come from the chosen palette; today wears an ink ring, future days a
-// faint outline, and hovering or tapping a square tells its day and count. The last twelve
-// months or a calendar year; a past year is picked through NextTodo's own menu.
+// a quiet line, three stat tiles (done, active days, completion rate) and one of two boards —
+// the year calendar (twelve month columns by day, turned on its side on computers) or twelve
+// small month calendars. The four intensity steps come from the chosen palette; today wears an
+// ink ring, future days a faint outline, and hovering or tapping a square tells its day and
+// count. The last twelve months or a calendar year; a past year is picked through NextTodo's
+// own menu.
 
 import { parseDay } from "./dates";
 import { count, h } from "./dom";
@@ -151,38 +151,6 @@ function monthsBoard(data: HeatData, t: HeatText, lang: Lang, summary: string): 
   return grid;
 }
 
-/** The classic strip for computers: one column per week, Monday at the top, months across the
- * top and Monday, Wednesday and Friday down the left. */
-function stripBoard(data: HeatData, t: HeatText, lang: Lang, summary: string): HTMLElement {
-  const cols = data.weeks.length;
-  const plot = h("div", "h-board h-strip");
-  plot.style.setProperty("--h-cols", String(cols));
-
-  const months = h("div", "h-months");
-  months.setAttribute("aria-hidden", "true");
-  data.labels.forEach((lab, i) => {
-    const label = h("span", `h-mlab${i % 2 === 1 ? " is-alt" : ""}`, t.months[lab.month]);
-    const span = Math.min(4, cols - lab.col);
-    label.style.gridColumn = `${lab.col + 1} / span ${span}`;
-    months.append(label);
-  });
-
-  const days = h("div", "h-days");
-  days.setAttribute("aria-hidden", "true");
-  for (let r = 0; r < 7; r++) days.append(h("span", undefined, r % 2 === 0 && r < 6 ? t.rowLabels[r / 2] : ""));
-
-  const weeks = h("div", "h-weeks");
-  weeks.setAttribute("role", "img");
-  weeks.setAttribute("aria-label", summary);
-  for (const week of data.weeks) {
-    const col = h("div", "h-week");
-    for (const cell of week) col.append(cellEl(cell, t, lang));
-    weeks.append(col);
-  }
-  plot.append(months, days, weeks);
-  return plot;
-}
-
 /** The yearly heatmap card. */
 export function renderHeat(o: HeatOptions): HTMLElement {
   const t = heatText(o.lang);
@@ -240,8 +208,6 @@ export function renderHeat(o: HeatOptions): HTMLElement {
   const summary = t.summary(range, data.total, data.activeDays, rate, data.bestStreak);
   if (o.style === "months") {
     card.append(monthsBoard(data, t, o.lang, summary));
-  } else if (o.style === "weeks") {
-    card.append(stripBoard(data, t, o.lang, summary));
   } else {
     card.append(yearPortrait(data, t, o.lang, summary), yearLandscape(data, t, o.lang, summary));
   }

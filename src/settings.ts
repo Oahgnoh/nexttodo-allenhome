@@ -1,6 +1,6 @@
-// Settings page: two sections behind the same switcher as the home page — Cards (each with its
+// Settings page: two sections behind the same switcher as the overview page — Cards (each with its
 // switch and a drag handle to order them) and Yearly heatmap (layout, palette and range) — all
-// kept in nt.storage. Changes take effect on the home page; there is no preview on this page.
+// kept in nt.storage. Changes take effect on the overview page; there is no preview on this page.
 // NextTodo's own rows, switches and segmented controls carry the settings; the sort handle and
 // the palette swatches are ours.
 
@@ -55,7 +55,7 @@ let modeSubEl: HTMLElement | null = null;
 let switches: Partial<Record<CardId, HTMLElement & { checked: boolean }>> = {};
 let settingsTab: "cards" | "heat" = "cards";
 
-/** The section switcher, built the way the home page builds its own: the host's segmented
+/** The section switcher, built the way the overview page builds its own: the host's segmented
  * control gets its options before it joins the page. */
 function buildTabs(): HTMLElement & { value: string } {
   const t = settingsText(nt.context.language);
@@ -357,7 +357,7 @@ function drawControls(): void {
   cards.replaceChildren(...rows);
   building = false;
 
-  // Heatmap layout: auto, year calendar, month calendars or week strip.
+  // Heatmap layout: one year calendar or twelve month calendars.
   const styleControl = segmented(t.styleRow, HEAT_STYLES, t.styleNames, prefs.style, (value) => {
     const next: HeatStyle = asStyle(value);
     if (next === prefs.style) return;

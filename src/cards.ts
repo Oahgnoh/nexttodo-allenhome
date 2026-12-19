@@ -1,5 +1,5 @@
 // The five cards the plugin's Cards tab shows, stacked in the order kept in the settings page,
-// and the signature that says when what the home page draws has changed.
+// and the signature that says when what the overview page draws has changed.
 
 import { renderCare, renderMonth, renderNext, renderProjects, renderWeek } from "./insight-cards";
 import type { Insights } from "./insights";
@@ -66,7 +66,7 @@ export interface ViewKey {
   lang: Lang;
 }
 
-/** Everything the home page draws from; a redraw is skipped while this is unchanged. */
+/** Everything the overview page draws from; a redraw is skipped while this is unchanged. */
 export function viewKey(v: ViewKey): string {
   return [
     v.prefs.order.join(","),

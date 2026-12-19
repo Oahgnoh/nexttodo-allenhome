@@ -1,4 +1,4 @@
-// The interface language, the two section names shared by the home page and its settings, and
+// The interface language, the two section names shared by the overview page and its settings, and
 // the one line the Cards section says when every card is switched off.
 
 export type Lang = "zh" | "en";
@@ -12,8 +12,8 @@ export interface TabText {
 
 export function tabText(lang: Lang): TabText {
   return lang === "en"
-    ? { label: "Home sections", cards: "Cards", heat: "Yearly heatmap" }
-    : { label: "主页分栏", cards: "卡片", heat: "年度热力图" };
+    ? { label: "Page sections", cards: "Cards", heat: "Yearly heatmap" }
+    : { label: "页面分区", cards: "卡片", heat: "年度热力图" };
 }
 
 export function emptyPage(lang: Lang): string {

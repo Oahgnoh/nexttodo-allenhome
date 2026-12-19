@@ -1,7 +1,7 @@
-/* Shared base for the plugin home page. Only NextTodo's public theme variables are used for
+/* Shared base for the plugin overview page. Only NextTodo's public theme variables are used for
    colour, type, corners and spacing, so the page follows the theme, light/dark and text size. */
 
-/* The plugin home page: every card sits in one reading column on the theme's surface — the
+/* The plugin overview page: every card sits in one reading column on the theme's surface — the
    heatmap and the five other cards share the same card shell and the same 820 px column,
    widening to a larger poster canvas on a large desktop window. */
 .home {
@@ -42,7 +42,7 @@
 }
 
 /* On a large desktop window NextTodo reports the wide layout and leaves the page a broad
-   column: the home page opens up from the 820 px poster column to a wider canvas, and the
+   column: the overview page opens up from the 820 px poster column to a wider canvas, and the
    cards follow through their own container queries (insights.css, heatmap.css). */
 @media (min-width: 1120px) {
   html[data-layout="wide"] .home {
@@ -53,7 +53,7 @@
 }
 
 /* NextTodo's per-card side margin (`--nt-card-margin`) belongs to the list under "Next", not
-   to the plugin's home page, so no card takes it here: every card fills the same column. */
+   to the plugin's overview page, so no card takes it here: every card fills the same column. */
 .home .ex-host {
   margin-inline: 0;
 }

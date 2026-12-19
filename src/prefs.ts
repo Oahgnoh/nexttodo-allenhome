@@ -1,8 +1,8 @@
-// What the user can choose for the plugin home page: which cards show in the Cards tab and in
-// what order, plus the yearly heatmap's range, layout and palette. Each choice is kept in
-// `nt.storage` under its own key, so the settings page and the home page agree on every device.
-// Keys carry a `home.` prefix so a device that also has the older "接下来" plugin keeps the two
-// sets of choices apart.
+// What the user can choose for the plugin's overview page: which cards show in the Cards tab and
+// in what order, plus the yearly heatmap's range, layout and palette. Each choice is kept in
+// `nt.storage` under its own key, so the settings page and the overview page agree on every
+// device. Keys carry a `home.` prefix so a device that also has the older "接下来" plugin keeps
+// the two sets of choices apart.
 
 import type { Json } from "@nexttodo/plugin";
 import {
@@ -73,6 +73,8 @@ export function asMode(value: unknown): Mode {
   return MODES.includes(value as Mode) ? (value as Mode) : DEFAULT_MODE;
 }
 
+/** Older versions stored "auto" (the year calendar) and "weeks" (the retired week strip); both
+ * fall back to the year calendar, while a stored "months" is kept. */
 export function asStyle(value: unknown): HeatStyle {
   return HEAT_STYLES.includes(value as HeatStyle) ? (value as HeatStyle) : DEFAULT_STYLE;
 }

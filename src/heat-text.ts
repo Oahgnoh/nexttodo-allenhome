@@ -11,8 +11,6 @@ export interface HeatText {
   monthWithYear: (year: number, month: number) => string;
   /** Monday first, full enough for a tooltip date. */
   weekdays: string[];
-  /** The three row labels down the left of the week strip: Monday, Wednesday and Friday. */
-  rowLabels: [string, string, string];
   /** The three stat tiles: total done, active days and the share of elapsed days that were active. */
   statTotal: string;
   statActive: string;
@@ -46,7 +44,6 @@ export function heatText(lang: Lang): HeatText {
       months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
       monthWithYear: (year, month) => `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month]} '${String(year).slice(2)}`,
       weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      rowLabels: ["Mon", "Wed", "Fri"],
       statTotal: "done",
       statActive: "active days",
       statRate: "completion",
@@ -72,7 +69,6 @@ export function heatText(lang: Lang): HeatText {
     months: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
     monthWithYear: (year, month) => `${String(year).slice(2)}年${month + 1}月`,
     weekdays: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
-    rowLabels: ["一", "三", "五"],
     statTotal: "项完成",
     statActive: "天活跃",
     statRate: "完成率",

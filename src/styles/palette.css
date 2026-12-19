@@ -1,14 +1,18 @@
-/* Six palettes for the yearly heatmap, each built from two of NextTodo's folder preset colours
-   so it follows the theme and dark mode: a soft anchor for the two lighter steps and a deep
-   anchor for the two rich ones. The settings swatches and the heatmap read the same variables. */
+/* Six palettes for the yearly heatmap, each built from two of NextTodo's folder preset colours so
+   it follows the theme and dark mode: a soft anchor for the two lighter steps and a deep anchor
+   for the two rich ones. The four steps are shared by the heatmap squares and the settings
+   swatches; the lighter ones lay the anchor over whatever ground is behind them, so light, dark
+   and glass all follow. */
 
 [data-palette="amber"] {
   --heat-soft: var(--nt-color-amber);
   --heat-deep: var(--nt-color-orange);
 }
 
+/* Yellow on its own turns olive once NextTodo darkens it for a light page, so the soft anchor
+   leans a little toward amber: a clear marigold yellow in both themes. */
 [data-palette="gold"] {
-  --heat-soft: var(--nt-color-yellow);
+  --heat-soft: color-mix(in srgb, var(--nt-color-yellow) 60%, var(--nt-color-amber));
   --heat-deep: var(--nt-color-amber);
 }
 
@@ -30,4 +34,11 @@
 [data-palette="rose"] {
   --heat-soft: var(--nt-color-pink);
   --heat-deep: var(--nt-color-red);
+}
+
+[data-palette] {
+  --heat-1: color-mix(in srgb, var(--heat-soft) 30%, transparent);
+  --heat-2: color-mix(in srgb, var(--heat-soft) 64%, transparent);
+  --heat-3: color-mix(in srgb, var(--heat-deep) 80%, transparent);
+  --heat-4: var(--heat-deep);
 }

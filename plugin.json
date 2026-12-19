@@ -1,17 +1,17 @@
 {
   "name": {
-    "zh": "主页",
-    "en": "Home"
+    "zh": "一览",
+    "en": "Overview"
   },
   "description": {
-    "zh": "插件主页：年度热力图、需要照看、未来 7 天、本周对比、项目投入、本月小结",
-    "en": "A home page: yearly heatmap, needs attention, next 7 days, this week, project focus and this month, sortable"
+    "zh": "一览页：年度热力图、需要照看、未来 7 天、本周对比、项目投入、本月小结",
+    "en": "An overview page: yearly heatmap, needs attention, next 7 days, this week, project focus and this month, sortable"
   },
   "author": {
     "name": "Oahgnoh",
     "url": "https://github.com/Oahgnoh"
   },
-  "version": "3.0.0",
+  "version": "3.1.0",
   "api": "1.2",
   "license": "MIT",
   "categories": [
@@ -29,8 +29,8 @@
     {
       "id": "home",
       "title": {
-        "zh": "主页",
-        "en": "Home"
+        "zh": "一览",
+        "en": "Overview"
       },
       "icon": "icon.svg",
       "file": "page.html"

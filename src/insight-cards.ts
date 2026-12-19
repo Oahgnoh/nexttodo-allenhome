@@ -1,4 +1,4 @@
-// The five action, structure and review cards on the plugin home page: what needs attention
+// The five action, structure and review cards on the plugin overview page: what needs attention
 // now, what falls due over the next seven days, how this week compares with the same point last
 // week, where the last 30 days of completions went by top-level folder, and how this month is
 // going. Each takes the shape of its own data — a solid alert band over a scrollable list, an

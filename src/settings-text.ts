@@ -28,7 +28,7 @@ export interface SettingsText {
 export function settingsText(lang: Lang): SettingsText {
   if (lang === "en") {
     return {
-      tabsLabel: "Home sections",
+      tabsLabel: "Page sections",
       tabCards: "Cards",
       tabHeat: "Yearly heatmap",
       cardsSection: "Cards",
@@ -40,14 +40,13 @@ export function settingsText(lang: Lang): SettingsText {
         month: { name: "This month", sub: "Done, active days and busiest day vs. the same point last month" },
       },
       cardsHint:
-        "Drag the handle on the left to reorder the cards, or focus it and press ↑ ↓. Cards switched off do not show in the Cards section of the plugin's home page.",
+        "Drag the handle on the left to reorder the cards, or focus it and press ↑ ↓. Cards switched off do not show in the Cards section of the overview page.",
       moveCard: (name) => `Reorder ${name}`,
       styleRow: "Layout",
-      styleNames: { auto: "Auto", months: "Months", weeks: "Weeks" },
+      styleNames: { year: "Year calendar", months: "Month calendars" },
       styleSub: {
-        auto: "Year calendar down the phone, across the computer",
-        months: "Twelve small month calendars, laid out by week",
-        weeks: "Horizontal strip: a column per week, seven rows",
+        year: "One board for the whole year: down the phone, across the computer",
+        months: "Twelve separate month calendars, a week to each row",
       },
       modeRow: "Range",
       modeNames: { rolling: "Rolling", year: "Calendar year" },
@@ -58,11 +57,11 @@ export function settingsText(lang: Lang): SettingsText {
       palTitle: "Palette",
       palSub: "Four steps of colour for the squares",
       paletteNames: { amber: "Amber", gold: "Gold", ocean: "Ocean", mint: "Mint", violet: "Violet", rose: "Rose" },
-      heatHint: "Layout, palette and range apply to the Yearly heatmap section of the home page.",
+      heatHint: "Layout, palette and range apply to the Yearly heatmap section of the overview page.",
     };
   }
   return {
-    tabsLabel: "主页分栏",
+    tabsLabel: "页面分区",
     tabCards: "卡片",
     tabHeat: "年度热力图",
     cardsSection: "卡片",
@@ -73,14 +72,13 @@ export function settingsText(lang: Lang): SettingsText {
       projects: { name: "项目投入", sub: "近 30 天完成按顶层文件夹分布" },
       month: { name: "本月小结", sub: "本月完成、活跃天数、最忙一天与上月同期" },
     },
-    cardsHint: "拖动左侧手柄调整卡片顺序，聚焦手柄后也可按 ↑ ↓ 移动；关掉的卡片不会显示在插件主页的「卡片」栏。",
+    cardsHint: "拖动左侧手柄调整卡片顺序，聚焦手柄后也可按 ↑ ↓ 移动；关掉的卡片不会显示在一览页的「卡片」栏。",
     moveCard: (name) => `调整「${name}」的顺序`,
     styleRow: "展示样式",
-    styleNames: { auto: "自动", months: "月历", weeks: "周历" },
+    styleNames: { year: "年历", months: "月历" },
     styleSub: {
-      auto: "手机竖排年历，电脑横版年历",
-      months: "12 个小月历，每月按周排布",
-      weeks: "横排周历，一列一周、周一至周日七行",
+      year: "一张全年总览：手机竖排，电脑横排",
+      months: "12 张独立小月历，每月按周排列",
     },
     modeRow: "显示范围",
     modeNames: { rolling: "滚动一年", year: "自然年" },
@@ -91,6 +89,6 @@ export function settingsText(lang: Lang): SettingsText {
     palTitle: "配色",
     palSub: "热力图方格的深浅四档",
     paletteNames: { amber: "琥珀橙", gold: "金盏黄", ocean: "湖蓝", mint: "薄荷绿", violet: "紫罗兰", rose: "玫瑰红" },
-    heatHint: "展示样式、配色和显示范围只作用于主页的「年度热力图」栏。",
+    heatHint: "展示样式、配色和显示范围只作用于一览页的「年度热力图」栏。",
   };
 }

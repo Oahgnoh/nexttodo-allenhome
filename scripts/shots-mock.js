@@ -7,7 +7,7 @@
 // same numbers. Folders carry preset colours (工作 blue, 生活 orange, 项目 purple, 财务 green; set
 // fcol=0 for uncoloured fallbacks), and `empty=1` clears tasks and completions for empty states.
 // Query: care/next/week/projects/month (0/1), dark, glass, lang, w, mode (rolling/year),
-// style (auto/months/weeks), palette (amber/gold/ocean/mint/violet/rose), tab (cards/heat),
+// style (year/months), palette (amber/gold/ocean/mint/violet/rose), tab (cards/heat),
 // order (comma-separated card ids), fcol (0/1), empty (0/1), page, stab (heat).
 (function () {
   var q = new URLSearchParams(location.search);
@@ -36,10 +36,10 @@
       "--nt-text-variant:" + (dark ? "#bfc9c2" : "#404944") + ";" +
       "--nt-radius:14px;--nt-card-backdrop:none;--nt-card-edge:none;";
 
-  // Folder presets, as the host exposes them: --nt-color-<name>, lighter in dark mode. Approximate
-  // accessible tones for the mock only; the plugin reads the host variables at runtime.
-  var PRESET_LIGHT = { red: "#dc2626", orange: "#ea580c", amber: "#d97706", yellow: "#ca8a04", lime: "#65a30d", green: "#16a34a", teal: "#0d9488", cyan: "#0891b2", blue: "#2563eb", indigo: "#4f46e5", purple: "#9333ea", pink: "#db2777", brown: "#92400e", gray: "#64748b" };
-  var PRESET_DARK = { red: "#f87171", orange: "#fb923c", amber: "#fbbf24", yellow: "#facc15", lime: "#a3e635", green: "#4ade80", teal: "#2dd4bf", cyan: "#22d3ee", blue: "#60a5fa", indigo: "#818cf8", purple: "#c084fc", pink: "#f472b6", brown: "#ca9a7b", gray: "#94a3b8" };
+  // Folder presets, as the host exposes them: --nt-color-<name>, taken from NextTodo's own presets and
+  // kept readable on the page (light ones darkened, dark ones lightened a touch) as the app does.
+  var PRESET_LIGHT = { red: "#f52027", orange: "#fb7c05", amber: "#ec9e00", yellow: "#beb10d", lime: "#86bf05", green: "#05b047", teal: "#0eb09e", cyan: "#03b5e4", blue: "#2071f3", indigo: "#5e44e6", purple: "#a23de4", pink: "#f43d99", brown: "#8c5c3a", gray: "#868686" };
+  var PRESET_DARK = { red: "#f52027", orange: "#fb7c05", amber: "#f1a201", yellow: "#e5d513", lime: "#96d507", green: "#05b047", teal: "#0eb09e", cyan: "#03b5e4", blue: "#2071f3", indigo: "#6750e7", purple: "#a23de4", pink: "#f43d99", brown: "#8e6040", gray: "#868686" };
   var presets = dark ? PRESET_DARK : PRESET_LIGHT;
   var colorVars = Object.keys(presets).map(function (k) { return "--nt-color-" + k + ":" + presets[k] + ";"; }).join("");
 
@@ -189,7 +189,7 @@
     "home.showProjects": q.get("projects") !== "0",
     "home.showMonth": q.get("month") !== "0",
     "home.heatMode": q.get("mode") || "rolling",
-    "home.heatStyle": q.get("style") || "auto",
+    "home.heatStyle": q.get("style") || "year",
     "home.heatPalette": q.get("palette") || "amber",
     "home.tab": q.get("tab") || "cards",
   };

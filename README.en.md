@@ -1,14 +1,14 @@
-# Home
+# Overview
 
-A **home page** of its own for NextTodo: two switcher tabs at the top — **Cards** and **Yearly heatmap**. The Cards tab holds five **action, structure and review cards** (Needs attention, Next 7 days, This week, Project focus, This month) that you can drag into order in settings; the heatmap tab is one full **Yearly heatmap** card. It takes no room in Next and only reads your tasks; every setting decides what the two tabs show, in which order and in which style.
+An **overview page** of its own for NextTodo: two switcher tabs at the top — **Cards** and **Yearly heatmap**. The Cards tab holds five **action, structure and review cards** (Needs attention, Next 7 days, This week, Project focus, This month) that you can drag into order in settings; the heatmap tab is one full **Yearly heatmap** card. It takes no room in Next and only reads your tasks; every setting decides what the two tabs show, in which order and in which style.
 
 [中文](README.md)
 
-![Home](docs/home-wide.png)
+![Overview](docs/home-wide.png)
 
 ## What it does
 
-- **A plugin home page**: an entry called “Home” sits before Settings in the sidebar (bottom bar on phones) and opens straight onto this page.
+- **A plugin overview page**: an entry called “Overview” sits before Settings in the sidebar (bottom bar on phones) and opens straight onto this page.
 - **Two tabs at the top**: the top of the page is NextTodo's own switcher — **Cards** and **Yearly heatmap** — and the tab you picked is remembered (`home.tab`), so the next visit opens on it. The two tabs are independent and share the same column and card shell.
 - **Cards** (all on by default, each switchable and draggable into any order in settings):
   - **Needs attention**: a full-width berry band at the top holds the title and total over three large counts — overdue, due today and blocked. Below sits every item in 48 px rows (four show at once, a slender scroll rail with a moving thumb marks the scroll, the footer says “scroll for all”, and scrolling to the end reaches every item): a 4 px urgency tick (berry for overdue, tangerine for due today, violet for blocked), the title with the folder's colour dot and name, and the due text on the right; tap a row to open the task, nothing is ticked off here.
@@ -16,20 +16,19 @@ A **home page** of its own for NextTodo: two switcher tabs at the top — **Card
   - **This week**: a quiet paper card. At the top right a capsule reads “vs. last week +50%” — done green when up, berry when down, neutral when level; under the title a line reads “18 done this week · 12 by now last week”. The body is seven pairs of slim columns, Monday to Sunday: **this week** in solid done green and **last week** in pale ink (the same weekday last week), both scaled to the shared maximum across the week; today's column wears a quiet wash and future days keep just the date and a dash. The footer carries a “This week / Last week” dot legend on the left and “Each day vs. the same weekday last week” on the right. Early in the week only the same point last week is used for the change, so a short week is not made to look like a drop.
   - **Project focus**: a quiet paper card. The total for the last 30 days sits at the top right, under it a slim share bar of the completions rolled up to the top-level folder (rounded segments about 12 px tall, sized by share), then a row-by-row list — folder colour dot, folder name, count and percentage (hairline-separated, with a full tooltip on hover). A subfolder counts toward its root (工作 › 汇报 goes into 工作). A folder with a colour of its own (a preset that follows the theme, or `#rrggbb`) uses it; folders without one take three steps of the done green, busiest deepest, while the rest merge into Other and completions without a folder sit with it in neutral grey. History follows the folder a task is in now.
   - **This month**: a solid done-green card (light mint with dark text in dark mode), “vs. last month +86%” at the top right, then the 96 px total and last month's comparison; three hairline-divided statistics hold active days, the daily average (done ÷ active days, to one decimal) and the busiest day (the earliest when tied). It is the only card on the page that keeps the big-number reading; the other cards use quieter shapes fitted to their own data.
-- **Yearly heatmap** (the whole second tab of the home page, and the second tab of settings):
+- **Yearly heatmap** (the whole second tab of the overview page, and the second tab of settings):
   - **Head**: the title and the range on the right — “Last 12 months” for the rolling range, “2026” for a calendar year (when past years have completions it opens NextTodo's own menu to pick one); below, the tagline “Every square is a day you kept going”; then three stat tiles — **done**, **active days** and **completion** (days with a completion ÷ elapsed days in the range) — with figures in the deep colour of the chosen palette on a faint wash.
-  - **Three layouts** (picked in settings, “Auto” by default):
-    - **Auto**: on phones the upright year calendar — twelve month columns by days 1–31, months on top and day numbers down the left; on computers the year calendar on its side — twelve month rows by 31 day columns, days 1–31 on top and months down the left; it grows with the card (about 21 px tall squares on a large screen).
-    - **Months**: twelve separate small month calendars, each aligned in seven weekday columns (always six rows, so the months line up); three across on phones, four at medium width, six on computers.
-    - **Weeks**: the classic week strip — a column per week (about 53), seven rows from Monday to Sunday, months across the top and “Mon / Wed / Fri” down the left from medium width up.
-  - **Squares show colour only, no numbers**: a fixed four-step ramp by that day's completions — 1, 2–3, 4–5, 6+ — light to deep from the chosen palette; a day with nothing done keeps a very pale wash; today wears a thin ink ring without changing its step; future days keep only the faintest outline; hover or tap any square to see its date and count (future squares say upcoming). The footer names the best streak once it is worth telling (2 days or more, otherwise “One square, one day”) and holds the five-step Less → More legend on the right.
-  - **Six vivid palettes**: Amber (default), Gold, Ocean, Mint, Violet and Rose. Each pairs two of NextTodo's folder presets (`--nt-color-*`) and blends them with the card's ground into four steps, so light, dark and glass themes all follow.
+  - **Two layouts** (picked in settings, “Year calendar” by default):
+    - **Year calendar**: one board for the whole year. On phones it stands upright — twelve month columns by days 1–31, months on top and day numbers down the left; on computers it lies across — twelve month rows by 31 day columns, days 1–31 on top and months down the left. Squares are **always square** (height follows width), never stretched into rectangles by the screen: about 20 px on phones and 21–24 px on computers, centred and growing with the card.
+    - **Month calendars**: twelve separate small month calendars, each aligned in seven weekday columns (always six rows, so the months line up); three across on phones, four at medium width, six on computers — squares stay square here too.
+  - **Squares show colour only, no numbers**: a fixed four-step ramp by that day's completions — 1, 2–3, 4–5, 6+ — stepping through the chosen palette's two anchors (30% → 64% → 80% → 100% solid, laid straight over the card ground), vivid and saturated rather than grey; a day with nothing done keeps a very pale neutral wash; today wears a thin ink ring without changing its step; future days keep only the faintest outline; hover or tap any square to see its date and count (future squares say upcoming). The footer names the best streak once it is worth telling (2 days or more, otherwise “One square, one day”) and holds the five-step Less → More legend on the right.
+  - **Six vivid palettes**: Amber (default), Gold, Ocean, Mint, Violet and Rose. Each pairs two of NextTodo's folder presets (`--nt-color-*`) — Gold's light anchor leans a little toward amber so the yellow never turns olive on a light page — and lays the four steps over the card ground, so light, dark and glass themes all follow.
   - **Two ranges**: **Rolling** (default; the twelve whole months ending with this month, no gaps, days after today only outlined faintly) and **Calendar year** (January to December, future days faint; past years with completions can be picked from the card).
-- **Follows the theme**: light, dark and glass adapt by themselves, with Chinese and English and layouts for phones and computers. On a large desktop window (NextTodo's wide layout with more than 1120 px of page width) the page opens onto a canvas of about 1120 px and the cards, type, squares and charts step up through their own container queries (the horizontal year calendar reaches about 21 px tall squares).
+- **Follows the theme**: light, dark and glass adapt by themselves, with Chinese and English and layouts for phones and computers. On a large desktop window (NextTodo's wide layout with more than 1120 px of page width) the page opens onto a canvas of about 1120 px and the cards, type, squares and charts step up through their own container queries (the year calendar reaches about 24 px squares).
 - **Settings**: only switches, ordering and choices, behind the same two NextTodo switcher tabs — **Cards** and **Yearly heatmap**:
   - **Cards**: five rows (Needs attention, Next 7 days, This week, Project focus, This month); each has a drag handle on the left (drag it, or focus it and press ↑ ↓ to reorder) and a switch on the right.
-  - **Yearly heatmap**: **Layout** (Auto / Months / Weeks, with the current layout's explanation under the row), **Range** (Rolling / Calendar year) and **Palette** (six swatches showing four preview dots and the name, the active one outlined in the theme colour, picked by tap or arrow keys).
-  - Order, switches and heatmap choices live in `nt.storage` and sync across your devices. There is no preview inside settings; open the home page to see the result.
+  - **Yearly heatmap**: **Layout** (Year calendar / Month calendars, with the current layout's explanation under the row), **Range** (Rolling / Calendar year) and **Palette** (six swatches showing four preview dots and the name, the active one outlined in the theme colour, picked by tap or arrow keys).
+  - Order, switches and heatmap choices live in `nt.storage` and sync across your devices. There is no preview inside settings; open the overview page to see the result.
 
 ## Screenshots
 
@@ -55,17 +54,17 @@ Large desktop window (1280 px, content widening to about 1120 px):
 
 ### Yearly heatmap
 
-| Computer (calendar year · auto horizontal year calendar) | Phone (rolling · auto upright year calendar) |
+| Computer (calendar year · year calendar across) | Phone (rolling · year calendar upright) |
 | :---: | :---: |
 | ![Yearly heatmap · computer](docs/heat-wide.png) | ![Yearly heatmap · phone](docs/heat-phone.png) |
 
-| Months (computer) | Weeks (computer) |
+| Month calendars (computer) | Month calendars (phone) |
 | :---: | :---: |
-| ![Yearly heatmap · months](docs/heat-months.png) | ![Yearly heatmap · weeks](docs/heat-weeks.png) |
+| ![Yearly heatmap · months](docs/heat-months.png) | ![Yearly heatmap · phone months](docs/heat-phone-months.png) |
 
-| Months (phone) | Ocean palette (computer) |
-| :---: | :---: |
-| ![Yearly heatmap · phone months](docs/heat-phone-months.png) | ![Yearly heatmap · ocean palette](docs/heat-ocean.png) |
+Ocean palette (computer):
+
+![Yearly heatmap · ocean palette](docs/heat-ocean.png)
 
 ### Settings
 
@@ -86,16 +85,16 @@ It checks for updates by itself after installing; you can also download `plugin.
 ## Notes
 
 - **Only your own tasks count**: your own folders, plus tasks in shared folders you can edit that are unassigned or assigned to you; hidden plugin folders and read-only shares are left out.
-- **How the heatmap counts**: the same completion records as the other cards — a done task's `done_at`, plus every recorded completion of a repeating task (deleted ones left out) — grouped by local calendar day. Rolling uses the month of today as its last month and covers twelve whole months back (from the 1st eleven months ago through the end of this month), with days after today only outlined faintly; Calendar year covers January 1 to December 31, future days faint, and can switch to past years with completions. Steps are fixed at 1, 2–3, 4–5 and 6+; the best streak is the longest run of consecutive days with a completion inside the range (future and out-of-range days break it); today and future days add nothing to the count; completion is active days ÷ elapsed days in the range (the whole year for a past year).
+- **How the heatmap counts**: the same completion records as the other cards — a done task's `done_at`, plus every recorded completion of a repeating task (deleted ones left out) — grouped by local calendar day. Rolling uses the month of today as its last month and covers twelve whole months back (from the 1st eleven months ago through the end of this month), with days after today only outlined faintly; Calendar year covers January 1 to December 31, future days faint, and can switch to past years with completions. Steps are fixed at 1, 2–3, 4–5 and 6+; the best streak is the longest run of consecutive days with a completion inside the range (future and out-of-range days break it); today and future days add nothing to the count; completion is active days ÷ elapsed days in the range (the whole year for a past year). A layout stored by an older version (“Auto” or “Weeks”) falls back to the Year calendar.
 - **How the cards count**: Needs attention and Next 7 days look only at open tasks (ready or waiting on a prerequisite). Next 7 days starts tomorrow and does not include today; it uses the current due date (a due date generated only after a prerequisite is done is not counted), and tapping a bar with tasks lists every task due that day (blocked ones are marked). This week starts on Monday and compares each day with the same weekday last week; both weeks' bars are scaled to the shared maximum over the seven days, and the change early in the week uses only the same point last week. Project focus counts completions by the same rule over the last 30 days (today included), rolls subfolders into their top-level folder and follows the folder a task is in now. This month uses the local calendar and compares with the 1st through the same day of last month (the month's last day when shorter); its daily average is done ÷ active days, to one decimal. Folder colours come from the folder settings: presets follow the theme and dark mode, custom colours stay as they are, and folders without one fall back to the semantic tones or the done-green steps.
 - **Large-screen layout**: follows NextTodo's `nt.context.layout` and the page's real width; when the page is wider than 1120 px in the wide layout it expands to a canvas of about 1120 px, keeping the cards in one column while type, squares and charts step up through their container queries; every other width keeps the 820 px column, with phones filling the content column.
-- **Not inside Next**: the plugin only adds its own home page and settings page; it does not touch the list or the top of Next.
+- **Not inside Next**: the plugin only adds its own overview page and settings page; it does not touch the list or the top of Next.
 - **Permissions**: `read` only, nothing is ever written; display choices (the open tab `home.tab`, each card's switch and order, the heatmap range `home.heatMode`, layout `home.heatStyle` and palette `home.heatPalette`) live in `nt.storage` and sync across your devices.
 - **Compatibility**: API 1.2, works on phones and computers.
 
 ## Versions
 
-Currently **v3.0.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) for the full history.
+Currently **v3.1.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases) for the full history.
 
 ## Development
 

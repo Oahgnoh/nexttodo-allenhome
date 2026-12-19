@@ -1,4 +1,4 @@
-// The plugin's home page: two sections behind a switcher at the top — Cards (Needs attention,
+// The plugin's overview page: two sections behind a switcher at the top — Cards (Needs attention,
 // Next 7 days, This week, Project focus and This month, in the order chosen in settings) and the
 // Yearly heatmap (its own range, layout and palette). It reads the user's own tasks only.
 import "./styles/palette.css";

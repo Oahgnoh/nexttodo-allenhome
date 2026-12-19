@@ -56,7 +56,6 @@ const SHOTS = [
   { file: "heat-wide.png", q: "w=1000&mode=year&tab=heat", w: 1000 },
   { file: "heat-phone.png", q: "w=362&mode=rolling&tab=heat", w: 362 },
   { file: "heat-months.png", q: "w=1000&mode=year&tab=heat&style=months", w: 1000 },
-  { file: "heat-weeks.png", q: "w=1000&mode=year&tab=heat&style=weeks", w: 1000 },
   { file: "heat-phone-months.png", q: "w=362&mode=rolling&tab=heat&style=months", w: 362 },
   { file: "heat-ocean.png", q: "w=1000&mode=year&tab=heat&palette=ocean", w: 1000 },
   { file: "settings.png", q: "page=settings&w=430", w: 430 },

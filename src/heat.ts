@@ -1,9 +1,9 @@
 // Completion history for the yearly heatmap: how many tasks were finished on each day, laid
-// out for three boards — the classic week strip, the twelve months by day (a vertical year
-// calendar on phones, turned on its side on computers) and twelve small month calendars — for
-// the last twelve months or for a calendar year, with fixed intensity levels.
+// out for two boards — a year calendar (twelve months by day, upright on phones and turned on
+// its side on computers) and twelve small month calendars — for the last twelve months or for
+// a calendar year, with fixed intensity levels.
 
-import { addDays, dayOf, daysBetween, mondayOf, parseDay } from "./dates";
+import { dayOf, parseDay } from "./dates";
 
 export type Mode = "rolling" | "year";
 
@@ -13,13 +13,15 @@ export const MODES: readonly Mode[] = ["rolling", "year"];
 /** The layout shown until the user picks another: the last twelve months, ending this month. */
 export const DEFAULT_MODE: Mode = "rolling";
 
-export type HeatStyle = "auto" | "months" | "weeks";
+/** Which board the heatmap draws: one year calendar (twelve months by day), or twelve small
+ * month calendars. */
+export type HeatStyle = "year" | "months";
 
 /** In the order the settings page offers them. */
-export const HEAT_STYLES: readonly HeatStyle[] = ["auto", "months", "weeks"];
+export const HEAT_STYLES: readonly HeatStyle[] = ["year", "months"];
 
-/** Auto: the year calendar, down the phone and across the computer. */
-export const DEFAULT_STYLE: HeatStyle = "auto";
+/** The year calendar, down the phone and across the computer. */
+export const DEFAULT_STYLE: HeatStyle = "year";
 
 export type HeatPalette = "amber" | "gold" | "ocean" | "mint" | "violet" | "rose";
 
@@ -82,10 +84,6 @@ export interface HeatData {
   mode: Mode;
   /** The twelve months drawn, in order. */
   months: HeatMonth[];
-  /** The week strip: one column per week, Monday first down each column. */
-  weeks: HeatCell[][];
-  /** The column each month starts in, in order. */
-  labels: Array<{ col: number; month: number }>;
   /** Completions from the first day of the range through today. */
   total: number;
   /** Days in the range with at least one completion. */
@@ -108,8 +106,7 @@ function mondayIndex(date: Date): number {
 /**
  * rolling: the twelve calendar months ending with the month of `today` — from the 1st of the
  *          month eleven months back through the end of this month, future days left faint.
- * year:    January to December of `year`, padded to whole weeks for the strip; days after today
- *          are faint and never counted.
+ * year:    January to December of `year`; days after today are faint and never counted.
  */
 export function buildHeat(mode: Mode, year: number, counts: Map<string, number>, today: string): HeatData {
   const now = parseDay(today);
@@ -129,7 +126,6 @@ export function buildHeat(mode: Mode, year: number, counts: Map<string, number>,
 
   const lastMonth = monthList[11];
   const displayEndDate = new Date(lastMonth.year, lastMonth.month + 1, 0);
-  const displayStart = dayOf(start);
   const displayEnd = dayOf(displayEndDate);
 
   const months: HeatMonth[] = monthList.map(({ year: y, month: m }) => {
@@ -151,36 +147,6 @@ export function buildHeat(mode: Mode, year: number, counts: Map<string, number>,
     for (let i = 0; i < slots.length; i += 7) weeks.push(slots.slice(i, i + 7));
     return { year: y, month: m, days, weeks };
   });
-
-  // The week strip spanning the whole range, padded to whole Monday-first weeks.
-  const stripStart = mondayOf(start);
-  const stripEnd = addDays(displayEndDate, 6 - mondayIndex(displayEndDate));
-  const cols = Math.round(daysBetween(dayOf(stripStart), dayOf(stripEnd)) / 7) + 1;
-  const labels = monthList.map(({ year: y, month: m }) => ({
-    col: Math.round(daysBetween(dayOf(stripStart), dayOf(new Date(y, m, 1))) / 7),
-    month: m,
-  }));
-  const weeks: HeatCell[][] = [];
-  const cursor = new Date(stripStart.getFullYear(), stripStart.getMonth(), stripStart.getDate());
-  for (let c = 0; c < cols; c++) {
-    const week: HeatCell[] = [];
-    for (let r = 0; r < 7; r++) {
-      const date = dayOf(cursor);
-      const out = date < displayStart || date > displayEnd;
-      const future = !out && date > today;
-      const count = out || future ? 0 : (counts.get(date) ?? 0);
-      week.push({
-        date,
-        count,
-        level: levelOf(count),
-        future,
-        out,
-        today: !out && date === today,
-      });
-      cursor.setDate(cursor.getDate() + 1);
-    }
-    weeks.push(week);
-  }
 
   // The range's totals, counting through today only (a past year counts whole).
   const countEnd = today < displayEnd ? today : displayEnd;
@@ -207,8 +173,6 @@ export function buildHeat(mode: Mode, year: number, counts: Map<string, number>,
   return {
     mode,
     months,
-    weeks,
-    labels,
     total,
     activeDays,
     bestStreak,
