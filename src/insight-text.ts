@@ -8,6 +8,8 @@ export interface InsightText {
   weekdays: string[];
   /** Single-character weekdays for the seven day tiles, Monday first (English keeps short names). */
   weekdaysNarrow: string[];
+  /** Short month names, January first, for the day lists. */
+  months: string[];
   care: {
     name: string;
     unit: (total: number) => string;
@@ -37,6 +39,20 @@ export interface InsightText {
     busiest: (weekday: string, count: number) => string;
     empty: string;
     dayTip: (weekday: string, count: number) => string;
+    /** Spoken hint on a day with tasks: "" opens its list. */
+    view: string;
+    /** Spoken label of the in-card list of a day's tasks. */
+    listRegion: string;
+    /** The list's heading: the day and how many fall due. */
+    listLabel: (date: string, count: number) => string;
+    /** Closes the list. */
+    collapse: string;
+    /** Spoken label of a task row and its hover title. */
+    open: (title: string) => string;
+    untitled: string;
+    unfiled: string;
+    /** Marks a task waiting on a prerequisite. */
+    waitingTag: string;
   };
   week: {
     name: string;
@@ -83,6 +99,7 @@ export function insightText(lang: Lang): InsightText {
     return {
       weekdays,
       weekdaysNarrow: weekdays,
+      months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
       care: {
         name: "Needs attention",
         unit: (total) => (total === 1 ? "item" : "items"),
@@ -107,10 +124,18 @@ export function insightText(lang: Lang): InsightText {
         name: "Next 7 days",
         totalBefore: "",
         totalAfter: (total) => (total === 1 ? " item" : " items"),
-        afterToday: "By due date · after today",
+        afterToday: "After today · tap a bar for tasks",
         busiest: (weekday, count) => `Busiest ${weekday} · ${fmt(count)} due`,
         empty: "Nothing due in the next 7 days",
         dayTip: (weekday, count) => (count > 0 ? `${weekday} · ${fmt(count)} due` : `${weekday} · none due`),
+        view: "view tasks",
+        listRegion: "Tasks due that day",
+        listLabel: (date, count) => `${date} · ${fmt(count)} ${count === 1 ? "task" : "tasks"} due`,
+        collapse: "Collapse",
+        open: (title) => `Open ${title}`,
+        untitled: "Untitled",
+        unfiled: "No folder",
+        waitingTag: "Blocked",
       },
       week: {
         name: "This week",
@@ -153,6 +178,7 @@ export function insightText(lang: Lang): InsightText {
   return {
     weekdays: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
     weekdaysNarrow: ["一", "二", "三", "四", "五", "六", "日"],
+    months: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
     care: {
       name: "需要照看",
       unit: () => "项",
@@ -177,10 +203,18 @@ export function insightText(lang: Lang): InsightText {
       name: "未来 7 天",
       totalBefore: "共 ",
       totalAfter: () => " 项",
-      afterToday: "按到期日统计 · 不含今天",
+      afterToday: "不含今天 · 点按柱子看当天待办",
       busiest: (weekday, count) => `最忙 ${weekday} · ${fmt(count)} 项`,
       empty: "未来 7 天没有安排",
       dayTip: (weekday, count) => (count > 0 ? `${weekday} · ${fmt(count)} 项到期` : `${weekday} · 没有到期`),
+      view: "查看当天待办",
+      listRegion: "当天到期的待办列表",
+      listLabel: (date, count) => `${date} · ${fmt(count)} 项到期`,
+      collapse: "收起",
+      open: (title) => `打开事项：${title}`,
+      untitled: "（无标题）",
+      unfiled: "未归入文件夹",
+      waitingTag: "等前置",
     },
     week: {
       name: "本周对比",

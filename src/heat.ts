@@ -1,7 +1,8 @@
 // Completion history for the heatmap: how many tasks were finished on each day, and the
-// twelve-month board (the last twelve months, or a calendar year) with fixed intensity levels.
+// standard board — a column per week, Monday to Sunday down the rows — for the last twelve
+// months or for a calendar year, with fixed intensity levels.
 
-import { parseDay } from "./dates";
+import { addDays, dayOf, daysBetween, mondayOf, parseDay } from "./dates";
 
 export type Mode = "rolling" | "year";
 
@@ -36,31 +37,26 @@ export function levelOf(count: number): number {
   return 4;
 }
 
-/* ---------- The twelve-month board ---------- */
+/* ---------- The standard board ---------- */
 
 export interface HeatCell {
   /** Local day, `YYYY-MM-DD`. */
   date: string;
-  /** Day of the month, 1–31. */
-  day: number;
   count: number;
   /** 0–4 fixed intensity. */
   level: number;
-  today: boolean;
   /** After today: drawn faint, never counted. */
   future: boolean;
+  /** Outside the range: keeps its slot, drawn as nothing. */
+  out: boolean;
+  today: boolean;
 }
 
-export interface HeatRow {
-  year: number;
-  /** 0–11. */
-  month: number;
-  /** One slot per day of the month, 1–31; null where the month has no such day. */
-  cells: Array<HeatCell | null>;
-}
-
-export interface HeatBoard {
-  rows: HeatRow[];
+export interface HeatGrid {
+  /** One column per week, Monday first down each column. */
+  weeks: HeatCell[][];
+  /** The column each month starts in, in order. */
+  labels: Array<{ col: number; month: number }>;
   /** Completions from the first day of the range through today. */
   total: number;
   /** Days in the range with at least one completion. */
@@ -70,54 +66,53 @@ export interface HeatBoard {
 }
 
 /**
- * rolling: the twelve calendar months ending with the month of `today`.
- * year:    January to December of `year`.
- * Days after today in the current month or year are marked `future`.
+ * rolling: 53 columns ending with the week of `today`; days after today are left out.
+ * year:    the calendar year `year`, padded to whole weeks; days outside the year are left out
+ *          and days after today are drawn faintly (future).
  */
-export function buildHeatBoard(
+export function buildHeatGrid(
   mode: Mode,
   year: number,
   counts: Map<string, number>,
   today: string,
-): HeatBoard {
-  const now = parseDay(today);
-  let startYear: number;
-  let startMonth: number;
+): HeatGrid {
+  const end = parseDay(today);
+  let start: Date;
+  let cols: number;
+
   if (mode === "rolling") {
-    startYear = now.getFullYear();
-    startMonth = now.getMonth() - 11;
-    while (startMonth < 0) {
-      startMonth += 12;
-      startYear -= 1;
-    }
+    start = addDays(mondayOf(end), -52 * 7);
+    cols = 53;
   } else {
-    startYear = year;
-    startMonth = 0;
+    const first = new Date(year, 0, 1);
+    const last = new Date(year, 11, 31);
+    start = mondayOf(first);
+    cols = Math.round(daysBetween(dayOf(start), dayOf(mondayOf(last))) / 7) + 1;
   }
 
-  const rows: HeatRow[] = [];
+  const weeks: HeatCell[][] = [];
+  const labels: Array<{ col: number; month: number }> = [];
   let total = 0;
   let activeDays = 0;
   let bestStreak = 0;
   let run = 0;
+  // One cursor day stepped forward, rather than a fresh Date for every cell.
+  const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
 
-  for (let i = 0; i < 12; i++) {
-    const monthIndex = startMonth + i;
-    const y = startYear + Math.floor(monthIndex / 12);
-    const month = ((monthIndex % 12) + 12) % 12;
-    const last = new Date(y, month + 1, 0).getDate();
-    const cells: Array<HeatCell | null> = [];
-    for (let day = 1; day <= 31; day++) {
-      if (day > last) {
-        cells.push(null);
-        continue;
+  for (let c = 0; c < cols; c++) {
+    const week: HeatCell[] = [];
+    for (let r = 0; r < 7; r++) {
+      const day = dayOf(cursor);
+      let out = false;
+      let future = false;
+      if (mode === "year") {
+        if (cursor.getFullYear() !== year) out = true;
+        else if (day > today) future = true;
+      } else if (day > today) {
+        out = true;
       }
-      const date = `${y}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      const future = date > today;
-      const count = future ? 0 : (counts.get(date) ?? 0);
-      if (future) {
-        run = 0;
-      } else {
+      const count = out || future ? 0 : (counts.get(day) ?? 0);
+      if (!out && !future) {
         total += count;
         if (count > 0) {
           activeDays += 1;
@@ -126,11 +121,15 @@ export function buildHeatBoard(
         } else {
           run = 0;
         }
+      } else if (!out) {
+        run = 0;
       }
-      cells.push({ date, day, count, level: levelOf(count), today: date === today, future });
+      week.push({ date: day, count, level: levelOf(count), future, out, today: day === today });
+      if (!out && cursor.getDate() === 1) labels.push({ col: c, month: cursor.getMonth() });
+      cursor.setDate(cursor.getDate() + 1);
     }
-    rows.push({ year: y, month, cells });
+    weeks.push(week);
   }
 
-  return { rows, total, activeDays, bestStreak };
+  return { weeks, labels, total, activeDays, bestStreak };
 }

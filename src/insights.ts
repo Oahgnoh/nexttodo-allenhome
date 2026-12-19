@@ -31,9 +31,23 @@ export interface CareBoard {
   total: number;
 }
 
+export interface NextItem {
+  id: string;
+  title: string;
+  folder: string;
+  /** The folder's own colour (a preset name or `#rrggbb`) when it has one. */
+  color: string | null;
+  /** Waiting on a prerequisite. */
+  waiting: boolean;
+  /** Due time, "HH:MM"; empty when none. */
+  time: string;
+}
+
 export interface NextDay {
   date: string;
   count: number;
+  /** Every task that makes up the day's count, by due time, then title and id. */
+  items: NextItem[];
 }
 
 export interface NextBoard {
@@ -176,7 +190,7 @@ export function analyzeInsights(
   // ---------- Next 7 days ----------
   const base = parseDay(today);
   const days: NextDay[] = [];
-  for (let i = 1; i <= 7; i++) days.push({ date: dayOf(addDays(base, i)), count: 0 });
+  for (let i = 1; i <= 7; i++) days.push({ date: dayOf(addDays(base, i)), count: 0, items: [] });
   const end = days[6].date;
   for (const task of tasks) {
     if (task.status !== "ready" && task.status !== "waiting") continue;
@@ -184,7 +198,29 @@ export function analyzeInsights(
     const due = task.due?.date;
     if (typeof due !== "string" || due <= today || due > end) continue;
     const index = daysBetween(today, due) - 1;
-    if (index >= 0 && index < 7) days[index].count += 1;
+    if (index < 0 || index >= 7) continue;
+    const folder =
+      task.folder_id !== null && task.folder_id !== undefined ? folderById.get(task.folder_id) : undefined;
+    days[index].count += 1;
+    days[index].items.push({
+      id: task.id,
+      title: task.title ?? "",
+      folder: folder?.name ?? "",
+      color: typeof folder?.color === "string" ? folder.color : null,
+      waiting: task.status === "waiting",
+      time: typeof task.due?.time === "string" ? task.due.time : "",
+    });
+  }
+  for (const day of days) {
+    day.items.sort((a, b) => {
+      if (a.time !== b.time) {
+        if (a.time === "") return 1;
+        if (b.time === "") return -1;
+        return a.time < b.time ? -1 : 1;
+      }
+      if (a.title !== b.title) return a.title < b.title ? -1 : 1;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
   }
   let nextTotal = 0;
   let peak = -1;
@@ -333,7 +369,14 @@ export function insightsSignature(i: Insights): string {
   const care = i.care.items
     .map((x) => [x.id, x.tone, x.days, x.time, x.title, x.folder, x.color ?? ""].join("~"))
     .join("^");
-  const next = i.next.days.map((d) => d.count).join(",");
+  const next = i.next.days
+    .map(
+      (d) =>
+        `${d.count}:${d.items
+          .map((x) => [x.id, x.title, x.folder, x.color ?? "", x.waiting ? 1 : 0, x.time].join("~"))
+          .join(";")}`,
+    )
+    .join(",");
   const week = i.week.days.map((d) => (d.count === null ? "x" : String(d.count))).join(",");
   const projects = i.projects.items.map((p) => [p.id, p.name, p.color ?? "", p.count].join("~")).join("^");
   const month = [

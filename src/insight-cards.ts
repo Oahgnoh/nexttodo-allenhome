@@ -9,7 +9,7 @@
 
 import { parseDay } from "./dates";
 import { count, h } from "./dom";
-import type { Insights } from "./insights";
+import type { Insights, NextDay, NextItem } from "./insights";
 import { insightText } from "./insight-text";
 import type { Lang } from "./strings";
 import { applyTones } from "./tones";
@@ -117,6 +117,33 @@ function foot(left: string, right: string): HTMLElement {
   return h("div", "b-foot", h("span", "l", left), h("span", "r", right));
 }
 
+/** Gives a bounded scroll window a quiet fade and a slender custom rail with a moving thumb that
+ * stays visible where the host hides native scrollbars (and overlay ones show only while
+ * scrolling). The scroller must already sit inside `wrap` with the `is-scrollable` layout room. */
+function wireRail(wrap: HTMLElement, scroller: HTMLElement): void {
+  wrap.classList.add("is-scrollable");
+  const fade = h("div", "b-fade");
+  fade.setAttribute("aria-hidden", "true");
+  const rail = h("div", "b-sbar");
+  rail.setAttribute("aria-hidden", "true");
+  const thumb = h("span", "b-sbar-thumb");
+  rail.append(thumb);
+  wrap.append(fade, rail);
+  const sync = (): void => {
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    const end = max <= 0 || scroller.scrollTop >= max - 1;
+    wrap.classList.toggle("is-end", end);
+    if (max <= 0) return;
+    const track = scroller.clientHeight;
+    const height = Math.max(18, Math.round((scroller.clientHeight / scroller.scrollHeight) * track));
+    const top = Math.round((scroller.scrollTop / max) * Math.max(0, track - height));
+    thumb.style.height = `${height}px`;
+    thumb.style.transform = `translateY(${top}px)`;
+  };
+  scroller.addEventListener("scroll", sync, { passive: true });
+  requestAnimationFrame(sync);
+}
+
 /** The change beside the week's hero figure: its label above, the percentage in a large green
  * (or red when down, neutral when level). */
 function deltaBlock(delta: number, label: string, text: (pct: number) => string): HTMLElement {
@@ -198,29 +225,8 @@ export function renderCare(o: InsightCardOptions): HTMLElement {
   scroller.tabIndex = 0;
   scroller.setAttribute("role", "region");
   scroller.setAttribute("aria-label", t.scrollLabel);
-  const wrap = h("div", `b-care-wrap${scrollable ? " is-scrollable" : ""}`, scroller);
-  if (scrollable) {
-    const fade = h("div", "b-fade");
-    fade.setAttribute("aria-hidden", "true");
-    const rail = h("div", "b-sbar");
-    rail.setAttribute("aria-hidden", "true");
-    const thumb = h("span", "b-sbar-thumb");
-    rail.append(thumb);
-    wrap.append(fade, rail);
-    const sync = (): void => {
-      const max = scroller.scrollHeight - scroller.clientHeight;
-      const end = max <= 0 || scroller.scrollTop >= max - 1;
-      wrap.classList.toggle("is-end", end);
-      if (max <= 0) return;
-      const track = scroller.clientHeight;
-      const height = Math.max(18, Math.round((scroller.clientHeight / scroller.scrollHeight) * track));
-      const top = Math.round((scroller.scrollTop / max) * Math.max(0, track - height));
-      thumb.style.height = `${height}px`;
-      thumb.style.transform = `translateY(${top}px)`;
-    };
-    scroller.addEventListener("scroll", sync, { passive: true });
-    requestAnimationFrame(sync);
-  }
+  const wrap = h("div", "b-care-wrap", scroller);
+  if (scrollable) wireRail(wrap, scroller);
 
   const main = h(
     "div",
@@ -232,10 +238,32 @@ export function renderCare(o: InsightCardOptions): HTMLElement {
   return host;
 }
 
+/** The day whose task list is open on the Next 7 days card, kept while the page redraws. */
+let openNextDay: string | null = null;
+const NEXT_PANEL_ID = "next-day-panel";
+
+/** The upward chevron that closes an open list. */
+function collapseIcon(): SVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2.4");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", "m6 15 6-6 6 6");
+  svg.append(p);
+  return svg;
+}
+
 /** Next 7 days: an ink card, the inverse of the paper ones (in dark mode it turns into a paper
  * card). Seven columns carry each day's due count above a cream bar scaled to the busiest day;
  * the peak takes a solid bar and a larger figure, an empty day a short dash, and the footer
- * names the busiest day. */
+ * names the busiest day. Every day with tasks is a button: tapping it opens that day's tasks
+ * right under the chart, each row opening the task in NextTodo. */
 export function renderNext(o: InsightCardOptions): HTMLElement {
   const all = insightText(o.lang);
   const t = all.next;
@@ -244,6 +272,7 @@ export function renderNext(o: InsightCardOptions): HTMLElement {
   card.append(head(t.name, totalSide(t.totalBefore, b.total, t.totalAfter)));
 
   if (b.total === 0) {
+    openNextDay = null;
     card.append(h("p", "ex-empty", t.empty));
     return host;
   }
@@ -251,7 +280,9 @@ export function renderNext(o: InsightCardOptions): HTMLElement {
   const peakDow = b.peak >= 0 ? all.weekdays[mondayIndex(b.days[b.peak].date)] : "";
   const max = b.peak >= 0 ? b.days[b.peak].count : 1;
   const week = h("div", "b-chart");
-  week.setAttribute("role", "list");
+  week.setAttribute("role", "group");
+  week.setAttribute("aria-label", t.name);
+  const cols: HTMLElement[] = [];
   for (let i = 0; i < b.days.length; i++) {
     const day = b.days[i];
     const date = parseDay(day.date);
@@ -259,10 +290,21 @@ export function renderNext(o: InsightCardOptions): HTMLElement {
     const zero = day.count === 0;
     const peak = i === b.peak;
     const tip = t.dayTip(dow, day.count);
-    const col = h("div", `b-day${peak ? " is-peak" : ""}${zero ? " is-zero" : ""}`);
+    const col = h(
+      zero ? "div" : "button",
+      `b-day${peak ? " is-peak" : ""}${zero ? " is-zero" : " b-day-btn"}`,
+    );
     col.title = tip;
-    col.setAttribute("role", "listitem");
-    col.setAttribute("aria-label", tip);
+    if (zero) {
+      col.setAttribute("role", "img");
+      col.setAttribute("aria-label", tip);
+    } else {
+      (col as HTMLButtonElement).type = "button";
+      col.dataset.date = day.date;
+      col.setAttribute("aria-expanded", "false");
+      col.setAttribute("aria-controls", NEXT_PANEL_ID);
+      col.setAttribute("aria-label", `${tip} · ${t.view}`);
+    }
     const cntEl = h("div", "b-cnt", count(day.count));
     const bar = h("span", "b-bar");
     if (!zero) bar.style.height = `${Math.max(10, Math.round((day.count / max) * 100))}%`;
@@ -271,30 +313,134 @@ export function renderNext(o: InsightCardOptions): HTMLElement {
     const dateEl = h("div", "b-date", String(date.getDate()));
     for (const part of [cntEl, area, dowEl, dateEl]) part.setAttribute("aria-hidden", "true");
     col.append(cntEl, area, dowEl, dateEl);
+    if (!zero) col.addEventListener("click", () => openDay(openNextDay === day.date ? null : day.date));
+    cols.push(col);
     week.append(col);
   }
-  card.append(week, foot(t.afterToday, b.peak >= 0 ? t.busiest(peakDow, b.days[b.peak].count) : ""));
+
+  // The day list: one panel under the chart, filled with the chosen day's tasks and collapsed
+  // away again (inert while closed, so its rows stay out of the tab order).
+  const panel = h("div", "b-next-panel");
+  panel.id = NEXT_PANEL_ID;
+  panel.setAttribute("role", "region");
+  panel.setAttribute("aria-label", t.listRegion);
+  const body = h("div", "b-next-body");
+  panel.append(h("div", "b-next-clip", body));
+
+  const rowOf = (item: NextItem): HTMLElement => {
+    const title = item.title || t.untitled;
+    const folder = item.folder || t.unfiled;
+    const row = h("button", "b-next-row");
+    row.type = "button";
+    row.title = t.open(title);
+    row.setAttribute("aria-label", `${t.open(title)} · ${folder}${item.waiting ? ` · ${t.waitingTag}` : ""}`);
+    const dot = h("i", "b-fdot");
+    dot.setAttribute("aria-hidden", "true");
+    setInk(dot, item.color);
+    row.append(
+      h(
+        "span",
+        "b-row-main",
+        h("span", "b-row-title", title),
+        h("span", "b-row-meta", dot, h("span", "b-row-folder", item.waiting ? `${folder} · ${t.waitingTag}` : folder)),
+      ),
+    );
+    if (item.time) row.append(h("span", "b-ntime", item.time));
+    row.append(chevron());
+    row.addEventListener("click", () => {
+      void nt.ui.open(item.id).catch(console.error);
+    });
+    return row;
+  };
+
+  const paint = (day: NextDay): void => {
+    const date = parseDay(day.date);
+    const wdLong = all.weekdays[(date.getDay() + 6) % 7];
+    const dateLabel =
+      o.lang === "zh"
+        ? `${date.getMonth() + 1}月${date.getDate()}日 ${wdLong}`
+        : `${wdLong}, ${all.months[date.getMonth()]} ${date.getDate()}`;
+    const close = h("button", "b-next-close");
+    close.type = "button";
+    close.setAttribute("aria-label", t.collapse);
+    close.title = t.collapse;
+    close.append(collapseIcon());
+    close.addEventListener("click", () => openDay(null));
+    const rows = h("div", "b-rows");
+    for (const item of day.items) rows.append(rowOf(item));
+    let list: HTMLElement = rows;
+    if (day.items.length > 4) {
+      const scroller = h("div", "b-next-scroll", rows);
+      scroller.tabIndex = 0;
+      scroller.setAttribute("aria-label", t.listRegion);
+      const wrap = h("div", "b-next-wrap", scroller);
+      wireRail(wrap, scroller);
+      list = wrap;
+    }
+    body.replaceChildren(
+      h("div", "b-next-head", h("span", "b-next-title", t.listLabel(dateLabel, day.count)), close),
+      list,
+    );
+  };
+
+  function openDay(date: string | null): void {
+    const day = date !== null ? b.days.find((d) => d.date === date && d.count > 0) : undefined;
+    const next = day ? day.date : null;
+    openNextDay = next;
+    for (const col of cols) {
+      const on = next !== null && col.dataset.date === next;
+      col.classList.toggle("is-open", on);
+      if (col.dataset.date) col.setAttribute("aria-expanded", on ? "true" : "false");
+    }
+    if (day) {
+      paint(day);
+      panel.classList.add("is-open");
+      panel.inert = false;
+      panel.removeAttribute("aria-hidden");
+    } else {
+      panel.classList.remove("is-open");
+      panel.inert = true;
+      panel.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  card.append(week, panel, foot(t.afterToday, b.peak >= 0 ? t.busiest(peakDow, b.days[b.peak].count) : ""));
+
+  // A day opened before the data changed stays open while it still has tasks.
+  const was = openNextDay;
+  openNextDay = null;
+  if (was) openDay(was);
+  else {
+    panel.inert = true;
+    panel.setAttribute("aria-hidden", "true");
+  }
   return host;
 }
 
-/** This week: a large hero figure beside the change against the same point last week, over
- * seven day tiles from Monday to Sunday. Today is the one solid done-green tile; future days
- * are outlined dashes. */
+/** This week: a solid tangerine band — the tone of today — holds the week's hero figure beside
+ * the change against the same point last week (a paper chip keeps the figure green, berry or
+ * neutral), over a paper body of seven day tiles from Monday to Sunday. Today is the one solid
+ * done-green tile; future days are outlined dashes. */
 export function renderWeek(o: InsightCardOptions): HTMLElement {
   const all = insightText(o.lang);
   const t = all.week;
   const b = o.insights.week;
   const { host, card } = cardHost(t.name, "ex-week", o.dark);
-  card.append(head(t.name, null));
-
   const capText = b.done > 0 ? `${t.cap} · ${t.prev(b.prevDone)}` : t.cap;
   const delta = b.done > 0 && b.delta !== null ? deltaBlock(b.delta, t.deltaLabel, t.delta) : null;
   card.append(
-    h("div", "b-week-hero", h("div", "b-week-main", hero(count(b.done), t.unit), cap(capText)), delta),
+    h(
+      "div",
+      "b-week-band",
+      head(t.name, null),
+      h("div", "b-week-hero", h("div", "b-week-main", hero(count(b.done), t.unit), cap(capText)), delta),
+    ),
   );
 
+  const body = h("div", "b-week-body");
   if (b.done === 0) {
-    card.append(h("p", "ex-empty", t.empty));
+    body.append(h("p", "ex-empty", t.empty));
+    card.append(body);
     return host;
   }
 
@@ -317,23 +463,28 @@ export function renderWeek(o: InsightCardOptions): HTMLElement {
     col.setAttribute("aria-label", tip);
     strip.append(col);
   }
-  card.append(strip);
+  body.append(strip);
+  card.append(body);
   return host;
 }
 
 /** Project focus: the last 30 days of completions by top-level folder — the three busiest
- * folders and everything else grouped. On a wide card, full-height blocks sized by share carry
- * their percentage, name and count in the folder's own colour (or the done-green step when it
- * has none; the tail is neutral). On a narrow card the blocks become a slender bar and a 2×2
- * legend keeps every figure. */
+ * folders and everything else grouped — set as a solid violet band (the tone of plans and
+ * structure) carrying the total over a paper body of folder-coloured blocks sized by share,
+ * each printing its percentage, name and count. On a narrow card the blocks become a slender
+ * bar and a 2×2 legend keeps every figure. */
 export function renderProjects(o: InsightCardOptions): HTMLElement {
   const t = insightText(o.lang).projects;
   const b = o.insights.projects;
   const { host, card } = cardHost(t.name, "ex-projects", o.dark);
-  card.append(head(t.name, null), hero(count(b.total), t.unit), cap(t.cap));
+  card.append(
+    h("div", "b-proj-band", head(t.name, null), h("div", "b-proj-main", hero(count(b.total), t.unit), cap(t.cap))),
+  );
 
+  const body = h("div", "b-proj-body");
   if (b.total === 0) {
-    card.append(h("p", "ex-empty", t.empty));
+    body.append(h("p", "ex-empty", t.empty));
+    card.append(body);
     return host;
   }
 
@@ -355,6 +506,7 @@ export function renderProjects(o: InsightCardOptions): HTMLElement {
     );
     if (!neutral) setInk(block, item.color);
     block.style.flex = `${(item.share * 100).toFixed(2)} 1 0`;
+    block.style.setProperty("--share", item.share.toFixed(4));
     blocks.append(block);
 
     const row = h(
@@ -369,7 +521,8 @@ export function renderProjects(o: InsightCardOptions): HTMLElement {
     row.firstElementChild?.setAttribute("aria-hidden", "true");
     legend.append(row);
   }
-  card.append(blocks, legend);
+  body.append(blocks, legend);
+  card.append(body);
   return host;
 }
 

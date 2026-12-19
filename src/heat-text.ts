@@ -7,6 +7,8 @@ export interface HeatText {
   months: string[];
   /** Monday first. */
   weekdays: string[];
+  /** The three row labels down the left of the board: Monday, Wednesday and Friday. */
+  rowLabels: [string, string, string];
   /** The unit after the big figure ("623 项完成" / "623 done"). */
   unit: string;
   rangeRolling: string;
@@ -36,6 +38,7 @@ export function heatText(lang: Lang): HeatText {
       name: "Completion heatmap",
       months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
       weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      rowLabels: ["Mon", "Wed", "Fri"],
       unit: "done",
       rangeRolling: "Last 12 months",
       yearName: (year) => String(year),
@@ -58,6 +61,7 @@ export function heatText(lang: Lang): HeatText {
     name: "完成热力图",
     months: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
     weekdays: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
+    rowLabels: ["一", "三", "五"],
     unit: "项完成",
     rangeRolling: "近 12 个月",
     yearName: (year) => `${year} 年`,

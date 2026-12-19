@@ -1,10 +1,11 @@
 /* The completion heatmap card: the same poster shell as the other home-page cards, with a big
-   total over a twelve-row calendar of squares — one row per month, one column per day of the
-   month. Every square reads the done tone: an empty day takes a quiet wash of the text colour,
-   a day with completions steps up through the done green (the fixed 1, 2–3, 4–5, 6+ buckets),
-   and today wears a thin ink ring that never changes its level. Future days stay as faint
-   outlines; days a month does not have are invisible placeholders. Cells scale with the card:
-   small rounded squares on a phone, large poster squares on the 820 px desktop column. */
+   total over the standard board — a column per week, Monday to Sunday down the rows, months
+   across the top and Monday, Wednesday and Friday down the left. Every square reads the done
+   tone: an empty day takes a quiet wash of the text colour, a day with completions steps up
+   through the done green (the fixed 1, 2–3, 4–5, 6+ buckets), and today wears a thin ink ring
+   that never changes its level. Future days stay as faint outlines; days outside the range are
+   invisible placeholders. Squares scale with the card: small rounded squares on a phone, larger
+   poster squares on the desktop column and the wide canvas. */
 
 /* ---------- Head: range / year control ---------- */
 
@@ -67,39 +68,87 @@ button.b-range:focus-visible {
   font-size: 72px;
 }
 
-/* ---------- The twelve-month board ---------- */
+/* ---------- The standard board ---------- */
 
-.h-grid {
-  --h-gap: 2px;
-  --h-lab: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--h-gap);
+.h-board {
+  --h-gap: 1px;
+  --h-radius: 1.5px;
+  --h-lab: 0px;
+  --h-colgap: 0px;
+  display: grid;
+  grid-template-columns: var(--h-lab) minmax(0, 1fr);
+  column-gap: var(--h-colgap);
+  row-gap: 4px;
   margin-top: 12px;
 }
 
-.h-row {
+.h-months {
+  grid-column: 2;
+  grid-row: 1;
   display: grid;
-  grid-template-columns: var(--h-lab) repeat(31, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--h-cols, 53), minmax(0, 1fr));
   column-gap: var(--h-gap);
-  align-items: center;
+  height: 15px;
 }
 
-.h-mon {
-  overflow: hidden;
+.h-mlab {
+  grid-row: 1;
+  overflow: visible;
   font-size: 10px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 15px;
   color: var(--nt-text-variant);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* On a phone the board drops the weekday gutter and every other month label, so the squares keep
+   their size; the remainder stay far enough apart to read. */
+@container (max-width: 479.98px) {
+  .h-mlab.is-alt {
+    display: none;
+  }
+}
+
+.h-days {
+  display: none;
+  grid-column: 1;
+  grid-row: 2;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  row-gap: var(--h-gap);
+  font-size: 9.5px;
+  line-height: 1;
+  color: var(--nt-text-variant);
+}
+
+.h-days span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 3px;
+  white-space: nowrap;
+}
+
+.h-weeks {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--h-cols, 53), minmax(0, 1fr));
+  column-gap: var(--h-gap);
+}
+
+.h-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--h-gap);
+  min-width: 0;
 }
 
 .h-cell {
   display: block;
   aspect-ratio: 1;
   min-width: 0;
-  border-radius: 2.5px;
+  border-radius: var(--h-radius);
   background: var(--ex-tint);
 }
 
@@ -119,12 +168,12 @@ button.b-range:focus-visible {
   background: var(--ov-done);
 }
 
-/* Days the month does not have: keep the column slot, draw nothing. */
+/* Days outside the range: keep the column slot, draw nothing. */
 .h-cell.is-out {
   visibility: hidden;
 }
 
-/* Days after today: only a hairline outline, so the rest of the month or year stays quiet. */
+/* Days after today: only a hairline outline, so the rest of the year stays quiet. */
 .h-cell.is-future {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--ex-rule-soft);
@@ -134,9 +183,15 @@ button.b-range:focus-visible {
 .h-cell.is-today {
   position: relative;
   z-index: 1;
-  box-shadow:
-    0 0 0 1.5px var(--nt-group),
-    0 0 0 3px var(--nt-text);
+  box-shadow: 0 0 0 1px var(--nt-text);
+}
+
+/* Any square with a day to tell lifts a hairline ring while pointed at. */
+.h-cell[data-tip]:hover {
+  position: relative;
+  z-index: 2;
+  outline: 1.5px solid var(--nt-text);
+  outline-offset: 1px;
 }
 
 /* ---------- Foot: note + legend ---------- */
@@ -198,24 +253,33 @@ button.b-range:focus-visible {
     font-size: 80px;
   }
 
-  .h-grid {
-    --h-gap: 2.5px;
-    --h-lab: 26px;
+  .h-board {
+    --h-gap: 2px;
+    --h-radius: 2.5px;
+    --h-lab: 22px;
+    --h-colgap: 6px;
+    row-gap: 5px;
     margin-top: 14px;
   }
 
-  .h-mon {
-    font-size: 10.5px;
+  .h-months {
+    height: 16px;
   }
 
-  .h-cell {
-    border-radius: 3.5px;
+  .h-mlab {
+    font-size: 10.5px;
+    line-height: 16px;
+  }
+
+  .h-days {
+    display: grid;
+    font-size: 10px;
   }
 
   .h-cell.is-today {
     box-shadow:
-      0 0 0 2px var(--nt-group),
-      0 0 0 4px var(--nt-text);
+      0 0 0 1px var(--nt-group),
+      0 0 0 2.5px var(--nt-text);
   }
 
   .h-legend {
@@ -240,24 +304,30 @@ button.b-range:focus-visible {
     font-size: 88px;
   }
 
-  .h-grid {
-    --h-gap: 4px;
-    --h-lab: 34px;
-    margin-top: 15px;
+  .h-board {
+    --h-gap: 3px;
+    --h-radius: 3.5px;
+    --h-lab: 30px;
+    --h-colgap: 8px;
   }
 
-  .h-mon {
+  .h-months {
+    height: 17px;
+  }
+
+  .h-mlab {
     font-size: 11.5px;
+    line-height: 17px;
   }
 
-  .h-cell {
-    border-radius: 5px;
+  .h-days {
+    font-size: 10.5px;
   }
 
   .h-cell.is-today {
     box-shadow:
-      0 0 0 2px var(--nt-group),
-      0 0 0 4.5px var(--nt-text);
+      0 0 0 1.5px var(--nt-group),
+      0 0 0 3.5px var(--nt-text);
   }
 
   .h-legend {
@@ -278,7 +348,7 @@ button.b-range:focus-visible {
 /* ---------- Large screens: the wide desktop canvas ---------- */
 
 /* On a large desktop window the card spreads to about 1120 px (insights.css), so the board
-   becomes a wall calendar: larger rounded squares with a wider gap and month gutter. */
+   becomes a wall calendar: larger rounded squares with a wider gap and weekday gutter. */
 
 @container (min-width: 1000px) {
   .ex-heat .b-hero b {
@@ -289,24 +359,32 @@ button.b-range:focus-visible {
     font-size: 13px;
   }
 
-  .h-grid {
-    --h-gap: 6px;
-    --h-lab: 44px;
-    margin-top: 18px;
+  .h-board {
+    --h-gap: 4px;
+    --h-radius: 4.5px;
+    --h-lab: 38px;
+    --h-colgap: 10px;
+    row-gap: 6px;
+    margin-top: 16px;
   }
 
-  .h-mon {
-    font-size: 13px;
+  .h-months {
+    height: 18px;
   }
 
-  .h-cell {
-    border-radius: 7px;
+  .h-mlab {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .h-days {
+    font-size: 11.5px;
   }
 
   .h-cell.is-today {
     box-shadow:
-      0 0 0 2.5px var(--nt-group),
-      0 0 0 6px var(--nt-text);
+      0 0 0 2px var(--nt-group),
+      0 0 0 4px var(--nt-text);
   }
 
   .h-legend {
