@@ -1,10 +1,10 @@
-/* The yearly heatmap card: the shared card shell with a title and range, a quiet line, three
-   stat tiles (done, active days, completion rate) and one of two boards — the year calendar
-   (twelve month columns by day, turned on its side on computers) or twelve small month
-   calendars. Squares are always square: every board sizes its columns evenly and lets the
-   height follow the width. The four intensity steps come from the chosen palette (see
-   palette.css); an empty day takes a quiet wash of the text colour, a day with completions
-   steps through four vivid steps, today wears an ink ring that never changes its level, future
+/* The yearly heatmap card: the shared card shell with a title and range, a quiet line beside a
+   make-a-card button, three stat tiles (done, active days, completion rate) and one of two
+   boards — the year calendar (twelve month columns by day, turned on its side on computers) or
+   twelve small month calendars. Squares are always square: every board sizes its columns evenly
+   and lets the height follow the width. The four intensity steps are hand-picked opaque colours
+   from the chosen palette (see palette.css), light or dark with the theme; an empty day takes a
+   quiet wash of the text colour, today wears an ink ring that never changes its level, future
    days stay faint outlines and days outside the range are invisible slots. */
 
 /* ---------- Head: range / year control, tagline, stats ---------- */
@@ -60,11 +60,62 @@ button.b-range:focus-visible {
   opacity: 0.65;
 }
 
+.h-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: 28px;
+  margin-top: 4px;
+}
+
 .h-tag {
-  margin: 3px 0 0;
+  margin: 0;
+  min-width: 0;
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--nt-text-variant);
+}
+
+/* Make a share card: a quiet pill in the palette's own deep colour beside the tagline. */
+.h-make {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  margin: -3px 0;
+  padding: 0 9px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--heat-4) 11%, transparent);
+  color: var(--heat-deep);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.h-make svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.h-make:hover {
+  background: color-mix(in srgb, var(--heat-4) 18%, transparent);
+}
+
+.h-make:active {
+  background: color-mix(in srgb, var(--heat-4) 24%, transparent);
+}
+
+.h-make:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 1px;
 }
 
 .h-stats {
@@ -372,6 +423,23 @@ button.b-range:focus-visible {
     font-size: 12px;
   }
 
+  .h-sub {
+    min-height: 30px;
+    margin-top: 5px;
+  }
+
+  .h-make {
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px 0 9px;
+    font-size: 12px;
+  }
+
+  .h-make svg {
+    width: 14px;
+    height: 14px;
+  }
+
   .h-stats {
     gap: 8px;
     margin-top: 13px;
@@ -527,6 +595,22 @@ button.b-range:focus-visible {
     font-size: 13px;
   }
 
+  .h-sub {
+    min-height: 32px;
+    margin-top: 6px;
+  }
+
+  .h-make {
+    height: 32px;
+    padding: 0 13px 0 10px;
+    font-size: 12.5px;
+  }
+
+  .h-make svg {
+    width: 15px;
+    height: 15px;
+  }
+
   .h-stats {
     gap: 10px;
     max-width: 620px;
@@ -593,7 +677,247 @@ button.b-range:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button.b-range {
+  button.b-range,
+  .h-make {
+    transition: none;
+  }
+}
+
+/* ---------- The share-card dialog (a poster made from the current heatmap) ---------- */
+
+html.hcard-open,
+html.hcard-open body {
+  overflow: hidden;
+}
+
+.hcard {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  /* Scrim and shadows are written by the dialog's script for the light or dark theme. */
+  background: var(--hc-scrim);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  font-family: var(--nt-font);
+  color: var(--nt-text);
+  animation: hcard-fade 0.16s ease-out;
+}
+
+.hcard,
+.hcard *,
+.hcard *::before,
+.hcard *::after {
+  box-sizing: border-box;
+}
+
+.hcard-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  border-radius: calc(var(--nt-radius, 14px) + 6px);
+  background: var(--nt-group);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--nt-text) 10%, transparent),
+    var(--hc-shadow);
+  outline: none;
+  overflow: hidden;
+  animation: hcard-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hcard-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px 10px 8px 20px;
+}
+
+.hcard-titles {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.hcard-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--nt-text);
+}
+
+.hcard-hint {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--nt-text-variant);
+}
+
+.hcard-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nt-text-variant);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.hcard-close:hover {
+  background: color-mix(in srgb, var(--nt-text) 7%, transparent);
+  color: var(--nt-text);
+}
+
+.hcard-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.hcard-stage {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: 2px 20px 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--nt-text) 5%, transparent);
+  overflow: auto;
+}
+
+.hcard-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(58vh, 620px);
+  border-radius: 10px;
+  box-shadow: var(--hc-img-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hcard-actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 0 20px 18px;
+}
+
+.hcard-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nt-text) 7%, transparent);
+  color: var(--nt-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+.hcard-btn svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+.hcard-btn:hover {
+  background: color-mix(in srgb, var(--nt-text) 11%, transparent);
+}
+
+.hcard-btn:active {
+  transform: scale(0.985);
+}
+
+.hcard-btn.is-primary {
+  background: var(--nt-primary);
+  color: var(--hc-on-primary);
+}
+
+.hcard-btn.is-primary:hover {
+  background: color-mix(in srgb, var(--nt-primary) 86%, var(--nt-text));
+}
+
+.hcard-close:focus-visible,
+.hcard-btn:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+
+@keyframes hcard-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hcard-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@media (max-width: 420px) {
+  .hcard {
+    padding: 10px;
+  }
+
+  .hcard-dialog {
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+
+  .hcard-head {
+    padding: 13px 8px 6px 16px;
+  }
+
+  .hcard-stage {
+    margin: 2px 16px 12px;
+    padding: 10px;
+    border-radius: 14px;
+  }
+
+  .hcard-img {
+    max-height: min(54vh, 560px);
+  }
+
+  .hcard-actions {
+    padding: 0 16px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hcard,
+  .hcard-dialog {
+    animation: none;
+  }
+
+  .hcard-close,
+  .hcard-btn {
     transition: none;
   }
 }

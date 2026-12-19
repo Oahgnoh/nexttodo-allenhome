@@ -1,7 +1,6 @@
 // The plugin's overview page: two sections behind a switcher at the top — Cards (Needs attention,
 // Next 7 days, This week, Project focus and This month, in the order chosen in settings) and the
 // Yearly heatmap (its own range, layout and palette). It reads the user's own tasks only.
-import "./styles/palette.css";
 import "./styles/base.css";
 import "./styles/insights.css";
 import "./styles/heatmap.css";
@@ -239,6 +238,9 @@ nt.on("data", () => {
 nt.on("context", () => {
   applyLayout();
   refresh();
+  // A language, light/dark or text-size change redraws the cards even when the day and the
+  // numbers have not moved.
+  if (insights) draw();
 });
 // Timers can be throttled or missed across sleep: catch up as soon as the page is seen or focused again.
 document.addEventListener("visibilitychange", () => {

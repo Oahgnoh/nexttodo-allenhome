@@ -206,7 +206,7 @@
       layout: W >= 700 ? "wide" : "narrow",
       can: {
         notify: false, notifyActions: false, notifyWindow: false,
-        paste: false, share: false, vibrate: false, keepAwake: false,
+        paste: false, share: q.get("canShare") === "1", vibrate: false, keepAwake: false,
       },
     },
     on: function () { return function () {}; },
@@ -231,9 +231,28 @@
       choose: function () { return Promise.resolve(undefined); },
       dialog: function () { return Promise.resolve(undefined); },
       notify: function () { return Promise.resolve(); },
-      toast: function () { return Promise.resolve(); },
+      toast: function (text) { window.__toasts.push(text); return Promise.resolve(); },
+    },
+    files: {
+      save: function (file, name) { window.__saved = { name: name, size: file.size, type: file.type, blob: file }; return Promise.resolve(); },
+      open: function () { return Promise.resolve([]); },
+      read: function () { return Promise.resolve(new Blob()); },
+      attach: function () { return Promise.resolve("att"); },
+    },
+    device: {
+      copy: function () { return Promise.resolve(); },
+      share: function (data) { window.__shared = data; return Promise.resolve(); },
+      storage: {
+        get: function (key) { return Promise.resolve(store["dev:" + key]); },
+        set: function (key, value) { store["dev:" + key] = value; return Promise.resolve(); },
+        remove: function (key) { delete store["dev:" + key]; return Promise.resolve(); },
+        keys: function () { return Promise.resolve(Object.keys(store)); },
+      },
     },
   };
+  window.__toasts = [];
+  window.__saved = null;
+  window.__shared = null;
 
   // Report the drawn height in the title so the shooter can crop exactly.
   function measure() {

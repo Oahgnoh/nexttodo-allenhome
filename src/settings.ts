@@ -4,9 +4,9 @@
 // NextTodo's own rows, switches and segmented controls carry the settings; the sort handle and
 // the palette swatches are ours.
 
-import "./styles/palette.css";
 import "./settings.css";
 import { h } from "./dom";
+import { applyPalette } from "./palettes";
 import {
   asMode,
   asPalette,
@@ -144,9 +144,11 @@ function syncPalette(t: SettingsText = settingsText(nt.context.language)): void 
     });
     palGrid.replaceChildren(...buttons);
   }
+  const dark = nt.context.theme?.dark === true;
   for (const btn of buttons) {
     const p = btn.dataset.palette as HeatPalette;
     const on = p === prefs.palette;
+    applyPalette(btn, p, dark);
     btn.classList.toggle("is-on", on);
     btn.setAttribute("aria-checked", String(on));
     btn.tabIndex = on ? 0 : -1;
@@ -465,6 +467,8 @@ palGrid.addEventListener("keydown", (e) => {
 
 nt.on("context", () => {
   if (nt.context.language !== controlsKey) drawControls();
+  // Light and dark have their own four steps: repaint the swatches when the theme flips.
+  syncPalette();
 });
 
 drawTabs();

@@ -31,10 +31,40 @@ export interface HeatText {
   completed: (n: number) => string;
   nothing: string;
   upcoming: string;
+  /** The plugin's name, on the share card. */
+  brand: string;
+  /** The button on the heatmap card that makes the share card. */
+  makeCard: string;
+  makeCardAria: string;
+  /** The share-card dialog and its buttons. */
+  cardTitle: string;
+  cardHint: string;
+  cardClose: string;
+  cardSave: string;
+  cardShare: string;
+  cardPreview: string;
+  cardSaved: string;
+  cardFailed: string;
+  cardShareFailed: string;
+  /** Copy on the share card itself. */
+  posterKicker: string;
+  posterEyebrow: string;
+  posterActive: string;
+  posterRate: string;
+  posterStreak: string;
+  posterDay: string;
+  posterAsOf: (today: string) => string;
+  shareText: (total: number, activeDays: number) => string;
 }
 
 const fmt = (n: number): string => n.toLocaleString("en-US");
 const dayWord = (n: number): string => (n === 1 ? "day" : "days");
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function ymd(today: string): [number, number, number] {
+  const [y, m, d] = today.split("-").map(Number);
+  return [y, (m || 1) - 1, d || 1];
+}
 
 export function heatText(lang: Lang): HeatText {
   if (lang === "en") {
@@ -61,6 +91,30 @@ export function heatText(lang: Lang): HeatText {
       completed: (n) => `${fmt(n)} done`,
       nothing: "nothing done",
       upcoming: "upcoming",
+      brand: "Overview",
+      makeCard: "Share card",
+      makeCardAria: "Make a yearly heatmap card to share",
+      cardTitle: "Yearly heat card",
+      cardHint: "Made in your current layout and palette — save it to share",
+      cardClose: "Close",
+      cardSave: "Save image",
+      cardShare: "Share",
+      cardPreview: "Yearly heat card preview",
+      cardSaved: "Image saved",
+      cardFailed: "Could not save the image — please try again",
+      cardShareFailed: "Could not open sharing — please try again",
+      posterKicker: "Yearly heat",
+      posterEyebrow: "Total completed",
+      posterActive: "Active days",
+      posterRate: "Completion rate",
+      posterStreak: "Best streak",
+      posterDay: "days",
+      posterAsOf: (today) => {
+        const [y, m, d] = ymd(today);
+        return `As of ${MONTHS_EN[m]} ${d}, ${y}`;
+      },
+      shareText: (total, activeDays) =>
+        `My yearly heatmap: ${fmt(total)} done on ${fmt(activeDays)} active ${activeDays === 1 ? "day" : "days"}.`,
     };
   }
   return {
@@ -86,5 +140,28 @@ export function heatText(lang: Lang): HeatText {
     completed: (n) => `完成 ${fmt(n)} 项`,
     nothing: "没有完成",
     upcoming: "还未到来",
+    brand: "一览",
+    makeCard: "生成卡片",
+    makeCardAria: "生成年度热力卡片分享",
+    cardTitle: "年度热力卡片",
+    cardHint: "已按当前样式与配色生成，保存即可分享",
+    cardClose: "关闭",
+    cardSave: "保存图片",
+    cardShare: "分享",
+    cardPreview: "年度热力卡片预览",
+    cardSaved: "图片已保存",
+    cardFailed: "保存失败，请重试",
+    cardShareFailed: "分享失败，请重试",
+    posterKicker: "年度热力",
+    posterEyebrow: "年度累计完成",
+    posterActive: "活跃天数",
+    posterRate: "完成率",
+    posterStreak: "最长连续",
+    posterDay: "天",
+    posterAsOf: (today) => {
+      const [y, m, d] = ymd(today);
+      return `截至 ${y}年${m + 1}月${d}日`;
+    },
+    shareText: (total, activeDays) => `我的年度热力：完成 ${fmt(total)} 项，${fmt(activeDays)} 天有完成。`,
   };
 }

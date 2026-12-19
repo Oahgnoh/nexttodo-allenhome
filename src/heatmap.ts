@@ -9,8 +9,10 @@
 import { parseDay } from "./dates";
 import { count, h } from "./dom";
 import { buildHeat, type HeatCell, type HeatData, type HeatMonth, type HeatPalette, type HeatStyle, type Mode } from "./heat";
+import { showHeatCard } from "./heat-card";
 import { heatText, type HeatText } from "./heat-text";
 import { cardHost } from "./insight-cards";
+import { applyPalette } from "./palettes";
 import type { Lang } from "./strings";
 
 export interface HeatOptions {
@@ -42,6 +44,35 @@ function chevron(): SVGElement {
   const p = document.createElementNS(ns, "path");
   p.setAttribute("d", "m6 9 6 6 6-6");
   svg.append(p);
+  return svg;
+}
+
+/** A little picture frame: the make-a-card button's mark. */
+function pictureIcon(): SVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.9");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const frame = document.createElementNS(ns, "rect");
+  frame.setAttribute("x", "3");
+  frame.setAttribute("y", "4.5");
+  frame.setAttribute("width", "18");
+  frame.setAttribute("height", "15");
+  frame.setAttribute("rx", "3.2");
+  const dot = document.createElementNS(ns, "circle");
+  dot.setAttribute("cx", "8.4");
+  dot.setAttribute("cy", "9.6");
+  dot.setAttribute("r", "1.4");
+  dot.setAttribute("fill", "currentColor");
+  dot.setAttribute("stroke", "none");
+  const hills = document.createElementNS(ns, "path");
+  hills.setAttribute("d", "m4.2 17 4.6-4.4 3.6 3.4 2.6-2.5 4.8 4.2");
+  svg.append(frame, dot, hills);
   return svg;
 }
 
@@ -88,7 +119,8 @@ function yearPortrait(data: HeatData, t: HeatText, lang: Lang, summary: string):
   const head = h("div", "h-yline h-yhead");
   head.setAttribute("aria-hidden", "true");
   head.append(h("span", "h-ycorner"));
-  data.months.forEach((m, i) => head.append(h("span", "h-mlab", monthTitle(m, i, data.mode, t))));
+  // Twelve columns leave ~20 px a label: month names only, so none is ever cut off.
+  data.months.forEach((m) => head.append(h("span", "h-mlab", t.months[m.month])));
   grid.append(head);
 
   for (let d = 0; d < 31; d++) {
@@ -118,9 +150,10 @@ function yearLandscape(data: HeatData, t: HeatText, lang: Lang, summary: string)
   for (let d = 0; d < 31; d++) head.append(h("span", "h-dnum", String(d + 1)));
   grid.append(head);
 
-  data.months.forEach((m, i) => {
+  data.months.forEach((m) => {
     const row = h("div", "h-yline");
-    const label = h("span", "h-mlab h-ymlab", monthTitle(m, i, data.mode, t));
+    // The month gutter is 30 px wide, so the short month name is the one that always fits.
+    const label = h("span", "h-mlab h-ymlab", t.months[m.month]);
     label.setAttribute("aria-hidden", "true");
     row.append(label);
     for (let d = 0; d < 31; d++) {
@@ -161,6 +194,7 @@ export function renderHeat(o: HeatOptions): HTMLElement {
   const { host, card } = cardHost(t.name, "ex-heat", o.dark);
   card.dataset.style = o.style;
   card.dataset.palette = o.palette;
+  applyPalette(card, o.palette, o.dark);
 
   // Head: the card's name, and the range — a menu button in calendar-year mode when past years
   // have completions to switch to.
@@ -186,7 +220,9 @@ export function renderHeat(o: HeatOptions): HTMLElement {
     rangeEl = h("span", "b-range is-static", range);
   }
   card.append(h("div", "b-head", h("span", "b-title", t.name), rangeEl));
-  card.append(h("p", "h-tag", t.tagline));
+  const sub = h("div", "h-sub");
+  sub.append(h("p", "h-tag", t.tagline));
+  card.append(sub);
 
   const stat = (value: string, label: string): HTMLElement =>
     h("div", "h-stat", h("b", undefined, value), h("span", undefined, label));
@@ -204,6 +240,25 @@ export function renderHeat(o: HeatOptions): HTMLElement {
     card.append(h("p", "ex-empty", t.empty));
     return host;
   }
+
+  // Make a share card of this year, as the current layout, palette and range show it.
+  const makeBtn = h("button", "h-make");
+  makeBtn.type = "button";
+  makeBtn.setAttribute("aria-label", t.makeCardAria);
+  makeBtn.append(pictureIcon(), document.createTextNode(t.makeCard));
+  makeBtn.addEventListener("click", () => {
+    showHeatCard({
+      data,
+      mode: o.mode,
+      style: o.style,
+      palette: o.palette,
+      today: o.today,
+      range,
+      lang: o.lang,
+      dark: o.dark,
+    });
+  });
+  sub.append(makeBtn);
 
   const summary = t.summary(range, data.total, data.activeDays, rate, data.bestStreak);
   if (o.style === "months") {
