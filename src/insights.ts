@@ -109,8 +109,7 @@ export interface Insights {
 /**
  * `today` is the local day (`YYYY-MM-DD`), `counts` maps each day to completions on record.
  * Needs attention is capped later by the card; the board keeps the whole list so the card can
- * say how many are left out. Overdue and due today follow the overview strip's rule (open ready
- * or waiting tasks with a due date, of the user's own); a waiting task not already overdue or
+ * say how many are left out. Overdue and due today follow the same rule as Next: open ready or waiting tasks with a due date, of the user's own; a waiting task not already overdue or
  * due today is blocked by its prerequisite.
  */
 export function analyzeInsights(

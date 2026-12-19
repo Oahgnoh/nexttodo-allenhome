@@ -1,44 +1,8 @@
-/* Shared base for the overview strip. Only NextTodo's public theme variables are used for colour,
-   type, corners and spacing, so the strip follows the theme, light/dark, accent and text size. */
-
-.nv,
-.nv *,
-.nv *::before,
-.nv *::after {
-  box-sizing: border-box;
-}
-
-.nv {
-  /* The strip measures itself, not the window: `cqw` sizes follow the panel's own width. */
-  container-type: inline-size;
-  /* Sits where NextTodo's own cards sit: inset or edge to edge as the app's cards are. */
-  margin-inline: var(--nt-card-margin, 0px);
-  min-width: 0;
-  color: var(--nt-text);
-  font-family: var(--nt-font);
-  /* Labels, captions and units are in `em`, so they follow the app's text size; the big numerals
-     keep sizing against the strip's width instead. */
-  font-size: var(--nt-font-size, 16px);
-  line-height: var(--nt-line-height, 1.4);
-  cursor: default;
-  text-align: left;
-}
-
-.nv .nv-num {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-}
-
-/* The panel's cards stacked with a little air between them, never touching. */
-.cards {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+/* Shared base for the plugin home page. Only NextTodo's public theme variables are used for
+   colour, type, corners and spacing, so the page follows the theme, light/dark and text size. */
 
 /* The plugin home page: every card sits in one reading column on the theme's surface — the
-   overview strip and all three heatmap styles use the same card shell and the same 820 px column
-   (the standard card, the cells-only card and the detailed card alike). */
+   heatmap and the five other cards share the same card shell and the same 820 px column. */
 .home {
   box-sizing: border-box;
   display: flex;
@@ -50,13 +14,8 @@
   padding: 22px 16px 36px;
 }
 
-/* The strip, the standard/simple heatmap and the detailed heatmap card all fill the home page's
-   own column: NextTodo's per-card side margin (`--nt-card-margin`) belongs to the list under
-   "Next", not to the plugin's home page, so none of them takes it here. Every card added later
-   should follow the same rule so all cards stay the same width. */
-.home .nv,
-.home .hm-host,
-.home .hd-host,
+/* NextTodo's per-card side margin (`--nt-card-margin`) belongs to the list under "Next", not
+   to the plugin's home page, so no card takes it here: every card fills the same column. */
 .home .ex-host {
   margin-inline: 0;
 }

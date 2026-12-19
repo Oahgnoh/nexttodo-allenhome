@@ -1,6 +1,5 @@
-/* Settings page: switches for the two cards, the overview style, the heatmap's layout, colour
-   and drawing style, all inside NextTodo's own rows, switches and segmented controls.
-   Widths and type follow NextTodo's settings. */
+/* Settings page: the cards' switches and order, and the heatmap's range, all inside NextTodo's
+   own rows, switches and segmented controls. Widths and type follow NextTodo's settings. */
 
 main {
   max-width: 760px;
@@ -16,8 +15,6 @@ h2 {
   color: var(--nt-text-variant);
 }
 
-#extra-heading,
-#overview-heading,
 #heat-heading {
   margin-top: calc(var(--nt-space) * 1.5);
 }
@@ -29,48 +26,97 @@ h2 {
   color: var(--nt-text-variant);
 }
 
-/* Colour swatches in the heatmap row: the four steps of each palette as one strip. The four
-   steps are written onto each swatch as inline `--p1`…`--p4` by the script, light or dark. */
-.swatches {
+/* ---------- Card rows: host row + drag handle ---------- */
+
+.sort-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sort-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sort-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sort-sub {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--nt-text-variant);
+}
+
+/* The grip sits in the row's left padding so names keep a quiet indent; its touch target
+   reaches 44 px in both directions through the pseudo-element. */
+.sort-handle {
+  position: relative;
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  flex: none;
-}
-
-.swatch {
-  width: 32px;
-  height: 28px;
-  min-height: 0;
+  justify-content: center;
+  width: 34px;
+  height: 44px;
+  margin: -10px 0 -10px -10px;
   padding: 0;
   border: 0;
-  border-radius: var(--nt-radius-small, 7px);
-  background: linear-gradient(90deg, var(--p1) 0 25%, var(--p2) 25% 50%, var(--p3) 50% 75%, var(--p4) 75% 100%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nt-text) 12%, transparent);
-  cursor: pointer;
+  border-radius: var(--nt-radius-small, 8px);
+  background: transparent;
+  color: var(--nt-text-variant);
+  cursor: grab;
+  touch-action: none;
 }
 
-.swatch.is-on {
-  box-shadow:
-    0 0 0 2px var(--nt-group),
-    0 0 0 4px var(--p4),
-    inset 0 0 0 1px color-mix(in srgb, var(--nt-text) 12%, transparent);
+.sort-handle::after {
+  content: "";
+  position: absolute;
+  inset: -4px -5px;
 }
 
-.swatch:focus-visible {
+.sort-handle:hover {
+  color: var(--nt-text);
+  background: color-mix(in srgb, var(--nt-text) 6%, transparent);
+}
+
+.sort-handle:active {
+  cursor: grabbing;
+}
+
+.sort-handle:focus-visible {
   outline: 2px solid var(--nt-primary);
-  outline-offset: 3px;
+  outline-offset: -2px;
 }
 
-/* On the narrowest phones (about 320 px) the six 32 px swatches would squeeze the row label into
-   a vertical stack: step down to 28×24 with a tighter gap, still above the 24 px target. */
-@media (max-width: 340px) {
-  .swatches {
-    gap: 6px;
-  }
+.sort-handle svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
 
-  .swatch {
-    width: 28px;
-    height: 24px;
+#cards.is-sorting {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+nt-row.sort-row.is-dragging {
+  position: relative;
+  z-index: 2;
+  background: var(--nt-surface-high);
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--nt-text) 42%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sort-handle {
+    transition: none;
   }
 }

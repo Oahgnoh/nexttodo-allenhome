@@ -1,24 +1,10 @@
+// Reading the user's own tasks: which of them count (own folders, editable shared folders',
+// unassigned or assigned to the user, hidden plugin folders left out), the daily completion
+// counts every history card draws from, and one analysis walk over the data.
+
 import type { Data } from "@nexttodo/plugin";
 import { dayOf, isDay } from "./dates";
 import { analyzeInsights, insightsSignature, type Insights } from "./insights";
-
-/** The four numbers shown at the top of Next, all about today, and what is worked out from them. */
-export interface Summary {
-  /** Open tasks whose due date is before today (paused repeating tasks aside). */
-  overdue: number;
-  /** Open tasks due today. */
-  today: number;
-  /** Tasks finished today, including catching up on an overdue task or finishing one early. */
-  doneToday: number;
-  /** Today's total: what is still due today plus what was finished today. */
-  plan: number;
-  /** Done today / today's total, 0 when nothing is planned for today. */
-  rate: number;
-  /** Whole percent, 0–100; 100 only when nothing is left for today; 0 when today has nothing. */
-  pct: number;
-  /** Whether anything is planned for today (`plan > 0`). */
-  hasPlan: boolean;
-}
 
 export type Task = Data["tasks"][number];
 
@@ -76,7 +62,7 @@ export function mineOf(data: Data): Mine {
 
 /** Tasks finished on each local day, as `YYYY-MM-DD`: tasks done and not given up (`done_at`) plus
  * every recorded completion of a repeating task (`completions[].done`, deleted ones left out),
- * counting only the user's own tasks. Both the overview strip and the heatmap count the same. */
+ * counting only the user's own tasks. Every history card counts the same. */
 export function completionCounts(data: Data, mine: Mine = mineOf(data)): Map<string, number> {
   const tasks = data.tasks ?? [];
   const byId = new Map(tasks.map((t) => [t.id, t] as const));
@@ -104,53 +90,19 @@ export function completionCounts(data: Data, mine: Mine = mineOf(data)): Map<str
   return counts;
 }
 
-/** Summarises the tasks that are the user's, focused on today: what is overdue, what is due today,
- * what was finished today, and how much of today is done. */
-export function summarize(
-  data: Data,
-  today: string = dayOf(new Date()),
-  counts?: Map<string, number>,
-  mine: Mine = mineOf(data),
-): Summary {
-  let todayCount = 0;
-  let overdue = 0;
-
-  for (const task of data.tasks ?? []) {
-    // Ready and waiting only: done, dropped, paused (set aside on purpose) and anything unknown.
-    if (task.status !== "ready" && task.status !== "waiting") continue;
-    if (!task.due) continue;
-    if (!mine(task)) continue;
-    if (task.due.date === today) todayCount += 1;
-    else if (task.due.date < today) overdue += 1;
-  }
-
-  // Every completion dated today counts, whether the task was due today, overdue or a later day,
-  // and repeating tasks' records count too, exactly as the heatmap's square for today does.
-  const doneToday = (counts ?? completionCounts(data, mine)).get(today) ?? 0;
-  const plan = todayCount + doneToday;
-  const rate = plan > 0 ? doneToday / plan : 0;
-  // 100% only once nothing is left for today: rounding must not claim a finished day while a task
-  // is still open. A day with nothing planned shows "—" rather than a misleading 0% or 100%.
-  const pct = plan === 0 ? 0 : todayCount === 0 ? 100 : Math.min(99, Math.round(rate * 100));
-  return { overdue, today: todayCount, doneToday, plan, rate, pct, hasPlan: plan > 0 };
-}
-
 export interface Analysis {
-  summary: Summary;
   counts: Map<string, number>;
-  /** What the three extra home-page cards show. */
+  /** What the home-page cards show. */
   insights: Insights;
   insightsKey: string;
 }
 
-/** Every card's numbers from one walk over the data: the daily counts, today's four numbers, and
- * the three extra cards' boards. */
+/** Every card's numbers from one walk over the data: the daily counts and the cards' boards. */
 export function analyze(data: Data, today: string = dayOf(new Date())): Analysis {
   const mine = mineOf(data);
   const counts = completionCounts(data, mine);
   const insights = analyzeInsights(data, today, counts, mine);
   return {
-    summary: summarize(data, today, counts, mine),
     counts,
     insights,
     insightsKey: insightsSignature(insights),

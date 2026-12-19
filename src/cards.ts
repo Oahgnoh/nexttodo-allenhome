@@ -1,82 +1,91 @@
-// The cards the plugin's home page shows, and the signature that says when what they show has
-// changed.
+// The cards the plugin's home page shows, stacked in the order kept in the settings page, and
+// the signature that says when what they show has changed.
 
-import { renderHeatmap } from "./heatmap";
-import { renderHeatDetail } from "./heatmap-detail";
+import { renderHeat } from "./heatmap";
 import { renderCare, renderMonth, renderNext, renderProjects, renderWeek } from "./insight-cards";
 import type { Insights } from "./insights";
-import type { Prefs } from "./prefs";
-import { copy, type Lang } from "./strings";
-import type { Summary } from "./summary";
-import { renderStyle } from "./variants";
+import type { CardId, Prefs } from "./prefs";
+import type { Lang } from "./strings";
 
 export interface CardInput {
   prefs: Prefs;
-  summary: Summary;
   counts: Map<string, number>;
   insights: Insights;
   today: string;
   year: number;
   years: number[];
-  wide: boolean;
   dark: boolean;
   lang: Lang;
   onPickYear: (anchor: HTMLElement) => Promise<number | null>;
   onYear: (year: number) => void;
 }
 
-/** The enabled cards, in the order they stack on the home page. */
+/** Whether a card is switched on in the settings page. */
+export function cardOn(prefs: Prefs, id: CardId): boolean {
+  switch (id) {
+    case "care":
+      return prefs.showCare;
+    case "next7":
+      return prefs.showNext7;
+    case "heat":
+      return prefs.showHeatmap;
+    case "week":
+      return prefs.showWeek;
+    case "projects":
+      return prefs.showProjects;
+    case "month":
+      return prefs.showMonth;
+  }
+}
+
+/** The enabled cards, top to bottom in the user's order. */
 export function renderCards(o: CardInput): HTMLElement[] {
   const cards: HTMLElement[] = [];
-  if (o.prefs.showOverview) {
-    cards.push(renderStyle(o.prefs.style, o.summary, copy(o.lang), o.wide, o.dark, o.prefs.overviewSimple));
-  }
-  if (o.prefs.showCare) {
-    cards.push(renderCare(o));
-  }
-  if (o.prefs.showNext7) {
-    cards.push(renderNext(o));
-  }
-  if (o.prefs.showHeatmap) {
-    const common = {
-      mode: o.prefs.mode,
-      year: o.year,
-      palette: o.prefs.palette,
-      counts: o.counts,
-      today: o.today,
-      lang: o.lang,
-      dark: o.dark,
-      years: o.years,
-      onPickYear: o.onPickYear,
-      onYear: o.onYear,
-    };
-    if (o.prefs.heatStyle === "detail") {
-      cards.push(renderHeatDetail(common));
-    } else {
-      cards.push(renderHeatmap({ ...common, simple: o.prefs.heatStyle === "simple" }));
+  for (const id of o.prefs.order) {
+    if (!cardOn(o.prefs, id)) continue;
+    switch (id) {
+      case "care":
+        cards.push(renderCare(o));
+        break;
+      case "next7":
+        cards.push(renderNext(o));
+        break;
+      case "heat":
+        cards.push(
+          renderHeat({
+            mode: o.prefs.mode,
+            year: o.year,
+            counts: o.counts,
+            today: o.today,
+            years: o.years,
+            lang: o.lang,
+            dark: o.dark,
+            onPickYear: o.onPickYear,
+            onYear: o.onYear,
+          }),
+        );
+        break;
+      case "week":
+        cards.push(renderWeek(o));
+        break;
+      case "projects":
+        cards.push(renderProjects(o));
+        break;
+      case "month":
+        cards.push(renderMonth(o));
+        break;
     }
-  }
-  if (o.prefs.showWeek) {
-    cards.push(renderWeek(o));
-  }
-  if (o.prefs.showProjects) {
-    cards.push(renderProjects(o));
-  }
-  if (o.prefs.showMonth) {
-    cards.push(renderMonth(o));
   }
   return cards;
 }
 
 export interface ViewKey {
   prefs: Prefs;
-  summary: Summary;
   insightsKey: string;
   today: string;
   year: number;
   years: number[];
   countsKey: string;
-  wide: boolean;
   dark: boolean;
   lang: Lang;
 }
@@ -84,27 +93,17 @@ export interface ViewKey {
 /** Everything the cards draw from; a redraw is skipped while this is unchanged. */
 export function viewKey(v: ViewKey): string {
   return [
-    v.prefs.style,
-    v.prefs.showOverview,
-    v.prefs.showHeatmap,
+    v.prefs.order.join(","),
     v.prefs.showCare,
     v.prefs.showNext7,
+    v.prefs.showHeatmap,
     v.prefs.showWeek,
     v.prefs.showProjects,
     v.prefs.showMonth,
-    v.prefs.overviewSimple,
-    v.prefs.heatStyle,
     v.prefs.mode,
-    v.prefs.palette,
     v.year,
     v.lang,
     v.dark,
-    v.wide,
-    v.summary.overdue,
-    v.summary.today,
-    v.summary.doneToday,
-    v.summary.plan,
-    v.summary.pct,
     v.today,
     v.countsKey,
     v.insightsKey,

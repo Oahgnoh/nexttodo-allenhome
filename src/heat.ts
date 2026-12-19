@@ -1,76 +1,15 @@
-// Completion history for the heatmap: how many tasks were finished on each day, the two grids
-// (rolling year / calendar year), the fixed intensity levels and the six palettes.
+// Completion history for the heatmap: how many tasks were finished on each day, and the
+// twelve-month board (the last twelve months, or a calendar year) with fixed intensity levels.
 
-import { addDays, dayOf, daysBetween, mondayOf, parseDay } from "./dates";
-import type { Lang } from "./strings";
+import { parseDay } from "./dates";
 
 export type Mode = "rolling" | "year";
 
 /** In the order the settings page offers them. */
 export const MODES: readonly Mode[] = ["rolling", "year"];
 
-/** The layout shown until the user picks another: the last 12 months, ending today. */
+/** The layout shown until the user picks another: the last twelve months, ending this month. */
 export const DEFAULT_MODE: Mode = "rolling";
-
-export const PALETTES = [
-  { id: "pine", zh: "松绿", en: "Pine" },
-  { id: "amber", zh: "暖橙", en: "Amber" },
-  { id: "lake", zh: "湖蓝", en: "Lake" },
-  { id: "iris", zh: "靛紫", en: "Iris" },
-  { id: "rose", zh: "玫红", en: "Rose" },
-  { id: "graphite", zh: "石墨", en: "Graphite" },
-] as const;
-
-export type PaletteId = (typeof PALETTES)[number]["id"];
-
-export const PALETTE_IDS: readonly PaletteId[] = PALETTES.map((p) => p.id);
-
-/** Matches NextTodo's own green, quiet and familiar. */
-export const DEFAULT_PALETTE: PaletteId = "pine";
-
-/** A palette's name in the interface's language. */
-export function paletteName(id: PaletteId, lang: Lang): string {
-  const found = PALETTES.find((p) => p.id === id);
-  return found ? (lang === "zh" ? found.zh : found.en) : id;
-}
-
-/** The four steps of every palette, a light and a dark set. Kept here rather than in CSS so the
- * stylesheet uses nothing but the theme's variables, and the card can switch sets with the theme. */
-export const PALETTE_COLORS: Record<PaletteId, { light: [string, string, string, string]; dark: [string, string, string, string] }> = {
-  pine: {
-    light: ["#acd9c0", "#5ebd90", "#469f78", "#1f7a58"],
-    dark: ["#295342", "#35725a", "#4d9f7b", "#78d1a5"],
-  },
-  amber: {
-    light: ["#ffc396", "#ff8e40", "#f45f08", "#c64f16"],
-    dark: ["#6f4020", "#995726", "#c97430", "#f79c58"],
-  },
-  lake: {
-    light: ["#b3d3f1", "#73b1e7", "#4594d7", "#2a72b8"],
-    dark: ["#254f73", "#2f6b9b", "#408dc5", "#70b7ec"],
-  },
-  iris: {
-    light: ["#d3c8f5", "#b5a0ed", "#927ade", "#6247bd"],
-    dark: ["#4f408b", "#6e5aad", "#8e7cc6", "#ad97ea"],
-  },
-  rose: {
-    light: ["#f8c0d3", "#f08db0", "#e16592", "#c03c6d"],
-    dark: ["#773552", "#a4486c", "#c26c91", "#ea8eb0"],
-  },
-  graphite: {
-    light: ["#c9d0cc", "#a3aea8", "#78847e", "#3d4a44"],
-    dark: ["#46534d", "#62706a", "#8f9d96", "#c2cfc8"],
-  },
-};
-
-/** Writes the four steps of `palette` onto `el` as `--p1`…`--p4`, for the light or dark set. */
-export function applyPalette(el: HTMLElement, palette: PaletteId, dark: boolean): void {
-  const steps = PALETTE_COLORS[palette][dark ? "dark" : "light"];
-  el.style.setProperty("--p1", steps[0]);
-  el.style.setProperty("--p2", steps[1]);
-  el.style.setProperty("--p3", steps[2]);
-  el.style.setProperty("--p4", steps[3]);
-}
 
 /* ---------- Years ---------- */
 
@@ -97,91 +36,101 @@ export function levelOf(count: number): number {
   return 4;
 }
 
-/* ---------- The grid ---------- */
+/* ---------- The twelve-month board ---------- */
 
-export interface DayCell {
+export interface HeatCell {
+  /** Local day, `YYYY-MM-DD`. */
   date: string;
+  /** Day of the month, 1–31. */
+  day: number;
   count: number;
+  /** 0–4 fixed intensity. */
   level: number;
-  future: boolean;
-  out: boolean;
   today: boolean;
+  /** After today: drawn faint, never counted. */
+  future: boolean;
 }
 
-export interface Grid {
-  weeks: DayCell[][];
-  labels: Array<{ col: number; month: number }>;
+export interface HeatRow {
+  year: number;
+  /** 0–11. */
+  month: number;
+  /** One slot per day of the month, 1–31; null where the month has no such day. */
+  cells: Array<HeatCell | null>;
+}
+
+export interface HeatBoard {
+  rows: HeatRow[];
+  /** Completions from the first day of the range through today. */
   total: number;
+  /** Days in the range with at least one completion. */
   activeDays: number;
-  streak: number;
+  /** Longest run of consecutive days with a completion inside the range; 0 when none. */
+  bestStreak: number;
 }
 
 /**
- * rolling: 53 columns ending with the week of `today`; days after today are left out.
- * year:     the calendar year `year`, padded to whole weeks; days outside the year are left out
- *           and days after today are drawn faintly (future).
+ * rolling: the twelve calendar months ending with the month of `today`.
+ * year:    January to December of `year`.
+ * Days after today in the current month or year are marked `future`.
  */
-export function buildGrid(mode: Mode, year: number, counts: Map<string, number>, today: string): Grid {
-  const end = parseDay(today);
-  let start: Date;
-  let cols: number;
-
+export function buildHeatBoard(
+  mode: Mode,
+  year: number,
+  counts: Map<string, number>,
+  today: string,
+): HeatBoard {
+  const now = parseDay(today);
+  let startYear: number;
+  let startMonth: number;
   if (mode === "rolling") {
-    start = addDays(mondayOf(end), -52 * 7);
-    cols = 53;
+    startYear = now.getFullYear();
+    startMonth = now.getMonth() - 11;
+    while (startMonth < 0) {
+      startMonth += 12;
+      startYear -= 1;
+    }
   } else {
-    const first = new Date(year, 0, 1);
-    const last = new Date(year, 11, 31);
-    start = mondayOf(first);
-    cols = Math.round(daysBetween(dayOf(start), dayOf(mondayOf(last))) / 7) + 1;
+    startYear = year;
+    startMonth = 0;
   }
 
-  const weeks: DayCell[][] = [];
-  const labels: Array<{ col: number; month: number }> = [];
+  const rows: HeatRow[] = [];
   let total = 0;
   let activeDays = 0;
-  // One cursor day stepped forward, rather than a fresh Date for every cell.
-  const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  let bestStreak = 0;
+  let run = 0;
 
-  for (let c = 0; c < cols; c++) {
-    const week: DayCell[] = [];
-    for (let r = 0; r < 7; r++) {
-      const day = dayOf(cursor);
-      let out = false;
-      let future = false;
-      if (mode === "year") {
-        if (cursor.getFullYear() !== year) out = true;
-        else if (day > today) future = true;
-      } else if (day > today) {
-        out = true;
+  for (let i = 0; i < 12; i++) {
+    const monthIndex = startMonth + i;
+    const y = startYear + Math.floor(monthIndex / 12);
+    const month = ((monthIndex % 12) + 12) % 12;
+    const last = new Date(y, month + 1, 0).getDate();
+    const cells: Array<HeatCell | null> = [];
+    for (let day = 1; day <= 31; day++) {
+      if (day > last) {
+        cells.push(null);
+        continue;
       }
-      const count = out || future ? 0 : (counts.get(day) ?? 0);
-      if (!out && !future) {
+      const date = `${y}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const future = date > today;
+      const count = future ? 0 : (counts.get(date) ?? 0);
+      if (future) {
+        run = 0;
+      } else {
         total += count;
-        if (count > 0) activeDays++;
+        if (count > 0) {
+          activeDays += 1;
+          run += 1;
+          if (run > bestStreak) bestStreak = run;
+        } else {
+          run = 0;
+        }
       }
-      week.push({ date: day, count, level: levelOf(count), future, out, today: day === today });
-      if (!out && cursor.getDate() === 1) labels.push({ col: c, month: cursor.getMonth() });
-      cursor.setDate(cursor.getDate() + 1);
+      cells.push({ date, day, count, level: levelOf(count), today: date === today, future });
     }
-    weeks.push(week);
+    rows.push({ year: y, month, cells });
   }
 
-  let streak = 0;
-  if (mode === "rolling") {
-    const startDay = dayOf(start);
-    const cursor = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-    let day = dayOf(cursor);
-    if ((counts.get(day) ?? 0) === 0) {
-      cursor.setDate(cursor.getDate() - 1);
-      day = dayOf(cursor);
-    }
-    while (day >= startDay && (counts.get(day) ?? 0) > 0) {
-      streak++;
-      cursor.setDate(cursor.getDate() - 1);
-      day = dayOf(cursor);
-    }
-  }
-
-  return { weeks, labels, total, activeDays, streak };
+  return { rows, total, activeDays, bestStreak };
 }

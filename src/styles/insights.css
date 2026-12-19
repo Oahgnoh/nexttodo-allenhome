@@ -1,9 +1,9 @@
-/* The five extra home-page cards — Needs attention, Next 7 days, This week, Project focus and
-   This month. They share the card shell of the overview strip and the heatmap cards (same
-   820 px reading column, corner, edge and backdrop) but each takes the shape of its own data:
-   a solid alert band over a scrollable list, an ink card with cream bars, large hero figures
-   beside their comparison, full-width folder-coloured blocks and a solid done-green month.
-   Colours come from the overview tones written onto each card as `--ov-*`, from a folder's own
+/* The five action, structure and review cards — Needs attention, Next 7 days, This week,
+   Project focus and This month — on the same card shell as the heatmap card (820 px reading
+   column, corner, edge and backdrop). Each takes the shape of its own data: a solid alert band
+   over a scrollable list, an ink card with cream bars, large hero figures beside their
+   comparison, full-width folder-coloured blocks and a solid done-green month.
+   Colours come from the semantic tones written onto each card as `--ov-*`, from a folder's own
    `--nt-color-*` variable (or its `#rrggbb`) where a folder has a colour, and from the host's
    `--nt-group` as the foreground on solid blocks. Local roles: `--ex-rule` and `--ex-rule-soft`
    the hairlines, `--ex-tint` the one neutral wash (week day cells), `--ex-block-overdue` and

@@ -47,19 +47,15 @@ for (const name of ["page.html", "settings.html"]) {
 
 /** Each shot: the query that sets the mock up, the CSS width of the window, the output file. */
 const SHOTS = [
-  { file: "home-wide.png", q: "w=1000&heatStyle=detail&mode=year", w: 1000 },
-  { file: "home-dark.png", q: "w=1000&heatStyle=detail&mode=rolling&dark=1", w: 1000 },
-  { file: "home-glass.png", q: "w=1000&glass=1&heatStyle=detail&mode=year", w: 1000 },
-  { file: "home-phone.png", q: "w=362&heatStyle=detail&mode=year", w: 362 },
-  { file: "home-phone-dark.png", q: "w=362&heatStyle=detail&mode=year&dark=1", w: 362 },
-  { file: "cards-more.png", q: "w=1000&ov=0&heat=0", w: 1000 },
-  { file: "cards-more-phone.png", q: "w=362&ov=0&heat=0", w: 362 },
-  { file: "overview-tiles.png", q: "w=362&heat=0&care=0&next=0&week=0&projects=0&month=0&style=tiles", w: 362 },
-  { file: "overview-ring.png", q: "w=362&heat=0&care=0&next=0&week=0&projects=0&month=0&style=ring", w: 362 },
-  { file: "overview-masthead.png", q: "w=362&heat=0&care=0&next=0&week=0&projects=0&month=0&style=masthead", w: 362 },
-  { file: "heat-standard.png", q: "w=900&ov=0&care=0&next=0&week=0&projects=0&month=0&heatStyle=standard&mode=rolling", w: 900 },
-  { file: "heat-simple.png", q: "w=900&ov=0&care=0&next=0&week=0&projects=0&month=0&heatStyle=simple&mode=rolling", w: 900 },
-  { file: "heat-detail-phone.png", q: "w=362&ov=0&care=0&next=0&week=0&projects=0&month=0&heatStyle=detail&mode=rolling", w: 362 },
+  { file: "home-wide.png", q: "w=1000&mode=year", w: 1000 },
+  { file: "home-dark.png", q: "w=1000&mode=rolling&dark=1", w: 1000 },
+  { file: "home-glass.png", q: "w=1000&glass=1&mode=year", w: 1000 },
+  { file: "home-phone.png", q: "w=362&mode=year", w: 362 },
+  { file: "home-phone-dark.png", q: "w=362&mode=year&dark=1", w: 362 },
+  { file: "cards.png", q: "w=1000&mode=year", w: 1000 },
+  { file: "cards-phone.png", q: "w=362&mode=year", w: 362 },
+  { file: "heat-wide.png", q: "w=1000&care=0&next=0&week=0&projects=0&month=0&mode=year", w: 1000 },
+  { file: "heat-phone.png", q: "w=362&care=0&next=0&week=0&projects=0&month=0&mode=rolling", w: 362 },
   { file: "settings.png", q: "page=settings&w=430", w: 430 },
 ];
 

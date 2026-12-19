@@ -1,5 +1,5 @@
-// Copy for the five extra home-page cards — needs attention, the next seven days, this week,
-// project focus and this month — in Chinese and English.
+// Copy for the home-page cards — needs attention, the next seven days, this week, project
+// focus and this month — in Chinese and English.
 
 import type { Lang } from "./strings";
 

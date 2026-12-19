@@ -1,23 +1,21 @@
-// The five extra cards on the plugin home page: what needs attention now, what falls due over
-// the next seven days, how this week compares with the same point last week, where the last 30
-// days of completions went by top-level folder, and how this month is going. All five use the
-// same card shell and 820 px column as the overview strip and the heatmap, but each card takes
-// the shape of its own data — a solid band over a scrollable list, an ink card with cream bars,
-// hero numerals beside the change, a full-width strip of folder-coloured blocks and a solid
-// done-green month — so the column reads as a rhythm of white / colour / ink / colour / green.
-// Colours that belong to a folder come from the folder itself: a preset by its host variable
-// (so it follows the theme and dark mode), or the user's `#rrggbb` as it is.
+// The five action, structure and review cards on the plugin home page: what needs attention
+// now, what falls due over the next seven days, how this week compares with the same point last
+// week, where the last 30 days of completions went by top-level folder, and how this month is
+// going. Each takes the shape of its own data — a solid alert band over a scrollable list, an
+// ink card with cream bars, large hero figures beside their comparison, full-width
+// folder-coloured blocks and a solid done-green month — all on the same card shell and 820 px
+// column as the heatmap card. Colours that belong to a folder come from the folder itself: a
+// preset by its host variable (so it follows the theme and dark mode), or the user's `#rrggbb`.
 
 import { parseDay } from "./dates";
 import { count, h } from "./dom";
 import type { Insights } from "./insights";
 import { insightText } from "./insight-text";
 import type { Lang } from "./strings";
-import { applyOverviewColors } from "./variants/parts";
+import { applyTones } from "./tones";
 
 export interface InsightCardOptions {
   insights: Insights;
-  today: string;
   dark: boolean;
   lang: Lang;
 }
@@ -61,10 +59,11 @@ function mondayIndex(day: string): number {
   return (parseDay(day).getDay() + 6) % 7;
 }
 
-function chevron(): SVGElement {
+/** The small right-pointing chevron a row ends with. */
+export function chevron(className = "b-chev"): SVGElement {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("class", "b-chev");
+  svg.setAttribute("class", className);
   svg.setAttribute("viewBox", "0 0 12 12");
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", "currentColor");
@@ -78,12 +77,16 @@ function chevron(): SVGElement {
   return svg;
 }
 
-/** One card in the common home-page shell; its overview tones are written inline for the theme. */
-function cardHost(name: string, toneClass: string, dark: boolean): { host: HTMLElement; card: HTMLElement } {
+/** One card in the common home-page shell; its semantic tones are written inline for the theme. */
+export function cardHost(
+  name: string,
+  toneClass: string,
+  dark: boolean,
+): { host: HTMLElement; card: HTMLElement } {
   const card = h("section", `ex ${toneClass}`);
   card.setAttribute("role", "group");
   card.setAttribute("aria-label", name);
-  applyOverviewColors(card, dark);
+  applyTones(card, dark);
   const host = h("div", "ex-host");
   host.append(card);
   return { host, card };
@@ -132,7 +135,12 @@ export function renderCare(o: InsightCardOptions): HTMLElement {
   const band = h("div", "b-care-band", head(t.name, totalSide(t.totalBefore, b.total, t.totalAfter)));
   if (b.total > 0) {
     const stat = (label: string, n: number): HTMLElement =>
-      h("div", "b-cstat", h("span", "b-clab", label), h("span", "b-cval", h("b", undefined, count(n)), h("i", undefined, t.unit(n))));
+      h(
+        "div",
+        "b-cstat",
+        h("span", "b-clab", label),
+        h("span", "b-cval", h("b", undefined, count(n)), h("i", undefined, t.unit(n))),
+      );
     band.append(
       h(
         "div",

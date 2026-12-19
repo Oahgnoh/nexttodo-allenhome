@@ -1,23 +1,22 @@
-// The completion heatmap card: one card, two layouts (rolling year / calendar year) and six
-// palettes. Width adaptation is done in CSS with container queries on .hm-host, so the same markup
-// fits a narrow phone panel and a wide panel without measuring anything in script.
+// The completion heatmap card: the same poster shell as the other home-page cards, with a big
+// total over a twelve-row calendar of squares — one row per month, one column per day of the
+// month — painted in the done tone's ramp. The last twelve months or a calendar year; a past
+// year is picked through NextTodo's own menu.
 
 import { parseDay } from "./dates";
-import { h } from "./dom";
-import { applyPalette, buildGrid, type DayCell, type Mode, type PaletteId } from "./heat";
+import { count, h } from "./dom";
+import { buildHeatBoard, type HeatCell, type Mode } from "./heat";
 import { heatText, type HeatText } from "./heat-text";
+import { cardHost } from "./insight-cards";
 import type { Lang } from "./strings";
 
 export interface HeatOptions {
   mode: Mode;
   year: number;
-  palette: PaletteId;
   counts: Map<string, number>;
   today: string;
   lang: Lang;
   dark: boolean;
-  /** Compact layout: just the cell grid (plus the year control in calendar-year mode). */
-  simple?: boolean;
   /** Years offered in the calendar-year layout, newest first; the current year is always one. */
   years: number[];
   /** Opens the host's menu under `anchor` and gives the year picked, or null when it is closed. */
@@ -25,7 +24,7 @@ export interface HeatOptions {
   onYear?: (year: number) => void;
 }
 
-function icon(path: string): SVGElement {
+function chevron(): SVGElement {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -36,156 +35,104 @@ function icon(path: string): SVGElement {
   svg.setAttribute("stroke-linejoin", "round");
   svg.setAttribute("aria-hidden", "true");
   const p = document.createElementNS(ns, "path");
-  p.setAttribute("d", path);
+  p.setAttribute("d", "m6 9 6 6 6-6");
   svg.append(p);
   return svg;
 }
 
-export function tipFor(cell: DayCell, t: HeatText, lang: Lang): string {
+/** The tooltip and spoken line for one square. */
+export function tipFor(cell: HeatCell, t: HeatText, lang: Lang): string {
   const d = parseDay(cell.date);
-  const wd = t.weekdayNames[(d.getDay() + 6) % 7];
+  const wd = t.weekdays[(d.getDay() + 6) % 7];
   const date =
-    lang === "zh" ? `${d.getMonth() + 1}月${d.getDate()}日 ${wd}` : `${wd}, ${t.months[d.getMonth()]} ${d.getDate()}`;
-  if (cell.future) return `${date} · ${t.upcoming}`;
+    lang === "zh"
+      ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${wd}`
+      : `${wd}, ${t.months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
   if (cell.today) return `${t.today} · ${cell.count > 0 ? t.completed(cell.count) : t.nothing}`;
   return `${date} · ${cell.count > 0 ? t.completed(cell.count) : t.nothing}`;
 }
 
-export function renderHeatmap(o: HeatOptions): HTMLElement {
+/** The heatmap card. */
+export function renderHeat(o: HeatOptions): HTMLElement {
   const t = heatText(o.lang);
-  const grid = buildGrid(o.mode, o.year, o.counts, o.today);
-  const range = o.mode === "rolling" ? t.last12 : t.yearName(o.year);
-  const simple = o.simple === true;
+  const board = buildHeatBoard(o.mode, o.year, o.counts, o.today);
+  const range = o.mode === "rolling" ? t.rangeRolling : t.yearName(o.year);
+  const empty = board.total === 0;
+  const { host, card } = cardHost(t.name, "ex-heat", o.dark);
 
-  const host = h("div", "hm-host");
-
-  const card = h("section", `hm hm-mode-${o.mode}${simple ? " is-simple" : ""}`);
-  card.dataset.pal = o.palette;
-  applyPalette(card, o.palette, o.dark);
-  card.setAttribute("role", "group");
-  card.setAttribute("aria-label", t.name);
-
-  /* Plot: month labels over the columns, weekday labels down the left (wide only), 53 week columns.
-     The simple layout drops the labels and keeps only the cells. The summary is carried by the
-     cells themselves, so the footer's year control stays outside the image role. */
-  const plot = h("div", simple ? "hm-plot is-only-weeks" : "hm-plot");
-  const summary = t.summary(range, grid.total, grid.activeDays, grid.streak);
-
-  if (!simple) {
-    const months = h("div", "hm-months");
-    months.setAttribute("aria-hidden", "true");
-    const labelAt = new Map(grid.labels.map((l) => [l.col, l.month] as const));
-    for (let c = 0; c < grid.weeks.length; c++) {
-      const col = h("div", "hm-mcol");
-      const month = labelAt.get(c);
-      if (month !== undefined) {
-        const label = h("span", undefined, t.months[month]);
-        // On very narrow cards every other month label steps aside so the rest keep their distance.
-        if (month % 2 === 0) label.classList.add("is-alt");
-        col.append(label);
-      }
-      months.append(col);
-    }
-
-    const days = h("div", "hm-days");
-    days.setAttribute("aria-hidden", "true");
-    for (let r = 0; r < 7; r++) days.append(h("span", undefined, r % 2 === 0 && r < 6 ? t.weekdays[r / 2] : ""));
-
-    plot.append(months, days);
-  }
-
-  const weeks = h("div", "hm-weeks");
-  weeks.setAttribute("role", "img");
-  weeks.setAttribute("aria-label", summary);
-  for (const week of grid.weeks) {
-    const col = h("div", "hm-week");
-    for (const cell of week) {
-      const el = h(
-        "i",
-        `hm-cell${cell.out ? " is-out" : cell.future ? " is-future" : ""}${cell.today ? " is-today" : ""}`,
-      );
-      el.dataset.level = String(cell.level);
-      if (!cell.out) el.dataset.tip = tipFor(cell, t, o.lang);
-      col.append(el);
-    }
-    weeks.append(col);
-  }
-
-  plot.append(weeks);
-
-  /* Footer: stats on the left, the 5-step legend on the right. With nothing finished yet the
-     stats give way to one line that says the grid will fill in, and the legend steps aside (it
-     would only explain steps that have nothing to show). In the calendar-year layout the year
-     control stays: a past year may still hold completions worth switching to.
-     The simple layout keeps only that year control in calendar-year mode. */
-  const foot = h("div", "hm-foot");
-  const stats = h("div", "hm-stats");
-  const sep = () => h("span", "hm-sep", "·");
-  const empty = grid.total === 0;
-
-  if (o.mode === "year") {
-    if (o.years.length > 1 && o.onPickYear) {
-      const btn = h("button", "hm-year");
-      btn.type = "button";
-      btn.setAttribute("aria-haspopup", "menu");
-      btn.setAttribute("aria-label", `${t.yearPick}: ${o.year}`);
-      btn.append(document.createTextNode(String(o.year)), icon("m6 9 6 6 6-6"));
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const pick = o.onPickYear;
-        if (!pick) return;
-        void pick(btn)
-          .then((picked) => {
-            if (picked !== null && picked !== o.year) o.onYear?.(picked);
-          })
-          .catch(console.error);
-      });
-      stats.append(btn);
-    } else {
-      stats.append(h("span", "hm-year-static", String(o.year)));
-    }
-    if (!simple) {
-      if (empty && o.years.length <= 1) {
-        stats.append(sep(), h("span", undefined, t.emptyHint));
-      } else {
-        stats.append(sep(), h("span", undefined, t.days(grid.activeDays)), sep(), h("span", undefined, t.done(grid.total)));
-      }
-    }
-  } else if (!simple) {
-    if (empty) {
-      stats.append(h("span", undefined, t.emptyHint));
-    } else {
-      stats.append(h("span", undefined, t.last12), sep(), h("span", undefined, t.done(grid.total)));
-      if (grid.streak >= 2) stats.append(sep(), h("span", undefined, t.streak(grid.streak)));
-    }
-  }
-
-  if (simple) {
-    // Compact: only the year control in calendar-year mode; rolling needs no foot at all.
-    if (o.mode === "year") {
-      foot.append(stats);
-      plot.append(foot);
-    }
+  // Head: the card's name, and the range — a menu button in calendar-year mode when past years
+  // have completions to switch to.
+  let rangeEl: HTMLElement;
+  if (o.mode === "year" && o.years.length > 1 && o.onPickYear) {
+    const btn = h("button", "b-range");
+    btn.type = "button";
+    btn.setAttribute("aria-haspopup", "menu");
+    btn.setAttribute("aria-label", `${t.yearPick}: ${o.year}`);
+    btn.append(document.createTextNode(range), chevron());
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pick = o.onPickYear;
+      if (!pick) return;
+      void pick(btn)
+        .then((picked) => {
+          if (picked !== null && picked !== o.year) o.onYear?.(picked);
+        })
+        .catch(console.error);
+    });
+    rangeEl = btn;
   } else {
-    if (empty) {
-      foot.append(stats);
-    } else {
-      const legend = h("div", "hm-legend");
-      legend.setAttribute("aria-hidden", "true");
-      legend.append(h("span", undefined, t.less));
-      for (let i = 0; i <= 4; i++) {
-        const sq = h("i");
-        sq.dataset.level = String(i);
-        legend.append(sq);
-      }
-      legend.append(h("span", undefined, t.more));
-      foot.append(stats, legend);
-    }
-    plot.append(foot);
+    rangeEl = h("span", "b-range is-static", range);
   }
-  card.append(plot);
+  card.append(h("div", "b-head", h("span", "b-title", t.name), rangeEl));
 
-  host.append(card);
+  card.append(
+    h("div", "b-hero", h("b", undefined, count(board.total)), h("span", undefined, t.unit)),
+    h("div", "b-cap", t.cap(board.activeDays, board.bestStreak)),
+  );
+
+  if (empty) {
+    card.append(h("p", "ex-empty", t.empty));
+    return host;
+  }
+
+  const grid = h("div", "h-grid");
+  grid.setAttribute("role", "img");
+  grid.setAttribute("aria-label", t.summary(range, board.total, board.activeDays, board.bestStreak));
+  for (const row of board.rows) {
+    const line = h("div", "h-row");
+    const label = h("span", "h-mon", t.months[row.month]);
+    label.setAttribute("aria-hidden", "true");
+    line.append(label);
+    for (const cell of row.cells) {
+      if (!cell) {
+        const out = h("i", "h-cell is-out");
+        out.setAttribute("aria-hidden", "true");
+        line.append(out);
+        continue;
+      }
+      const el = h("i", `h-cell${cell.future ? " is-future" : ""}${cell.today ? " is-today" : ""}`);
+      el.dataset.level = String(cell.future ? 0 : cell.level);
+      if (cell.future) {
+        el.dataset.future = "";
+      } else {
+        el.dataset.tip = tipFor(cell, t, o.lang);
+      }
+      line.append(el);
+    }
+    grid.append(line);
+  }
+
+  const legend = h("span", "h-legend");
+  legend.setAttribute("aria-hidden", "true");
+  legend.append(h("span", undefined, t.less));
+  for (let i = 0; i <= 4; i++) {
+    const sq = h("i");
+    sq.dataset.level = String(i);
+    legend.append(sq);
+  }
+  legend.append(h("span", undefined, t.more));
+
+  card.append(grid, h("div", "b-foot", h("span", "l", t.note), legend));
   return host;
 }
 
@@ -208,17 +155,17 @@ export async function chooseYear(years: number[], current: number, anchor: HTMLE
 
 let tipBound = false;
 
-/** One shared tooltip for every heatmap on the page, shown beside the cell under the pointer.
- * A cell near the top of the frame opens it below instead, so it is never cut off by the frame. */
+/** One shared tooltip for every heatmap on the page, shown beside the square under the pointer.
+ * A square near the top of the frame opens it below instead, so it is never cut off by the frame. */
 export function bindHeatTooltip(): void {
   if (tipBound) return;
   tipBound = true;
-  const tip = h("div", "hm-tip");
+  const tip = h("div", "h-tip");
   tip.setAttribute("aria-hidden", "true");
   document.body.append(tip);
 
-  // The text and the cell's box are only read when the pointer enters another cell: moving inside
-  // one cell then costs a style write, not a text rewrite and a layout read per event.
+  // The text and the square's box are only read when the pointer enters another square: moving
+  // inside one square then costs a style write, not a text rewrite and a layout read per event.
   let active: HTMLElement | null = null;
   let box: DOMRect | null = null;
   let below = false;
@@ -230,7 +177,7 @@ export function bindHeatTooltip(): void {
     tip.classList.remove("is-on");
   };
   const show = (event: PointerEvent) => {
-    const cell = (event.target as Element | null)?.closest?.<HTMLElement>(".hm-cell");
+    const cell = (event.target as Element | null)?.closest?.<HTMLElement>(".h-cell");
     const text = cell?.dataset.tip;
     if (!cell || !text) {
       hide();

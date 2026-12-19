@@ -6,8 +6,8 @@
 // top-level folders, the busiest being 工作 through its 汇报 subfolder) so every shot draws the
 // same numbers. Folders carry preset colours (工作 blue, 生活 orange, 项目 purple, 财务 green; set
 // fcol=0 for uncoloured fallbacks), and `empty=1` clears tasks and completions for empty states.
-// Query: style, heatStyle, ov (0/1), heat (0/1), care/next/week/projects/month (0/1), osimple,
-// dark, glass, lang, w, mode, pal, fcol (0/1), empty (0/1), page.
+// Query: heat/care/next/week/projects/month (0/1), dark, glass, lang, w, mode (rolling/year),
+// order (comma-separated card ids), fcol (0/1), empty (0/1), page.
 (function () {
   var q = new URLSearchParams(location.search);
   var W = Number(q.get("w")) || 900;
@@ -94,7 +94,7 @@
       tasks.push({ id: id(), folder_id: "f1", title: "未来待办 " + d + "-" + (k + 1), status: "ready", due: { date: ymd(shift(d)) } });
     }
   }
-  // Six finished today (their done_at is what the overview strip and heatmap count today),
+  // Six finished today (their done_at is what every card counts today),
   // across the four top-level folders.
   var TODAY_FOLDERS = ["f1", "f2", "f1a", "f3", "f4", "f2"];
   for (var i = 0; i < 6; i++) {
@@ -169,18 +169,14 @@
   }
 
   var store = {
-    "home.style": q.get("style") || "tiles",
-    "home.showOverview": q.get("ov") !== "0",
-    "home.showHeatmap": q.get("heat") !== "0",
+    "home.order": q.get("order") ? q.get("order").split(",") : ["care", "next7", "heat", "week", "projects", "month"],
     "home.showCare": q.get("care") !== "0",
     "home.showNext7": q.get("next") !== "0",
+    "home.showHeatmap": q.get("heat") !== "0",
     "home.showWeek": q.get("week") !== "0",
     "home.showProjects": q.get("projects") !== "0",
     "home.showMonth": q.get("month") !== "0",
-    "home.overviewSimple": q.get("osimple") === "1",
-    "home.heatStyle": q.get("heatStyle") || "detail",
-    "home.heatMode": q.get("mode") || "year",
-    "home.heatPalette": q.get("pal") || "pine",
+    "home.heatMode": q.get("mode") || "rolling",
   };
 
   window.nt = {
