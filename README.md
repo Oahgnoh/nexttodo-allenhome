@@ -106,7 +106,7 @@ https://github.com/Oahgnoh/nexttodo-allenhome
 
 ## 版本
 
-当前 **v3.3.0**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases)。
+当前 **v3.4.0**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-allenhome/releases)。
 
 ## 开发
 
@@ -114,7 +114,7 @@ https://github.com/Oahgnoh/nexttodo-allenhome
 npm install
 npm run build          # 类型检查并打出 dist/plugin.zip
 npm run check -- --strict
-npm run docs           # 用 dist 里的页面重拍 docs/ 截图
+npm run docs           # 用 dist 里的页面重拍 docs/ 截图与随包发布的 screens/ 介绍截图
 ```
 
-源码在 `src/`（热力图配色在 `src/palettes.ts`，分享海报的绘制与弹窗在 `src/heat-card.ts`），样式在 `src/styles/`，中英文文案在 `src/strings.ts`、`src/heat-text.ts`、`src/insight-text.ts` 和 `src/settings-text.ts`。插件详情页显示的纯文字介绍在 `intro/`，构建时由 `scripts/pack-intro.mjs` 替换进插件包。发版时同步升级 `plugin.json` 与 `package.json` 的版本号，打同名标签 `vX.Y.Z` 并推送，GitHub Actions 会自动构建并创建 Release。
+源码在 `src/`（热力图配色在 `src/palettes.ts`，分享海报的绘制与弹窗在 `src/heat-card.ts`），样式在 `src/styles/`，中英文文案在 `src/strings.ts`、`src/heat-text.ts`、`src/insight-text.ts` 和 `src/settings-text.ts`。NextTodo 插件详情页里的介绍在 `intro/`（中文 `README.md`、英文 `README.en.md`）：按 NextTodo 的规范，一级标题与语言链接不显示，正文前 4 行是折叠预览，所以开头先用一段话写清插件做什么，再分小节展开；`plugin.json` 的一句话介绍同样按“做什么”来写；插件详情页顶部展示的 5 张截图在 `screens/`（PNG，最多 5 张），由 `scripts/shots.mjs` 一并生成。构建时由 `scripts/pack-intro.mjs` 把 `intro/` 换进插件包。发版时同步升级 `plugin.json` 与 `package.json` 的版本号，打同名标签 `vX.Y.Z` 并推送，GitHub Actions 会自动构建并创建 Release。

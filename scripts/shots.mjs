@@ -2,7 +2,8 @@
 // Regenerates the README screenshots from the built plugin pages: the built page.html and
 // settings.html in dist/plugin/ are loaded in front of scripts/shots-mock.js (a stand-in for `nt`,
 // the theme variables and NextTodo's row/switch/segmented controls) and shot with Edge at 2x, so
-// colours and layouts are the real ones. Run `npm run build` first; shots land in docs/.
+// colours and layouts are the real ones. Run `npm run build` first; shots land in docs/, and the
+// five listed in plugin.json's `screenshots` land in screens/.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -33,6 +34,7 @@ if (!edge) {
 rmSync(work, { recursive: true, force: true });
 mkdirSync(work, { recursive: true });
 mkdirSync(join(root, "docs"), { recursive: true });
+mkdirSync(join(root, "screens"), { recursive: true });
 
 const mock = readFileSync(join(root, "scripts", "shots-mock.js"), "utf-8");
 for (const name of ["page.html", "settings.html"]) {
@@ -45,7 +47,11 @@ for (const name of ["page.html", "settings.html"]) {
   writeFileSync(join(work, name), out, "utf-8");
 }
 
-/** Each shot: the query that sets the mock up, the CSS width of the window, the output file. */
+/** Each shot: the query that sets the mock up, the CSS width of the window, the output file;
+ * optional `dir` defaults to docs/, `h` crops to that CSS height (instead of the page height),
+ * `pad` replaces the extra viewport height around it (0 for a fixed overlay like the dialog), and
+ * `oldHeadless` uses `--headless=old`, whose viewport is exactly the window size (new headless
+ * draws browser chrome inside it, which a fixed overlay would leave uncovered). */
 const SHOTS = [
   { file: "home-wide.png", q: "w=1000&mode=year", w: 1000 },
   { file: "home-dark.png", q: "w=1000&mode=year&dark=1", w: 1000 },
@@ -60,6 +66,12 @@ const SHOTS = [
   { file: "heat-ocean.png", q: "w=1000&mode=year&tab=heat&palette=ocean", w: 1000 },
   { file: "settings.png", q: "page=settings&w=430", w: 430 },
   { file: "settings-heat.png", q: "page=settings&w=430&stab=heat", w: 430 },
+  // The screenshots NextTodo shows at the top of the plugin's introduction (plugin.json `screenshots`).
+  { file: "cards.png", q: "w=1000&mode=year", w: 1000, h: 999, dir: "screens" },
+  { file: "heatmap.png", q: "w=1000&mode=year&tab=heat", w: 1000, dir: "screens" },
+  { file: "months.png", q: "w=1000&mode=year&tab=heat&style=months", w: 1000, dir: "screens" },
+  { file: "card-dialog.png", q: "w=1000&mode=year&tab=heat&canShare=1&openCard=1", w: 1000, h: 820, pad: 0, oldHeadless: true, dir: "screens" },
+  { file: "dark.png", q: "w=1000&mode=year&tab=heat&palette=ocean&dark=1", w: 1000, dir: "screens" },
 ];
 
 const only = process.argv[2];
@@ -164,21 +176,22 @@ function measure(w, q) {
 }
 
 for (const shot of shots) {
-  const h = measure(shot.w, shot.q);
-  const dest = join(root, "docs", shot.file);
+  const h = shot.h ?? measure(shot.w, shot.q);
+  const dir = shot.dir ?? "docs";
+  const dest = join(root, dir, shot.file);
   const url = "file://" + join(work, pageOf(shot.q)).replace(/\\/g, "/") + "?" + shot.q;
   run([
-    "--headless=new",
+    shot.oldHeadless ? "--headless=old" : "--headless=new",
     "--disable-gpu",
     "--hide-scrollbars",
     "--virtual-time-budget=5000",
     "--force-device-scale-factor=2",
-    "--window-size=" + shot.w + "," + (h + SHOOT_PAD),
+    "--window-size=" + shot.w + "," + (h + (shot.pad ?? SHOOT_PAD)),
     "--screenshot=" + dest,
     url,
   ]);
   cropPng(dest, h * 2);
-  console.log("docs/" + shot.file + "  " + shot.w + "x" + h + " css");
+  console.log(dir + "/" + shot.file + "  " + shot.w + "x" + h + " css");
 }
 
 console.log("done.");

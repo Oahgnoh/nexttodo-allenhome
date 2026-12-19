@@ -8,7 +8,8 @@
 // fcol=0 for uncoloured fallbacks), and `empty=1` clears tasks and completions for empty states.
 // Query: care/next/week/projects/month (0/1), dark, glass, lang, w, mode (rolling/year),
 // style (year/months), palette (amber/gold/ocean/mint/violet/rose), tab (cards/heat),
-// order (comma-separated card ids), fcol (0/1), empty (0/1), page, stab (heat).
+// order (comma-separated card ids), fcol (0/1), empty (0/1), canShare (1), openCard (1),
+// page, stab (heat).
 (function () {
   var q = new URLSearchParams(location.search);
   var W = Number(q.get("w")) || 900;
@@ -264,6 +265,14 @@
     requestAnimationFrame(function () { requestAnimationFrame(measure); });
     setTimeout(measure, 250);
     setTimeout(measure, 900);
+    // The heat card dialog, for its intro screenshot: open it once the heatmap has drawn.
+    if (q.get("openCard") === "1") {
+      setTimeout(function () {
+        var make = document.querySelector(".h-make");
+        if (make) make.click();
+      }, 600);
+      setTimeout(measure, 1600);
+    }
     // Settings screenshots of the heatmap section: click its tab once it is wired up.
     if (q.get("page") === "settings" && q.get("stab") === "heat") {
       setTimeout(function () {

@@ -4,20 +4,28 @@
     "en": "Overview"
   },
   "description": {
-    "zh": "一览页：年度热力图、需要照看、未来 7 天、本周对比、项目投入、本月小结",
-    "en": "An overview page: yearly heatmap, needs attention, next 7 days, this week, project focus and this month, sortable"
+    "zh": "在独立一览页查看卡片概览与年度热力图，可导出热力卡片；只读事项",
+    "en": "A standalone overview page with cards, a yearly heatmap and a share card; read-only"
   },
   "author": {
     "name": "Oahgnoh",
     "url": "https://github.com/Oahgnoh"
   },
-  "version": "3.3.0",
+  "version": "3.4.0",
   "api": "1.2",
   "license": "MIT",
   "categories": [
+    "view",
     "stats"
   ],
   "icon": "icon.svg",
+  "screenshots": [
+    "screens/cards.png",
+    "screens/heatmap.png",
+    "screens/months.png",
+    "screens/card-dialog.png",
+    "screens/dark.png"
+  ],
   "screens": [
     "phone",
     "computer"

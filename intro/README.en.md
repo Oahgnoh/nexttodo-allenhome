@@ -1,7 +1,31 @@
 # Overview
 
-A plugin overview page of its own for NextTodo: two switcher tabs at the top — **Cards** and **Yearly heatmap** — that only reads your tasks.
+[简体中文](README.md)
 
-- **Yearly heatmap**: stat tiles for done, active days and completion, then two layouts — the year calendar (one board for the whole year: upright on phones, across on computers) and month calendars (twelve small month calendars); squares are always square; squares show colour only, never numbers (1 / 2–3 / 4–5 / 6+ steps), with today ringed and future days faint; the four steps are hand-tuned solid colours (keeping the earlier overview component's last picks, with Gold tuned fresh), and six palettes (Amber, Gold, Ocean, Mint, Violet, Rose) follow light, dark and glass; rolling twelve months or a calendar year with past years to pick; tap “Share card” to export a yearly heat poster as PNG in the current layout, palette and range and save or share it.
-- **Cards**: **Needs attention** (berry band over a scrollable list, tap to open), **Next 7 days** (ink inverse card; tap a bar for that day's tasks), **This week** (paper card with paired slim bars for this week against the same weekday last week and a vs.-last-week capsule), **Project focus** (paper card with a folder share bar and row list for the last 30 days) and **This month** (the done-green big-number card); the default order is This month → Needs attention → Next 7 days → This week → Project focus, and each card is switchable and draggable into any order.
-- The overview page and settings both switch between Cards and Yearly heatmap at the top and each remembers the tab you last viewed, with layout, range and palette kept in the second settings tab; every card shares one shell and column, Chinese and English are covered, and large desktop windows scale everything up.
+An overview page of its own for NextTodo: cards, a yearly heatmap and a shareable heat card. Read-only; it never changes your tasks.
+
+## Cards
+
+- **This month**: the done-green card with the month's total, the comparison with the same point last month, active days, daily average and the busiest day.
+- **Needs attention**: totals for overdue, due today and waiting tasks, over a scrollable list; tap a row to open the task.
+- **Next 7 days**: an ink-inverse card with seven daily bars; tap a bar to list the tasks due that day.
+- **This week**: paired slim bars for this week and the same weekday last week, with a capsule comparing with the same point last week.
+- **Project focus**: a share bar and row list for the last 30 days, folded up to top-level folders.
+
+Each card can be switched off, and the default order is This month → Needs attention → Next 7 days → This week → Project focus; drag to reorder in settings.
+
+## Yearly heatmap
+
+- Three stat tiles at the top: total done, active days and completion.
+- Two **layouts**: the **year calendar** (one board for the whole year, upright on phones and across on computers) and **month calendars** (twelve small month calendars); squares always stay square.
+- Squares show colour only, never numbers: four steps for 1 / 2–3 / 4–5 / 6+ done; today wears a ring, future days stay faint.
+- Six hand-tuned palettes — Amber, Gold, Ocean, Mint, Violet and Rose — following light, dark and glass themes.
+- Two **ranges**: **Rolling** (the last twelve whole months) and **Calendar year** (past years with completions can be picked).
+- **Share card**: exports a yearly heat poster as PNG in the current layout, palette and range; preview it in a dialog, save the image, or share it on devices that support sharing.
+
+## Settings and support
+
+- Once installed, Overview sits before Settings in the sidebar (bottom bar on phones); tap it to open the page.
+- The overview page and settings both switch between Cards and Yearly heatmap at the top and each remembers the last tab opened.
+- Layout, range and palette are in the heatmap tab of settings; card switches and order are in the cards tab; choices sync across devices with your account.
+- Chinese and English copy, phones, computers and large desktop windows are supported; it asks only for read permission, with no network and no writes.
